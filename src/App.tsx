@@ -64,6 +64,7 @@ const AssistidosManagementPage = lazyWithRetry(() => import('./presentation/page
 const MembersManagementPage = lazyWithRetry(() => import('./presentation/pages/MembersManagementPage'));
 const PermissionsManagementPage = lazyWithRetry(() => import('./presentation/pages/PermissionsManagementPage').then(module => ({ default: module.PermissionsManagementPage })));
 const AssistenciaManagementPage = lazyWithRetry(() => import('./presentation/pages/AssistenciaManagementPage'));
+const SecretariaAssistenciaPage = lazyWithRetry(() => import('./presentation/pages/SecretariaAssistenciaPage'));
 const ProfessionalDashboardPage = lazyWithRetry(() => import('./presentation/pages/ProfessionalDashboardPage').then(module => ({ default: module.ProfessionalDashboardPage })));
 const ProfessionalAssistenciaPage = lazyWithRetry(() => import('./presentation/pages/ProfessionalAssistenciaPage'));
 const ProfessionalFichasPage = lazyWithRetry(() => import('./presentation/pages/ProfessionalFichasPage'));
@@ -643,11 +644,13 @@ const router = createBrowserRouter([
         )
       },
       {
+        // Coordenação de Assistência: relatórios, estatísticas, pedidos de ajuda, novos atendimentos
         path: 'admin/assistencias',
         element: (
-          <ProtectedRoute 
-            requireModule={SystemModule.Assistance} 
+          <ProtectedRoute
+            requireModule={SystemModule.AssistanceCoordination}
             requireAction={PermissionAction.Manage}
+            allowAdminAccess={true}
           >
             <Layout>
               <AssistenciaManagementPage />
@@ -656,11 +659,28 @@ const router = createBrowserRouter([
         )
       },
       {
+        // Secretaria de Assistência: agendamentos e cadastro de profissionais
+        path: 'admin/secretaria-assistencia',
+        element: (
+          <ProtectedRoute
+            requireModule={SystemModule.Assistance}
+            requireAction={PermissionAction.Manage}
+            allowAdminAccess={true}
+          >
+            <Layout>
+              <SecretariaAssistenciaPage />
+            </Layout>
+          </ProtectedRoute>
+        )
+      },
+      {
+        // Fichas clínicas de todos os profissionais (inclui "Novo atendimento"): só coordenação
         path: 'admin/fichas',
         element: (
-          <ProtectedRoute 
-            requireModule={SystemModule.Assistance} 
+          <ProtectedRoute
+            requireModule={SystemModule.AssistanceCoordination}
             requireAction={PermissionAction.Manage}
+            allowAdminAccess={true}
           >
             <Layout>
               <FichasManagementPage />

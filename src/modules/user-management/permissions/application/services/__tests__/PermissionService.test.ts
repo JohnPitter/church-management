@@ -1204,6 +1204,88 @@ describe('PermissionService', () => {
       expect(permissions.has(SystemModule.Assistance)).toBe(false);
       expect(permissions.get(SystemModule.Pedagogy)?.has(PermissionAction.View)).toBe(true);
     });
+
+    it('gives an existing secretary Assistance even when the stored role doc predates it', async () => {
+      mockGetDoc
+        .mockResolvedValueOnce({
+          exists: () => true,
+          data: () => ({ status: 'approved', role: 'secretary' })
+        })
+        .mockResolvedValueOnce({
+          exists: () => true,
+          data: () => ({
+            modules: [{ module: SystemModule.Members, actions: [PermissionAction.View, PermissionAction.Manage] }]
+          })
+        });
+
+      const permissions = await service.getUserPermissionsMap('secretary-user');
+
+      expect(permissions.get(SystemModule.Assistance)?.has(PermissionAction.Manage)).toBe(true);
+      expect(permissions.has(SystemModule.AssistanceCoordination)).toBe(false);
+    });
+
+    it('honors a per-user AssistanceCoordination grant for a professional', async () => {
+      mockGetDoc
+        .mockResolvedValueOnce({
+          exists: () => true,
+          data: () => ({
+            status: 'approved',
+            role: 'professional',
+            customPermissions: {
+              granted: [{
+                module: SystemModule.AssistanceCoordination,
+                actions: [PermissionAction.View, PermissionAction.Manage]
+              }],
+              revoked: []
+            }
+          })
+        })
+        .mockResolvedValueOnce({ exists: () => false });
+
+      const permissions = await service.getUserPermissionsMap('coordinator-user');
+
+      expect(permissions.get(SystemModule.AssistanceCoordination)?.has(PermissionAction.Manage)).toBe(true);
+      // Mantém as telas de psicóloga (Assistance da role professional), sem Manage.
+      expect(permissions.get(SystemModule.Assistance)?.has(PermissionAction.Update)).toBe(true);
+      expect(permissions.get(SystemModule.Assistance)?.has(PermissionAction.Manage)).toBe(false);
+    });
+
+    it('a professional without the grant has no coordination permission', async () => {
+      mockGetDoc
+        .mockResolvedValueOnce({
+          exists: () => true,
+          data: () => ({ status: 'approved', role: 'professional' })
+        })
+        .mockResolvedValueOnce({ exists: () => false });
+
+      const permissions = await service.getUserPermissionsMap('professional-user');
+
+      expect(permissions.has(SystemModule.AssistanceCoordination)).toBe(false);
+    });
+  });
+
+  describe('getPermissionMatrix (stored built-in role docs)', () => {
+    it('shows default modules missing from a stored built-in role doc', async () => {
+      mockDoc.mockImplementation((_db: unknown, _collection: string, id: string) => ({ id }));
+      mockGetDocs.mockResolvedValue({ docs: [] });
+      mockGetDoc.mockImplementation((ref: { id: string }): Promise<{ exists: () => boolean; data?: () => unknown }> => Promise.resolve(
+        ref.id === 'secretary'
+          ? {
+              exists: () => true,
+              data: () => ({
+                modules: [{ module: SystemModule.Members, actions: [PermissionAction.View] }]
+              })
+            }
+          : { exists: () => false }
+      ));
+
+      const matrix = await service.getPermissionMatrix();
+
+      expect(matrix.get('secretary')?.get(SystemModule.Members)).toEqual([PermissionAction.View]);
+      expect(matrix.get('secretary')?.get(SystemModule.Assistance)).toContain(PermissionAction.Manage);
+      expect(matrix.get('admin')?.get(SystemModule.AssistanceCoordination)).toContain(PermissionAction.Manage);
+      expect(matrix.get('professional')?.has(SystemModule.AssistanceCoordination)).toBe(false);
+    });
   });
 
   // ========== CACHE MANAGEMENT TESTS ==========

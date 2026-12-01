@@ -145,6 +145,18 @@ describe('ProfessionalFichasPage', () => {
     });
   });
 
+  it('does not offer "Novo atendimento" (transferência é só da coordenação)', async () => {
+    render(<ProfessionalFichasPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Maria da Silva')).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByText('Ver Detalhes').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Novo atendimento/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Gerar atendimento')).not.toBeInTheDocument();
+  });
+
   it('shows empty states when professional profile is missing', async () => {
     mockGetProfissionalByEmail.mockResolvedValueOnce(null);
 

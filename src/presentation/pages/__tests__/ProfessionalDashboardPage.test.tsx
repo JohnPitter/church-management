@@ -21,6 +21,15 @@ jest.mock('../../contexts/AuthContext', () => ({
   useAuth: () => ({ currentUser: mockCurrentUser })
 }));
 
+let mockHasCoordination = false;
+jest.mock('../../hooks/usePermissions', () => ({
+  usePermissions: () => ({
+    hasPermission: (module: string, action: string) =>
+      mockHasCoordination && module === 'assistance_coordination' && action === 'manage',
+    loading: false
+  })
+}));
+
 jest.mock('@modules/assistance/assistencia/application/services/AssistenciaService', () => {
   function AgendamentoAssistenciaServiceMock(this: unknown) {}
   AgendamentoAssistenciaServiceMock.prototype.getAgendamentosByProfissional = (...args: unknown[]) =>
@@ -67,7 +76,27 @@ const renderPage = () => render(
 describe('ProfessionalDashboardPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockHasCoordination = false;
     mockGetProfissionalByEmail.mockResolvedValue({ id: 'profissional-1' });
+  });
+
+  it('does not link to the coordination screen for a regular professional', async () => {
+    mockGetAgendamentosByProfissional.mockResolvedValue([]);
+
+    renderPage();
+
+    expect(await screen.findByText('Fichas de Acompanhamento')).toBeInTheDocument();
+    expect(screen.queryByText('Coordenação de Assistência')).not.toBeInTheDocument();
+  });
+
+  it('links a professional with the coordination permission to /admin/assistencias', async () => {
+    mockHasCoordination = true;
+    mockGetAgendamentosByProfissional.mockResolvedValue([]);
+
+    renderPage();
+
+    const link = await screen.findByText('Coordenação de Assistência');
+    expect(link.closest('a')).toHaveAttribute('href', '/admin/assistencias');
   });
 
   it('shows all appointments from the selected month when there are more than four', async () => {

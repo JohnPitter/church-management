@@ -20,6 +20,9 @@ export enum SystemModule {
   Visitors = 'visitors',
   Calendar = 'calendar',
   Assistance = 'assistance',
+  // Coordenação de assistência (psicologia): relatórios, estatísticas, pedidos de
+  // ajuda e transferência de fichas entre profissionais. Concedida por usuário.
+  AssistanceCoordination = 'assistance_coordination',
   Assistidos = 'assistidos',
   Pedagogy = 'pedagogy',
   Notifications = 'notifications',
@@ -95,6 +98,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, { module: SystemModule; ac
     { module: SystemModule.Visitors, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Calendar, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Assistance, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
+    { module: SystemModule.AssistanceCoordination, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Assistidos, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Pedagogy, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Notifications, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
@@ -124,6 +128,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, { module: SystemModule; ac
     { module: SystemModule.Forum, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Visitors, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Calendar, actions: [PermissionAction.View, PermissionAction.Manage] },
+    // Secretaria de Assistência: agendamentos e cadastro de profissionais
+    { module: SystemModule.Assistance, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Assistidos, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Pedagogy, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Notifications, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Manage] },
@@ -271,6 +277,7 @@ export class PermissionManager {
       [SystemModule.Visitors]: 'Visitantes',
       [SystemModule.Calendar]: 'Calendário',
       [SystemModule.Assistance]: 'Assistência',
+      [SystemModule.AssistanceCoordination]: 'Coordenação de Assistência',
       [SystemModule.Assistidos]: 'Assistidos',
       [SystemModule.Pedagogy]: 'Coordenação Pedagógica',
       [SystemModule.Notifications]: 'Notificações',

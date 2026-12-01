@@ -22,6 +22,7 @@ const ADMIN_ROUTES = [
   '/admin/financial',
   '/admin/assistidos',
   '/admin/assistencias',
+  '/admin/secretaria-assistencia',
   '/admin/fichas',
   '/admin/pedagogia',
   '/admin/ong/settings',

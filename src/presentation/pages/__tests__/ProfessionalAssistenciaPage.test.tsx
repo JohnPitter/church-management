@@ -544,26 +544,28 @@ describe('AdminDashboardPage', () => {
       expect(screen.getByText('Gerenciar visitantes e acompanhamento')).toBeInTheDocument();
     });
 
-    it('should show assistance management when user has assistance permission', () => {
+    it('should show Secretaria de Assistência when user has assistance manage permission', () => {
       mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) => {
         return module === SystemModule.Assistance && action === PermissionAction.Manage;
       });
 
       renderComponent();
 
-      expect(screen.getByText('Gerenciamento de Assistências')).toBeInTheDocument();
-      expect(screen.getByText('Gerenciar assistência psicológica, social, jurídica e médica')).toBeInTheDocument();
+      expect(screen.getByText('Secretaria de Assistência')).toBeInTheDocument();
+      expect(screen.getByText('Agendamentos e cadastro de profissionais (dias e horários)')).toBeInTheDocument();
+      expect(screen.queryByText('Gerenciamento de Assistências')).not.toBeInTheDocument();
     });
 
-    it('should show assistance management when user has permission', () => {
+    it('should show assistance management (coordination) when user has coordination permission', () => {
       mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) => {
-        return module === SystemModule.Assistance && action === PermissionAction.Manage;
+        return module === SystemModule.AssistanceCoordination && action === PermissionAction.Manage;
       });
 
       renderComponent();
 
       expect(screen.getByText('Gerenciamento de Assistências')).toBeInTheDocument();
-      expect(screen.getByText('Gerenciar assistência psicológica, social, jurídica e médica')).toBeInTheDocument();
+      expect(screen.getByText('Coordenação: relatórios, estatísticas, pedidos de ajuda e novos atendimentos')).toBeInTheDocument();
+      expect(screen.queryByText('Secretaria de Assistência')).not.toBeInTheDocument();
     });
 
     it('should show assistidos management when user has permission', () => {

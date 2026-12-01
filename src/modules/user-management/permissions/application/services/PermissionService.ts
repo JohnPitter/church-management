@@ -1078,6 +1078,16 @@ export class PermissionService {
         moduleMap.set(m.module, m.actions);
       });
 
+      // Built-in roles: módulos novos no código (ausentes no doc gravado) já valem
+      // em runtime via mergeMissingDefaultModules — a matriz mostra o mesmo.
+      if (this.getDefaultRoles().includes(role)) {
+        this.getDefaultRolePermissions(role).forEach((actions, module) => {
+          if (!moduleMap.has(module)) {
+            moduleMap.set(module, Array.from(actions));
+          }
+        });
+      }
+
       matrix.set(role, moduleMap);
     }
 

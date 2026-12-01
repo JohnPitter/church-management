@@ -136,13 +136,23 @@ export const AdminDashboardPage: React.FC = () => {
       show: canAccessManagementScreen(SystemModule.Visitors)
     },
     {
+      title: 'Secretaria de Assistência',
+      description: 'Agendamentos e cadastro de profissionais (dias e horários)',
+      href: '/admin/secretaria-assistencia',
+      icon: '📅',
+      color: 'bg-rose-400 hover:bg-rose-500',
+      category: 'church',
+      // Manage (não Update): profissionais têm Assistance/Update e não usam a secretaria
+      show: hasPermission(SystemModule.Assistance, PermissionAction.Manage)
+    },
+    {
       title: 'Gerenciamento de Assistências',
-      description: 'Gerenciar assistência psicológica, social, jurídica e médica',
+      description: 'Coordenação: relatórios, estatísticas, pedidos de ajuda e novos atendimentos',
       href: '/admin/assistencias',
       icon: '🩺',
       color: 'bg-rose-500 hover:bg-rose-600',
       category: 'church',
-      show: hasPermission(SystemModule.Assistance, PermissionAction.Manage)
+      show: hasPermission(SystemModule.AssistanceCoordination, PermissionAction.Manage)
     },
     {
       title: 'Coordenação Pedagógica',
