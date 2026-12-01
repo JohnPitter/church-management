@@ -71,6 +71,7 @@ const MODULE_ICONS: Record<string, string> = {
   [SystemModule.Visitors]: '🚪',
   [SystemModule.Calendar]: '📆',
   [SystemModule.Assistance]: '🩺',
+  [SystemModule.AssistanceCoordination]: '🧭',
   [SystemModule.Assistidos]: '🤝',
   [SystemModule.Notifications]: '🔔',
   [SystemModule.Communication]: '📢',

@@ -123,15 +123,20 @@ service cloud.firestore {
     }
 
     // Assistência / assistidos / agendamentos
+    // assistance_coordination: coordenação (relatórios, estatísticas, pedidos de ajuda)
+    // concedida por usuário; profissional coordenador já passa por isProfessional().
     function canAccessAssistance() {
       return isApproved() && (isStaff() || isProfessional()
-        || hasGrantedModule('assistidos') || hasGrantedModule('assistance'));
+        || hasGrantedModule('assistidos') || hasGrantedModule('assistance')
+        || hasGrantedModule('assistance_coordination'));
     }
 
     // Fichas clínicas: staff, profissionais, ou grant do módulo assistência (não assistidos)
+    // assistance_coordination: transferência de ficha (novo atendimento) entre profissionais
     function canAccessFichas() {
       return isApproved() && (isAdmin() || isProfessional() || isSecretary()
-        || hasGrantedModule('assistance'));
+        || hasGrantedModule('assistance')
+        || hasGrantedModule('assistance_coordination'));
     }
 
     // Visitantes

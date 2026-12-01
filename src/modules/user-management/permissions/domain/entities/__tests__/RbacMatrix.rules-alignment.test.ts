@@ -66,6 +66,39 @@ describe('RBAC matrix (rules alignment contract)', () => {
     ).toBe(true);
   });
 
+  it('secretary manages Assistance (Secretaria) but coordination is admin-only by default', () => {
+    expect(
+      PermissionManager.hasPermission('secretary', SystemModule.Assistance, PermissionAction.Manage)
+    ).toBe(true);
+    for (const role of Object.keys(DEFAULT_ROLE_PERMISSIONS)) {
+      expect(
+        PermissionManager.hasPermission(role, SystemModule.AssistanceCoordination, PermissionAction.Manage)
+      ).toBe(role === 'admin');
+    }
+    // Professional não ganha Manage de Assistance (não entra na Secretaria).
+    expect(
+      PermissionManager.hasPermission('professional', SystemModule.Assistance, PermissionAction.Manage)
+    ).toBe(false);
+  });
+
+  it('a per-user grant gives a professional the coordination permission', () => {
+    const overrides = {
+      userId: 'coord-1',
+      grantedPermissions: [{
+        id: 'assistance_coordination_manage',
+        module: SystemModule.AssistanceCoordination,
+        action: PermissionAction.Manage,
+        description: ''
+      }],
+      revokedPermissions: []
+    };
+    expect(
+      PermissionManager.hasPermission('professional', SystemModule.AssistanceCoordination, PermissionAction.Manage, overrides)
+    ).toBe(true);
+    expect(PermissionManager.getModuleLabel(SystemModule.AssistanceCoordination)).toBe('Coordenação de Assistência');
+    expect(PermissionManager.getAllModules()).toContain(SystemModule.AssistanceCoordination);
+  });
+
   it('every role in DEFAULT_ROLE_PERMISSIONS is a known firestore role string', () => {
     const known = ['admin', 'secretary', 'professional', 'leader', 'member', 'finance', 'pedagogical_coordinator', 'educator'];
     Object.keys(DEFAULT_ROLE_PERMISSIONS).forEach((role) => {
@@ -198,6 +231,15 @@ describe('RBAC matrix (rules alignment contract)', () => {
     );
     expect(rules).toContain("hasGrantedModule('users')");
     expect(rules).toContain("hasGrantedModule('assets')");
+
+    // Coordenação de assistência: grant por usuário abre fichas (transferência) e assistência
+    expect(SystemModule.AssistanceCoordination).toBe('assistance_coordination');
+    expect(rules).toMatch(
+      /function canAccessFichas\(\)[\s\S]{0,300}hasGrantedModule\('assistance_coordination'\)/
+    );
+    expect(rules).toMatch(
+      /function canAccessAssistance\(\)[\s\S]{0,350}hasGrantedModule\('assistance_coordination'\)/
+    );
 
     // Grants não alargam a matriz de roles: member continua sem finance.
     expect(

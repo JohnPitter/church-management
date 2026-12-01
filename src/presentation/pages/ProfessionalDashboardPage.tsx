@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
+import { SystemModule, PermissionAction } from '../../domain/entities/Permission';
 import { AgendamentoAssistenciaService, ProfissionalAssistenciaService } from '@modules/assistance/assistencia/application/services/AssistenciaService';
 import { AgendamentoAssistencia, StatusAgendamento } from '@modules/assistance/assistencia/domain/entities/Assistencia';
 import PageShell from '../components/common/PageShell';
@@ -9,6 +11,7 @@ const MAX_VISIBLE_DAY_APPOINTMENTS = 4;
 
 export const ProfessionalDashboardPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { hasPermission } = usePermissions();
   const [loading, setLoading] = useState(false);
   const [agendamentos, setAgendamentos] = useState<AgendamentoAssistencia[]>([]);
   const [isProfessional, setIsProfessional] = useState<boolean | null>(null);
@@ -154,7 +157,17 @@ export const ProfessionalDashboardPage: React.FC = () => {
       href: '/professional/help-requests',
       color: 'bg-purple-500 hover:bg-purple-600',
       icon: '🤝'
-    }
+    },
+    // Coordenadora (permissão concedida pelo admin): relatórios, pedidos de ajuda e transferências
+    ...(hasPermission(SystemModule.AssistanceCoordination, PermissionAction.Manage)
+      ? [{
+          title: 'Coordenação de Assistência',
+          description: 'Relatórios, estatísticas e novos atendimentos',
+          href: '/admin/assistencias',
+          color: 'bg-rose-500 hover:bg-rose-600',
+          icon: '🧭'
+        }]
+      : [])
   ];
 
   // Get today's appointments

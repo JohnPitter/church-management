@@ -129,7 +129,8 @@ export const PermissionTestPage: React.FC = () => {
     { path: '/admin/members', module: SystemModule.Members, action: PermissionAction.Manage, name: 'Admin - Membros' },
     { path: '/admin/events', module: SystemModule.Events, action: PermissionAction.Manage, name: 'Admin - Eventos' },
     { path: '/admin/blog', module: SystemModule.Blog, action: PermissionAction.Manage, name: 'Admin - Blog' },
-    { path: '/admin/assistencias', module: SystemModule.Assistance, action: PermissionAction.Manage, name: 'Admin - Assistências' },
+    { path: '/admin/assistencias', module: SystemModule.AssistanceCoordination, action: PermissionAction.Manage, name: 'Admin - Coordenação de Assistência' },
+    { path: '/admin/secretaria-assistencia', module: SystemModule.Assistance, action: PermissionAction.Manage, name: 'Admin - Secretaria de Assistência' },
     { path: '/admin/financial', module: SystemModule.Finance, action: PermissionAction.Manage, name: 'Admin - Finanças' },
   ];
 

@@ -205,6 +205,44 @@ describe('AdminDashboardPage', () => {
       expect(screen.getByText('Gerenciar Membros')).toBeInTheDocument();
     });
 
+    it('shows Secretaria de Assistência (not Coordenação) with Assistance manage', () => {
+      mockUser = { ...mockCurrentUser, role: UserRole.Secretary };
+      mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) =>
+        module === SystemModule.Assistance && action === PermissionAction.Manage
+      );
+
+      renderComponent();
+
+      expect(screen.getByText('Secretaria de Assistência')).toBeInTheDocument();
+      expect(screen.queryByText('Gerenciamento de Assistências')).not.toBeInTheDocument();
+    });
+
+    it('shows Gerenciamento de Assistências (not Secretaria) with the coordination permission', () => {
+      mockUser = { ...mockCurrentUser, role: UserRole.Professional };
+      mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) =>
+        (module === SystemModule.AssistanceCoordination && action === PermissionAction.Manage)
+        // professional defaults: Assistance View/Create/Update (sem Manage)
+        || (module === SystemModule.Assistance && action !== PermissionAction.Manage)
+      );
+
+      renderComponent();
+
+      expect(screen.getByText('Gerenciamento de Assistências')).toBeInTheDocument();
+      expect(screen.queryByText('Secretaria de Assistência')).not.toBeInTheDocument();
+    });
+
+    it('hides both assistance tiles for a professional without coordination', () => {
+      mockUser = { ...mockCurrentUser, role: UserRole.Professional };
+      mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) =>
+        module === SystemModule.Assistance && action !== PermissionAction.Manage
+      );
+
+      renderComponent();
+
+      expect(screen.queryByText('Gerenciamento de Assistências')).not.toBeInTheDocument();
+      expect(screen.queryByText('Secretaria de Assistência')).not.toBeInTheDocument();
+    });
+
     it('should hide user management action when user lacks permission', () => {
       mockHasPermission.mockReturnValue(false);
       mockUser = { ...mockCurrentUser, role: UserRole.Member };
@@ -826,6 +864,7 @@ describe('AdminDashboardPage', () => {
       // Church Management
       expect(screen.getByText('Gerenciar Visitantes')).toBeInTheDocument();
       expect(screen.getByText('Gerenciamento de Assistências')).toBeInTheDocument();
+      expect(screen.getByText('Secretaria de Assistência')).toBeInTheDocument();
       expect(screen.getByText('Gerenciar Assistidos')).toBeInTheDocument();
       expect(screen.getByText('Gerenciar Notificações')).toBeInTheDocument();
       expect(screen.getByText('Pedidos de Oração')).toBeInTheDocument();
