@@ -74,14 +74,12 @@ export const ProfilePage: React.FC = () => {
     if (auth.currentUser) {
       // Verificar se o usuário fez login via Google
       const providerData = auth.currentUser.providerData;
-      const hasGoogleProvider = providerData.some(provider => 
-        provider.providerId === 'google.com'
+      // Sem provedor de senha (ex.: só Google), a senha é gerenciada fora do app
+      const hasPasswordProvider = providerData.some(provider =>
+        provider.providerId === 'password'
       );
-      
-      // Se só tem Google como provider, é usuário Google
-      const isOnlyGoogleUser = hasGoogleProvider && providerData.length === 1;
 
-      setIsGoogleUser(isOnlyGoogleUser);
+      setIsGoogleUser(!hasPasswordProvider);
     } else {
       setIsGoogleUser(false);
     }
@@ -373,12 +371,22 @@ export const ProfilePage: React.FC = () => {
       return;
     }
 
+    const authUser = auth.currentUser;
+    if (!authUser.providerData.some(p => p.providerId === 'password')) {
+      toast.error('Sua conta usa login com Google; a senha é gerenciada pelo Google.');
+      return;
+    }
+    if (!authUser.email) {
+      toast.error('Não foi possível identificar o e-mail da sua conta.');
+      return;
+    }
+
     setChangingPassword(true);
 
     try {
       // Primeiro, reautenticar o usuário com a senha atual
       const credential = EmailAuthProvider.credential(
-        auth.currentUser.email!,
+        authUser.email,
         passwordForm.currentPassword
       );
       
@@ -407,19 +415,23 @@ export const ProfilePage: React.FC = () => {
       
       switch (error.code) {
         case 'auth/wrong-password':
-          errorMessage = 'Senha atual incorreta';
+        case 'auth/invalid-credential':
+          errorMessage = 'Senha atual incorreta.';
           break;
         case 'auth/weak-password':
-          errorMessage = 'A nova senha é muito fraca';
+          errorMessage = 'A nova senha é muito fraca. Use pelo menos 6 caracteres.';
           break;
         case 'auth/too-many-requests':
-          errorMessage = 'Muitas tentativas. Tente novamente mais tarde';
+          errorMessage = 'Muitas tentativas. Tente novamente mais tarde.';
           break;
         case 'auth/network-request-failed':
-          errorMessage = 'Erro de conexão. Verifique sua internet';
+          errorMessage = 'Erro de conexão. Verifique sua internet.';
+          break;
+        case 'auth/requires-recent-login':
+          errorMessage = 'Por segurança, saia e entre novamente na sua conta antes de alterar a senha.';
           break;
         default:
-          errorMessage = error.message || errorMessage;
+          errorMessage = 'Erro ao alterar senha. Tente novamente.';
       }
       
       toast.error(errorMessage);
@@ -828,8 +840,7 @@ export const ProfilePage: React.FC = () => {
                               </h3>
                               <div className="mt-2 text-sm text-blue-700">
                                 <p>
-                                  Você fez login usando sua conta Google. A alteração de senha deve ser feita 
-                                  diretamente nas configurações da sua conta Google.
+                                  Sua conta usa login com Google; a senha é gerenciada pelo Google.
                                 </p>
                                 <div className="mt-3">
                                   <a 

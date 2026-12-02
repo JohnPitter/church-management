@@ -28,6 +28,7 @@ import AdminSetupGuard from './presentation/components/AdminSetupGuard';
 import { PublicPage } from '@modules/content-management/public-pages/domain/entities/PublicPageSettings';
 
 const Home = lazyWithRetry(() => import('./modules/church-management/home/presentation/pages/HomeSimplified'));
+const ForgotPasswordPage = lazyWithRetry(() => import('./presentation/pages/ForgotPasswordPage').then(module => ({ default: module.ForgotPasswordPage })));
 const LoginPage = lazyWithRetry(() => import('./presentation/pages/LoginPage').then(module => ({ default: module.LoginPage })));
 const RegisterPage = lazyWithRetry(() => import('./presentation/pages/RegisterPage').then(module => ({ default: module.RegisterPage })));
 const PainelPage = lazyWithRetry(() => import('./presentation/pages/PainelPage').then(module => ({ default: module.PainelPage })));
@@ -148,6 +149,7 @@ const router = createBrowserRouter([
         element: <Home />
       },
       { path: 'login', element: <LoginPage /> },
+      { path: 'esqueci-senha', element: <ForgotPasswordPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'pending-approval', element: <PendingApprovalPage /> },
       { path: 'setup', element: <SetupPage /> },

@@ -11,6 +11,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   signOut, 
+  sendPasswordResetEmail,
   onAuthStateChanged as firebaseOnAuthStateChanged,
   User as FirebaseUser,
   fetchSignInMethodsForEmail,
@@ -33,8 +34,22 @@ export class FirebaseAuthService implements IAuthService {
   }
 
   async resetPassword(email: string): Promise<void> {
-    // Stub - would use Firebase sendPasswordResetEmail
-    console.log('Reset password for:', email);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+    } catch (error: any) {
+      const code: string = error?.code || 'unknown';
+      let message = 'Não foi possível enviar o e-mail de redefinição. Tente novamente.';
+      if (code === 'auth/invalid-email') {
+        message = 'E-mail inválido. Verifique o endereço digitado.';
+      } else if (code === 'auth/too-many-requests') {
+        message = 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
+      } else if (code === 'auth/network-request-failed') {
+        message = 'Erro de conexão. Verifique sua internet e tente novamente.';
+      } else {
+        console.error('Password reset error:', code);
+      }
+      throw Object.assign(new Error(message), { code });
+    }
   }
 
   async updatePassword(currentPassword: string, newPassword: string): Promise<void> {
