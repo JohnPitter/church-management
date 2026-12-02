@@ -251,7 +251,7 @@ export const UserManagementPage: React.FC = () => {
     }
   };
 
-  const handleToggleStatus = async(userId: string, isActive: boolean) => {
+  const handleToggleStatus = async (userId: string, isActive: boolean) => {
     const action = isActive ? 'ativar' : 'desativar';
     const confirmed = await confirm({
       title: 'Confirmacao',

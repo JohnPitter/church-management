@@ -38,6 +38,8 @@ export class FirebaseAuthService implements IAuthService {
       await sendPasswordResetEmail(auth, email.trim());
     } catch (error: any) {
       const code: string = error?.code || 'unknown';
+      // Não revelar se a conta existe (proteção contra enumeração desativada)
+      if (code === 'auth/user-not-found') return;
       let message = 'Não foi possível enviar o e-mail de redefinição. Tente novamente.';
       if (code === 'auth/invalid-email') {
         message = 'E-mail inválido. Verifique o endereço digitado.';
