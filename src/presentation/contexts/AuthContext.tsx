@@ -22,6 +22,7 @@ interface AuthContextType {
   linkEmailPassword: (password: string) => Promise<void>;
   getSignInMethods: (email: string) => Promise<string[]>;
   deleteAccount: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -139,6 +140,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     subscribe();
   };
 
+  const sendPasswordReset = async (email: string): Promise<void> => {
+    await authService.resetPassword(email);
+  };
+
   const canCreateContent = (): boolean => {
     if (!currentUser) return false;
     return UserEntity.canCreateContent(currentUser);
@@ -181,7 +186,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     canAccessSystem,
     linkEmailPassword,
     getSignInMethods,
-    deleteAccount
+    deleteAccount,
+    sendPasswordReset
   };
 
   return (

@@ -6,6 +6,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { ProfilePage } from '../ProfilePage';
 import { UserRole, UserStatus } from '@/domain/entities/User';
+import { auth as firebaseAuth } from '@/config/firebase';
 
 // Mock Firebase config and storage
 jest.mock('@/config/firebase', () => ({
@@ -868,6 +869,55 @@ describe('ProfilePage', () => {
       await waitFor(() => {
         expect(mockToastError).toHaveBeenCalledWith('Erro ao atualizar perfil.');
       });
+    });
+  });
+
+  describe('Alterar senha', () => {
+    const openSecurityTab = async () => {
+      renderComponent();
+      await waitFor(() => {
+        expect(screen.getByText('Segurança')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByText('Segurança').closest('button')!);
+    };
+
+    const fillAndSubmit = async () => {
+      fireEvent.change(screen.getByPlaceholderText('Digite sua senha atual'), { target: { value: 'senhaAntiga' } });
+      fireEvent.change(screen.getByPlaceholderText(/Digite sua nova senha/), { target: { value: 'novaSenha123' } });
+      fireEvent.change(screen.getByPlaceholderText('Confirme sua nova senha'), { target: { value: 'novaSenha123' } });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Alterar Senha' }));
+      });
+    };
+
+    afterEach(() => {
+      (firebaseAuth.currentUser as any).providerData = [{ providerId: 'password' }];
+    });
+
+    it('mostra "Senha atual incorreta." para auth/invalid-credential', async () => {
+      mockReauthenticateWithCredential.mockRejectedValueOnce({ code: 'auth/invalid-credential', message: 'Firebase: Error' });
+      await openSecurityTab();
+      await fillAndSubmit();
+      await waitFor(() => {
+        expect(mockToastError).toHaveBeenCalledWith('Senha atual incorreta.');
+      });
+      expect(mockUpdatePassword).not.toHaveBeenCalled();
+    });
+
+    it('usa mensagem genérica em PT para erro desconhecido', async () => {
+      mockReauthenticateWithCredential.mockRejectedValueOnce({ code: 'auth/qualquer', message: 'Firebase: English' });
+      await openSecurityTab();
+      await fillAndSubmit();
+      await waitFor(() => {
+        expect(mockToastError).toHaveBeenCalledWith('Erro ao alterar senha. Tente novamente.');
+      });
+    });
+
+    it('mostra aviso e esconde o formulário para conta só com Google', async () => {
+      (firebaseAuth.currentUser as any).providerData = [{ providerId: 'google.com' }];
+      await openSecurityTab();
+      expect(screen.getByText(/Sua conta usa login com Google; a senha é gerenciada pelo Google\./)).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText('Digite sua senha atual')).not.toBeInTheDocument();
     });
   });
 });

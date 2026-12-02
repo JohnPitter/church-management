@@ -62,6 +62,12 @@ describe('LoginPage', () => {
   };
 
   describe('Rendering', () => {
+    it('should render the forgot password link', () => {
+      renderLoginPage();
+
+      expect(screen.getByRole('link', { name: /esqueci minha senha/i })).toHaveAttribute('href', '/esqueci-senha');
+    });
+
     it('should render the login page with correct title', () => {
       renderLoginPage();
 

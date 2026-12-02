@@ -84,7 +84,7 @@ const mapDomainUserToPresentation = (domainUser: DomainUser): PresentationUser =
 };
 
 export const UserManagementPage: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, sendPasswordReset } = useAuth();
   const { confirm, prompt: promptDialog } = useConfirmDialog();
   const [users, setUsers] = useState<PresentationUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -229,6 +229,25 @@ export const UserManagementPage: React.FC = () => {
       toast.error('Erro ao atualizar funcao do usuario.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSendPasswordReset = async (userEmail: string) => {
+    const confirmed = await confirm({
+      title: 'Redefinir senha',
+      message: `Enviar e-mail de redefinição de senha para ${userEmail}?`,
+      variant: 'warning'
+    });
+    if (!confirmed) return;
+
+    try {
+      await sendPasswordReset(userEmail);
+      await loggingService.logSecurity('info', 'Password reset email sent by admin',
+        `User: "${userEmail}"`, currentUser as any);
+      toast.success(`E-mail de redefinição enviado para ${userEmail}.`);
+    } catch (error: any) {
+      console.error('Error sending password reset email:', error);
+      toast.error(error?.message || 'Não foi possível enviar o e-mail de redefinição.');
     }
   };
 
@@ -554,8 +573,17 @@ export const UserManagementPage: React.FC = () => {
                                   {user.isActive ? 'Desativar' : 'Ativar'}
                                 </button>
                                 
-                                <PermissionGuard 
-                                  module={SystemModule.Users} 
+                                <button
+                                  onClick={() => handleSendPasswordReset(user.email)}
+                                  disabled={loading}
+                                  className="text-sm font-medium text-indigo-600 hover:text-indigo-800 disabled:opacity-50"
+                                  title="Enviar e-mail de redefinição de senha"
+                                >
+                                  Enviar e-mail de redefinição de senha
+                                </button>
+
+                                <PermissionGuard
+                                  module={SystemModule.Users}
                                   action={PermissionAction.Delete}
                                   fallback={null}
                                 >

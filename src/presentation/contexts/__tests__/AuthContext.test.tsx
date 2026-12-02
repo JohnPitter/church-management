@@ -52,6 +52,7 @@ describe('AuthContext', () => {
       linkEmailPassword: jest.fn(),
       getSignInMethods: jest.fn(),
       deleteAccount: jest.fn(),
+      resetPassword: jest.fn(),
     };
 
     // Mock container to return our mock service
