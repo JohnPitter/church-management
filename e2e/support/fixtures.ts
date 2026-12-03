@@ -17,7 +17,7 @@ export async function login(
 ): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(user.email);
-  await page.getByLabel('Senha').fill(user.password);
+  await page.getByLabel('Senha', { exact: true }).fill(user.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   // Espera o login concluir (a sessão só é persistida depois); navegar antes a interromperia.
   if (expectSuccess) {
