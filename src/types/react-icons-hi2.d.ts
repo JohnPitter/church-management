@@ -15,6 +15,7 @@ declare module 'react-icons/hi2' {
   export const HiXMark: Hi2Icon;
   export const HiArrowPath: Hi2Icon;
   export const HiEye: Hi2Icon;
+  export const HiEyeSlash: Hi2Icon;
   export const HiPencil: Hi2Icon;
   export const HiHeart: Hi2Icon;
   export const HiNoSymbol: Hi2Icon;

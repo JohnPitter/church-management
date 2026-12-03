@@ -62,6 +62,19 @@ describe('LoginPage', () => {
   };
 
   describe('Rendering', () => {
+    it('should toggle password visibility', async () => {
+      renderLoginPage();
+
+      const input = screen.getByLabelText(/^senha$/i);
+      expect(input).toHaveAttribute('type', 'password');
+
+      userEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }));
+      expect(input).toHaveAttribute('type', 'text');
+
+      userEvent.click(screen.getByRole('button', { name: 'Ocultar senha' }));
+      expect(input).toHaveAttribute('type', 'password');
+    });
+
     it('should render the forgot password link', () => {
       renderLoginPage();
 
@@ -87,7 +100,7 @@ describe('LoginPage', () => {
     it('should render password input field', () => {
       renderLoginPage();
 
-      const passwordInput = screen.getByLabelText(/senha/i);
+      const passwordInput = screen.getByLabelText(/^senha$/i);
       expect(passwordInput).toBeInTheDocument();
       expect(passwordInput).toHaveAttribute('type', 'password');
       expect(passwordInput).toHaveAttribute('required');
@@ -133,7 +146,7 @@ describe('LoginPage', () => {
     it('should update password field on input', async () => {
       renderLoginPage();
 
-      const passwordInput = screen.getByLabelText(/senha/i);
+      const passwordInput = screen.getByLabelText(/^senha$/i);
       await userEvent.type(passwordInput, 'password123');
 
       expect(passwordInput).toHaveValue('password123');
@@ -148,7 +161,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -162,7 +175,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -176,7 +189,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -194,7 +207,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'admin@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -209,7 +222,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'professional@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -224,7 +237,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'educator@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -239,7 +252,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'member@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -255,7 +268,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'wrongpassword');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'wrongpassword');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -269,7 +282,7 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'password123');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'password123');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -286,7 +299,7 @@ describe('LoginPage', () => {
 
       // First attempt - fails
       await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-      await userEvent.type(screen.getByLabelText(/senha/i), 'wrongpassword');
+      await userEvent.type(screen.getByLabelText(/^senha$/i), 'wrongpassword');
       await userEvent.click(screen.getByRole('button', { name: /entrar/i }));
 
       await waitFor(() => {
@@ -409,14 +422,14 @@ describe('LoginPage', () => {
       renderLoginPage();
 
       expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/senha/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^senha$/i)).toBeInTheDocument();
     });
 
     it('should have autocomplete attributes for credential manager', () => {
       renderLoginPage();
 
       expect(screen.getByLabelText(/email/i)).toHaveAttribute('autoComplete', 'email');
-      expect(screen.getByLabelText(/senha/i)).toHaveAttribute('autoComplete', 'current-password');
+      expect(screen.getByLabelText(/^senha$/i)).toHaveAttribute('autoComplete', 'current-password');
     });
   });
 });
