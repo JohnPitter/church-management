@@ -194,6 +194,11 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   );
 };
 
+/** Variante tolerante: devolve null fora do SettingsProvider (páginas públicas/testes). */
+export const useOptionalSettings = (): SettingsContextType | null => {
+  return useContext(SettingsContext) ?? null;
+};
+
 export const useSettings = () => {
   const context = useContext(SettingsContext);
   if (context === undefined) {

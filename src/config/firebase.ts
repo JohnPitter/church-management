@@ -21,6 +21,8 @@ export const FUNCTIONS_REGION = 'southamerica-east1';
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
+// E-mails do Firebase Auth (redefinição de senha etc.) em português
+auth.languageCode = 'pt-BR';
 export const db = initializeFirestore(app, {
   experimentalAutoDetectLongPolling: true,
   ignoreUndefinedProperties: true
