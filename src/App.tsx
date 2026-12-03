@@ -29,6 +29,7 @@ import { PublicPage } from '@modules/content-management/public-pages/domain/enti
 
 const Home = lazyWithRetry(() => import('./modules/church-management/home/presentation/pages/HomeSimplified'));
 const ForgotPasswordPage = lazyWithRetry(() => import('./presentation/pages/ForgotPasswordPage').then(module => ({ default: module.ForgotPasswordPage })));
+const ResetPasswordPage = lazyWithRetry(() => import('./presentation/pages/ResetPasswordPage').then(module => ({ default: module.ResetPasswordPage })));
 const LoginPage = lazyWithRetry(() => import('./presentation/pages/LoginPage').then(module => ({ default: module.LoginPage })));
 const RegisterPage = lazyWithRetry(() => import('./presentation/pages/RegisterPage').then(module => ({ default: module.RegisterPage })));
 const PainelPage = lazyWithRetry(() => import('./presentation/pages/PainelPage').then(module => ({ default: module.PainelPage })));
@@ -150,6 +151,7 @@ const router = createBrowserRouter([
       },
       { path: 'login', element: <LoginPage /> },
       { path: 'esqueci-senha', element: <ForgotPasswordPage /> },
+      { path: 'redefinir-senha', element: <ResetPasswordPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'pending-approval', element: <PendingApprovalPage /> },
       { path: 'setup', element: <SetupPage /> },

@@ -14,6 +14,8 @@ export interface IAuthService {
   getSignInMethods(email: string): Promise<string[]>;
   /** Sends a password reset e-mail (Firebase hosted flow). Throws Error with PT message. */
   resetPassword(email: string): Promise<void>;
+  verifyPasswordResetCode(oobCode: string): Promise<string>;
+  confirmPasswordReset(oobCode: string, newPassword: string): Promise<void>;
   /** Permanently deletes the signed-in user's own account (server-side) and signs out. */
   deleteAccount(): Promise<void>;
 }

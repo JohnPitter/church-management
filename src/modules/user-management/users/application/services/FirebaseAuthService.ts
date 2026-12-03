@@ -12,6 +12,8 @@ import {
   GoogleAuthProvider,
   signOut, 
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
   onAuthStateChanged as firebaseOnAuthStateChanged,
   User as FirebaseUser,
   fetchSignInMethodsForEmail,
@@ -52,6 +54,41 @@ export class FirebaseAuthService implements IAuthService {
       }
       throw Object.assign(new Error(message), { code });
     }
+  }
+
+  async verifyPasswordResetCode(oobCode: string): Promise<string> {
+    try {
+      return await verifyPasswordResetCode(auth, oobCode);
+    } catch (error: any) {
+      throw this.toResetError(error);
+    }
+  }
+
+  async confirmPasswordReset(oobCode: string, newPassword: string): Promise<void> {
+    try {
+      await confirmPasswordReset(auth, oobCode, newPassword);
+    } catch (error: any) {
+      throw this.toResetError(error);
+    }
+  }
+
+  private toResetError(error: any): Error {
+    const code: string = error?.code || 'unknown';
+    let message = 'Não foi possível redefinir a senha. Tente novamente.';
+    if (code === 'auth/expired-action-code') {
+      message = 'Este link expirou. Solicite um novo link de redefinição de senha.';
+    } else if (code === 'auth/invalid-action-code') {
+      message = 'Este link é inválido ou já foi utilizado. Solicite um novo link de redefinição de senha.';
+    } else if (code === 'auth/weak-password') {
+      message = 'A senha é muito fraca. Use pelo menos 6 caracteres.';
+    } else if (code === 'auth/user-disabled') {
+      message = 'Esta conta está desativada. Entre em contato com a secretaria da igreja.';
+    } else if (code === 'auth/network-request-failed') {
+      message = 'Erro de conexão. Verifique sua internet e tente novamente.';
+    } else {
+      console.error('Password reset confirm error:', code);
+    }
+    return Object.assign(new Error(message), { code });
   }
 
   async updatePassword(currentPassword: string, newPassword: string): Promise<void> {
