@@ -52,6 +52,7 @@ const icons: Record<string, LucideIcon> = {
   '/admin/ong/volunteers': UsersRound,
   '/admin/ong/activities': CalendarCheck,
   '/admin/ong/financial': Landmark,
+  '/admin/ong/gestor-financeiro': Wallet,
   '/admin/ong/reports': Files,
   '/admin/ong/pedagogia': GraduationCap,
   '/ong/voluntarios/cadastro': UserPlus

@@ -22,14 +22,36 @@ it('carrega, calcula automaticamente e envia os valores de execução', async ()
   const requested = await screen.findByLabelText('Valor solicitado');
   fireEvent.change(requested, { target: { value: '100.00' } });
   fireEvent.change(screen.getByLabelText('Contrapartida institucional'), { target: { value: '0.01' } });
-  fireEvent.change(screen.getByLabelText('Recursos Humanos'), { target: { value: '50' } });
-  fireEvent.change(screen.getByLabelText('Material de Consumo e Pedagógico'), { target: { value: '50' } });
-  await waitFor(() => expect(mockCall).toHaveBeenCalledWith(expect.objectContaining({ action: 'preview', projectId: 'p1' })));
+  fireEvent.change(screen.getByLabelText('Percentual (%) de Recursos Humanos'), { target: { value: '50' } });
+  fireEvent.change(screen.getByLabelText('Percentual (%) de Material de Consumo e Pedagógico'), { target: { value: '50' } });
+  await waitFor(() => expect(mockCall).toHaveBeenCalledWith(expect.objectContaining({ action: 'preview' })));
   fireEvent.click(screen.getByRole('button', { name: 'Salvar valor de execução' }));
   await waitFor(() => expect(mockCall).toHaveBeenCalledWith({ action: 'save', projectId: 'p1', values: {
     requested: '100.00', contribution: '0.01', percentages: ['50', '50', '0', '0', '0', '0']
   } }));
   expect(await screen.findByText('Valor de execução salvo.')).toBeInTheDocument();
+});
+
+it('descreve as seis categorias sem citar o orçamento antigo', async () => {
+  render(<ProjectExecutionModal projectId="p1" projectName="Oficina" canEdit onClose={jest.fn()} />);
+  const fields = await screen.findAllByLabelText(/^Percentual \(%\) de /);
+  expect(fields).toHaveLength(6);
+  expect(fields[3]).toHaveAccessibleDescription(/^Aquisição de alimentos, lanches, refeições/);
+  expect(fields[5]).toHaveAccessibleDescription(/^Recursos destinados à realização de mostras culturais/);
+  expect(screen.queryByText(/orçamento/i)).not.toBeInTheDocument();
+});
+
+it('reaproveita os valores não salvos na criação e avisa até concluir', async () => {
+  const onSaved = jest.fn();
+  const draft = { requested: '100.00', contribution: '0.01', percentages: ['50', '50', '0', '0', '0', '0'] };
+  render(<ProjectExecutionModal projectId="p1" projectName="Oficina" canEdit draft={draft} onSaved={onSaved} onClose={jest.fn()} />);
+  expect(screen.getByRole('alert')).toHaveTextContent('O projeto foi criado, mas o valor de execução ainda não foi salvo');
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar valor de execução' }));
+  expect(await screen.findByText('Valor de execução salvo.')).toBeInTheDocument();
+  expect(mockCall).toHaveBeenCalledWith({ action: 'save', projectId: 'p1', values: draft });
+  expect(mockCall).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'get' }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(onSaved).toHaveBeenCalledTimes(1);
 });
 
 it('não libera edição após falha ao carregar os dados', async () => {

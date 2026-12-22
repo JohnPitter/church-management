@@ -7,6 +7,8 @@ import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../hooks/usePermissions';
+import { useProjectExecutionTotals } from '../hooks/useProjectExecutionTotals';
+import { currency } from '../components/project-finance/contracts';
 import { SystemModule, PermissionAction } from '@/domain/entities/Permission';
 import { ReportData, reportsService } from '@modules/ong-management/settings/application/services/ReportsService';
 import toast from 'react-hot-toast';
@@ -19,6 +21,9 @@ export const AdminReportsPage: React.FC = () => {
   // Permission checks
   const canView = hasPermission(SystemModule.Reports, PermissionAction.View);
   const canManage = hasPermission(SystemModule.Reports, PermissionAction.Manage);
+  const canViewExecution = hasPermission(SystemModule.OngFinance, PermissionAction.View);
+  const execution = useProjectExecutionTotals(canView && canViewExecution);
+  const executionCents = execution.totals && Object.values(execution.totals).reduce((sum, value) => sum + value, 0);
 
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,7 +87,8 @@ export const AdminReportsPage: React.FC = () => {
 
     setLoading(true);
     try {
-      const blob = await reportsService.exportReport(format, reportData);
+      const blob = await reportsService.exportReport(format, executionCents === undefined ? reportData
+        : { ...reportData, projectStats: { ...reportData.projectStats, executionTotal: executionCents / 100 } });
       
       // Create download link
       const url = window.URL.createObjectURL(blob);
@@ -338,12 +344,18 @@ export const AdminReportsPage: React.FC = () => {
                     <div className="text-sm text-purple-800">Concluídos</div>
                   </div>
                   <div className="text-center p-4 bg-green-50 rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">R$ {reportData.projectStats.totalBudget.toLocaleString('pt-BR')}</div>
-                    <div className="text-sm text-green-800">Orçamento Total</div>
+                    <div className="text-2xl font-bold text-green-600">{executionCents === undefined ? '—' : currency(executionCents)}</div>
+                    <div className="text-sm text-green-800">Valor de Execução</div>
+                    {execution.totals && <div className="text-xs text-green-800">{Object.keys(execution.totals).length} de {reportData.projectStats.totalProjects} projetos com valor informado</div>}
+                    {!canViewExecution && <div className="text-xs text-green-800">Disponível para perfis com acesso financeiro</div>}
+                    {execution.failed && <div role="alert" className="text-xs text-red-700">Não foi possível carregar</div>}
                   </div>
                 </div>
+                {reportData.projectStats.historicalBudget > 0 && <p className="text-sm text-gray-500">
+                  Histórico, não somado ao Valor de Execução: R$ {reportData.projectStats.historicalBudget.toLocaleString('pt-BR')} em orçamentos do cadastro antigo.
+                </p>}
                 <div className="text-sm text-gray-500">
-                  Análise detalhada de projetos, orçamentos e participação.
+                  Análise detalhada de projetos, valores de execução e participação.
                 </div>
               </div>
             )}

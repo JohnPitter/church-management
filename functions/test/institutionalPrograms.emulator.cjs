@@ -80,6 +80,13 @@ async function main() {
   assert.deepEqual(saved.body.result.execution.allocationCents, [5001, 5000, 0, 0, 0, 0]);
   const loaded = await call({ action: 'get', projectId: 'finance' }, adminToken, executionUrl);
   assert.equal(loaded.body.result.execution.totalCents, 10001);
+  const totals = token => call({ action: 'totals' }, token, executionUrl);
+  assert.deepEqual((await totals(adminToken)).body.result.totals, { finance: 10001 });
+  assert.deepEqual((await totals(await account('finance'))).body.result.totals, { finance: 10001 });
+  assert.deepEqual((await totals(memberToken)).body.result.totals, {});
+  assert.equal((await call({ action: 'preview', values }, adminToken, executionUrl)).body.result.execution.totalCents, 10001);
+  assert.equal((await call({ action: 'preview', values }, memberToken, executionUrl)).status, 403);
+  assert.equal((await call({ action: 'create', name: 'Negado' }, await account('secretary'))).status, 403);
   const privateResponse = await fetch(`http://127.0.0.1:8080/v1/projects/${project}/databases/(default)/documents/projectExecution/finance`, {
     headers: { Authorization: `Bearer ${memberToken}` }
   });

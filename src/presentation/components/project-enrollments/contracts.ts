@@ -1,6 +1,7 @@
 export interface PersonOption { familyId: string; personId: string; name: string; familyName?: string }
 export interface IdentificationIssue { familyId: string; name: string; familyName: string }
 export interface Enrollment extends PersonOption {
+  removed?: boolean;
   status: 'active' | 'withdrawn';
   periods: Array<{ startedAt: string; endedAt: string | null }>;
 }
@@ -18,7 +19,7 @@ export interface FamilySummary {
 }
 export interface PersonDetails {
   options: Array<{ id: string; name: string }>;
-  person: PersonOption;
+  person: PersonOption & { removed?: boolean };
   family: FamilySummary;
   history: Array<{ activities: Array<{ id: string; name: string }>; projectId: string; projectName: string; status: string;
     periods: Array<{ startedAt: string; endedAt: string | null }> }>;

@@ -9,6 +9,7 @@ export interface FinanceTransaction {
   revision: string;
   id: string; date: string; type: 'income' | 'expense'; description: string;
   categoryId: string; categoryName: string; amountCents: number; scope: Scope; evidenceCount: number;
+  reversed?: boolean;
 }
 export interface FinanceSummary { incomeCents: number; expenseCents: number; balanceCents: number }
 export interface Evidence { kind: string; retainUntil: string; previous: boolean; id: string; name: string; contentType: string; size: number }

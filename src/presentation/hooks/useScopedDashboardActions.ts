@@ -22,6 +22,12 @@ export function useScopedDashboardActions() {
       description: 'Controle financeiro',
       href: '/admin/ong/financial',
       show: hasPermission(SystemModule.OngFinance, PermissionAction.View)
+    },
+    projectFinance: {
+      title: 'Gestor Financeiro',
+      description: 'Movimentações de programas e projetos',
+      href: '/admin/ong/gestor-financeiro',
+      show: hasPermission(SystemModule.OngFinance, PermissionAction.View)
     }
   };
 }

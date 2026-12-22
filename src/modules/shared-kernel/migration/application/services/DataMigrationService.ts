@@ -1,6 +1,6 @@
 import { db } from '@/config/firebase';
 import { collection, doc, setDoc, Timestamp } from 'firebase/firestore';
-import { Assistido, StatusAssistido, SituacaoFamiliar, Escolaridade, TipoMoradia } from '@modules/assistance/assistidos/domain/entities/Assistido';
+import { Assistido, StatusAssistido, SituacaoFamiliar, Escolaridade } from '@modules/assistance/assistidos/domain/entities/Assistido';
 import { Member, MemberStatus, MaritalStatus } from '@modules/church-management/members/domain/entities/Member';
 import { Event, EventStatus } from '@modules/church-management/events/domain/entities/Event';
 
@@ -178,9 +178,6 @@ export class DataMigrationService {
           status: oldAssistido.situacao === 'Ativo' ? StatusAssistido.Ativo : StatusAssistido.Inativo,
           necessidades: oldAssistido.projetos || [],
           observacoes: oldAssistido.observacoes || '',
-          tipoMoradia: TipoMoradia.Alugada,
-          quantidadeComodos: 1,
-          possuiCadUnico: false,
           dataInicioAtendimento: dataNascimento || new Date(),
           responsavelAtendimento: '',
           familiares: [],

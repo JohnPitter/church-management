@@ -180,6 +180,21 @@ export class PermissionService {
   }
 
   /**
+   * Permissões reconhecidas pelas Cloud Functions que só liberam admin por padrão:
+   * ignora DEFAULT_ROLE_PERMISSIONS dos demais perfis e usa apenas o que está gravado.
+   */
+  public async getStoredPermissionsMap(userId: string): Promise<Map<SystemModule, Set<PermissionAction>>> {
+    const userData = (await getDoc(doc(db, this.usersCollection, userId))).data() as UserPermissionData | undefined;
+    if (!userData || userData.status !== 'approved') return new Map();
+    if (userData.role === 'admin') return this.getUserPermissionsMap(userId);
+    if (!this.getDefaultRoles().includes(userData.role)) {
+      return this.applyCustomPermissions(await this.loadCustomRolePermissionMap(userData.role), userData);
+    }
+    const stored = (await getDoc(doc(db, this.rolePermissionsCollection, userData.role))).data() as RolePermissionConfig | undefined;
+    return this.applyCustomPermissions(new Map((stored?.modules || []).map(config => [config.module, new Set(config.actions)])), userData);
+  }
+
+  /**
    * Invalidate user permission cache for a specific user or all users
    */
   public invalidateUserPermissionCache(userId?: string): void {
@@ -218,7 +233,19 @@ export class PermissionService {
       ? await this.getResolvedRolePermissions(userData.role)
       : await this.loadCustomRolePermissionMap(userData.role);
 
-    // Apply custom overrides
+    this.applyCustomPermissions(permissions, userData);
+
+    // Cache the result
+    this.userPermissionCache.set(userId, {
+      permissions,
+      timestamp: Date.now(),
+      userId
+    });
+
+    return permissions;
+  }
+
+  private applyCustomPermissions(permissions: Map<SystemModule, Set<PermissionAction>>, userData: UserPermissionData) {
     if (userData.customPermissions) {
       // Grants (add permissions)
       userData.customPermissions.granted?.forEach(grant => {
@@ -238,13 +265,6 @@ export class PermissionService {
         }
       });
     }
-
-    // Cache the result
-    this.userPermissionCache.set(userId, {
-      permissions,
-      timestamp: Date.now(),
-      userId
-    });
 
     return permissions;
   }

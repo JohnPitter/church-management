@@ -109,9 +109,9 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
     escolaridade: Escolaridade.FundamentalIncompleto,
     necessidades: [] as NecessidadeAssistido[],
     // Novos campos
-    tipoMoradia: TipoMoradia.Alugada,
+    tipoMoradia: undefined as TipoMoradia | undefined,
     quantidadeComodos: '',
-    possuiCadUnico: false,
+    possuiCadUnico: undefined as boolean | undefined,
     qualBeneficio: '',
     observacoes: '',
     responsavelAtendimento: currentUser?.email || ''
@@ -150,9 +150,9 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
           escolaridade: assistido.escolaridade,
           necessidades: assistido.necessidades,
           // Novos campos
-          tipoMoradia: assistido.tipoMoradia || TipoMoradia.Alugada,
+          tipoMoradia: assistido.tipoMoradia,
           quantidadeComodos: assistido.quantidadeComodos?.toString() || '',
-          possuiCadUnico: assistido.possuiCadUnico || false,
+          possuiCadUnico: assistido.possuiCadUnico,
           qualBeneficio: assistido.qualBeneficio || '',
           observacoes: assistido.observacoes || '',
           responsavelAtendimento: assistido.responsavelAtendimento
@@ -182,9 +182,9 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
           escolaridade: Escolaridade.FundamentalIncompleto,
           necessidades: [],
           // Novos campos
-          tipoMoradia: TipoMoradia.Alugada,
+          tipoMoradia: undefined,
           quantidadeComodos: '',
-          possuiCadUnico: false,
+          possuiCadUnico: undefined,
           qualBeneficio: '',
           observacoes: '',
           responsavelAtendimento: currentUser?.email || ''
@@ -817,6 +817,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                   <span className="text-sm text-gray-700">Própria</span>
                 </label>
               </div>
+              {isReadOnly && !formData.tipoMoradia && <p className="text-sm text-gray-600 mt-1">Não informado</p>}
               {errors.tipoMoradia && <p className="text-red-500 text-sm mt-1">{errors.tipoMoradia}</p>}
             </div>
 
@@ -831,7 +832,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                 value={formData.quantidadeComodos}
                 onChange={(e) => handleInputChange('quantidadeComodos', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="Ex: 3"
+                placeholder={isReadOnly ? 'Não informado' : 'Ex: 3'}
                 className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                   errors.quantidadeComodos ? 'border-red-500' : 'border-gray-300'
                 } ${isReadOnly ? 'bg-gray-100' : ''}`}
@@ -869,6 +870,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                   <span className="text-sm text-gray-700">Não</span>
                 </label>
               </div>
+              {isReadOnly && formData.possuiCadUnico === undefined && <p className="text-sm text-gray-600 mt-1">Não informado</p>}
               {errors.possuiCadUnico && <p className="text-red-500 text-sm mt-1">{errors.possuiCadUnico}</p>}
             </div>
 
@@ -881,7 +883,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                 value={formData.qualBeneficio || ''}
                 onChange={(e) => handleInputChange('qualBeneficio', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="Ex: Bolsa Família, Auxílio Brasil, etc."
+                placeholder={isReadOnly ? 'Não informado' : 'Ex: Bolsa Família, Auxílio Brasil, etc.'}
                 className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 border-gray-300 ${
                   isReadOnly ? 'bg-gray-100' : ''
                 }`}

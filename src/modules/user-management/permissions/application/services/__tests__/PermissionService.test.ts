@@ -72,6 +72,33 @@ describe('PermissionService', () => {
     mockWhere.mockReturnValue({ id: 'mock-where-ref' });
   });
 
+  describe('getStoredPermissionsMap', () => {
+    const answer = (data?: object) => ({ exists: () => Boolean(data), data: () => data });
+
+    it('ignora os padrões do secretário que as Cloud Functions não aplicam', async () => {
+      mockGetDoc.mockResolvedValueOnce(answer({ role: 'secretary', status: 'approved' })).mockResolvedValueOnce(answer());
+      expect((await service.getStoredPermissionsMap('u1')).size).toBe(0);
+    });
+
+    it('respeita o que foi gravado para o perfil e para o usuário', async () => {
+      mockGetDoc.mockResolvedValueOnce(answer({ role: 'secretary', status: 'approved', customPermissions: {
+        granted: [{ module: SystemModule.Assistidos, actions: [PermissionAction.View] }],
+        revoked: [{ module: SystemModule.Projects, actions: [PermissionAction.Delete] }]
+      } })).mockResolvedValueOnce(answer({ modules: [{ module: SystemModule.Projects, actions: [PermissionAction.Update, PermissionAction.Delete] }] }));
+      const permissions = await service.getStoredPermissionsMap('u1');
+      expect([...permissions.get(SystemModule.Projects)!]).toEqual([PermissionAction.Update]);
+      expect(permissions.get(SystemModule.Assistidos)?.has(PermissionAction.View)).toBe(true);
+    });
+
+    it('mantém o acesso padrão do admin e nega conta não aprovada', async () => {
+      const admin = answer({ role: 'admin', status: 'approved' });
+      mockGetDoc.mockResolvedValueOnce(admin).mockResolvedValueOnce(admin).mockResolvedValueOnce(answer());
+      expect((await service.getStoredPermissionsMap('u1')).get(SystemModule.Projects)?.has(PermissionAction.Update)).toBe(true);
+      mockGetDoc.mockResolvedValueOnce(answer({ role: 'admin', status: 'pending' }));
+      expect((await service.getStoredPermissionsMap('u2')).size).toBe(0);
+    });
+  });
+
   it('keeps remaining subscribers active when one permission consumer unmounts', () => {
     const first = jest.fn();
     const second = jest.fn();

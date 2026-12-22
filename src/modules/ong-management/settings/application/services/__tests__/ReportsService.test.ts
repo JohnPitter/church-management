@@ -99,7 +99,7 @@ describe('ReportsService', () => {
       totalProjects: 4,
       activeProjects: 1,
       completedProjects: 1,
-      totalBudget: 1500,
+      historicalBudget: 1500,
       totalParticipants: 3
     });
     expect(engagementStats).toEqual({
@@ -114,7 +114,7 @@ describe('ReportsService', () => {
     const data = {
       userGrowth: [],
       eventStats: { totalEvents: 0, avgAttendance: 0, popularCategories: [], monthlyEvents: [] },
-      projectStats: { totalProjects: 0, activeProjects: 0, completedProjects: 0, totalBudget: 0, totalParticipants: 0 },
+      projectStats: { totalProjects: 0, activeProjects: 0, completedProjects: 0, historicalBudget: 0, totalParticipants: 0 },
       engagementStats: { blogViews: 0, blogPosts: 0, forumPosts: 0, avgSessionTime: 'N/A' }
     };
 

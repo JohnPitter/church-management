@@ -50,3 +50,22 @@ it('permite corrigir identificação ausente antes de selecionar o familiar', as
   expect(await screen.findByRole('button', { name: 'Ana' })).toBeInTheDocument();
   expect(mockCall).toHaveBeenCalledWith({ action: 'repair', projectId: 'p1', familyId: 'f1' });
 });
+
+it('mantém consulta, documentos e desligamento de quem saiu da ficha, sem nova matrícula', async () => {
+  const removed = { ...person, removed: true };
+  mockCall.mockImplementation(async ({ action, projectId }) => {
+    if (action === 'list' && !projectId) return { data: { documents: [{ id: 'd1', name: 'rg.pdf', kind: 'Outro' }], kinds: ['Outro'], canDelete: false } };
+    if (action === 'details') return { data: { ...details, person: removed } };
+    if (action === 'withdraw') return { data: { success: true } };
+    return { data: { enrollments: [{ ...removed, status: 'active', periods: [{ startedAt: '2027-01-01T00:00:00Z', endedAt: null }] }] } };
+  });
+  render(<ProjectEnrollmentsPanel projectId="p1" canEdit canRepair onChanged={jest.fn()} />);
+  expect(await screen.findByText('Não consta mais na ficha')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ver ficha' }));
+  expect(await screen.findByRole('note')).toHaveTextContent('não consta mais na ficha');
+  expect(await screen.findByRole('button', { name: 'Baixar rg.pdf' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Anexar' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Matricular participante' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Desligar' }));
+  expect(await screen.findByText('Participante desligado.')).toBeInTheDocument();
+});

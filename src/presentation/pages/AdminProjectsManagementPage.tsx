@@ -2,6 +2,10 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { InstitutionalPrograms, InstitutionalProgram } from '../components/InstitutionalPrograms';
 import { ProjectExecutionModal } from '../components/ProjectExecutionModal';
+import { emptyExecution, executionCall, ExecutionValues, filledExecution, isExecutionComplete, isExecutionEmpty, ProjectExecutionFields } from '../components/ProjectExecutionFields';
+import { currency } from '../components/project-finance/contracts';
+import { useProjectExecutionTotals } from '../hooks/useProjectExecutionTotals';
+import { useStoredPermissions } from '../hooks/useStoredPermissions';
 import { ProjectEnrollmentsPanel } from '../components/project-enrollments/ProjectEnrollmentsPanel';
 import { useProjectParticipationCounts } from '../hooks/useProjectParticipationCounts';
 import { BulkLinks } from '../components/BulkLinks';
@@ -96,15 +100,22 @@ export const AdminProjectsManagementPage: React.FC = () => {
   const canViewExecution = hasPermission(SystemModule.OngFinance, PermissionAction.View);
   const canEditExecution = hasPermission(SystemModule.OngFinance, PermissionAction.Update);
   const canCreateFinance = hasPermission(SystemModule.OngFinance, PermissionAction.Create);
-  const canViewAssistidos = hasPermission(SystemModule.Assistidos, PermissionAction.View);
-  const canEditAssistidos = hasPermission(SystemModule.Assistidos, PermissionAction.Update);
+  // Programas e matrículas passam pelas Cloud Functions, que não aplicam os padrões do perfil
+  const hasStoredPermission = useStoredPermissions();
+  const canCreatePrograms = hasStoredPermission(SystemModule.Projects, PermissionAction.Create);
+  const canUpdatePrograms = hasStoredPermission(SystemModule.Projects, PermissionAction.Update);
+  const canDeletePrograms = hasStoredPermission(SystemModule.Projects, PermissionAction.Delete);
+  const canViewEnrollments = hasStoredPermission(SystemModule.Projects, PermissionAction.View)
+    && hasStoredPermission(SystemModule.Assistidos, PermissionAction.View);
+  const canEditAssistidos = hasStoredPermission(SystemModule.Assistidos, PermissionAction.Update);
 
   const [projects, setProjects] = useState<PresentationProject[]>([]);
-  const { counts: participationCounts, refresh: refreshParticipation } = useProjectParticipationCounts(projects.map(project => project.id), canViewAssistidos);
+  const { counts: participationCounts, refresh: refreshParticipation } = useProjectParticipationCounts(projects.map(project => project.id), canViewEnrollments);
   const [programs, setPrograms] = useState<InstitutionalProgram[]>([]);
   const [showPrograms, setShowPrograms] = useState(false);
   const [showFinanceManager, setShowFinanceManager] = useState(false);
-  const [executionProject, setExecutionProject] = useState<PresentationProject | null>(null);
+  const [executionProject, setExecutionProject] = useState<{ project: PresentationProject; draft?: ExecutionValues } | null>(null);
+  const executionTotals = useProjectExecutionTotals(canViewExecution);
 
   useEffect(() => {
     if (!canView) return;
@@ -409,7 +420,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
     }
   };
 
-  const handleSaveProject = async (formData: Partial<PresentationProject>) => {
+  const handleSaveProject = async (formData: Partial<PresentationProject>, execution?: ExecutionValues) => {
     setLoading(true);
     try {
       // Convert presentation data to domain entity for repository
@@ -431,6 +442,21 @@ export const AdminProjectsManagementPage: React.FC = () => {
       
       // Create project via repository
       const createdProject = await projectRepository.create(domainData as Omit<DomainProject, 'id' | 'createdAt' | 'updatedAt'>);
+      const presentationProject = mapDomainToPresentation(createdProject);
+      setProjects(prevProjects => [presentationProject, ...prevProjects]);
+      setShowCreateModal(false);
+
+      let executionFailed = false;
+      if (execution) {
+        try {
+          await executionCall({ action: 'save', projectId: createdProject.id, values: execution });
+          executionTotals.refresh();
+        } catch (error) {
+          console.error('Error saving project execution:', error);
+          executionFailed = true;
+          setExecutionProject({ project: presentationProject, draft: execution });
+        }
+      }
       
       await loggingService.logDatabase('info', 'Project created successfully', 
         `Project: "${createdProject.name}", Status: ${createdProject.status}`, currentUser);
@@ -451,11 +477,8 @@ export const AdminProjectsManagementPage: React.FC = () => {
         }
       }
       
-      // Convert back to presentation and update state
-      const presentationProject = mapDomainToPresentation(createdProject);
-      setProjects(prevProjects => [presentationProject, ...prevProjects]);
-      setShowCreateModal(false);
-      toast.success('Projeto criado com sucesso!');
+      if (executionFailed) toast.error('Projeto criado, mas o valor de execução não foi salvo.');
+      else toast.success('Projeto criado com sucesso!');
     } catch (error) {
       console.error('Error creating project:', error);
       toast.error('Erro ao criar projeto.');
@@ -495,7 +518,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
       subtitle="Administre projetos da igreja e seus participantes"
       actions={
         <>
-          <button type="button" onClick={() => setShowPrograms(true)} className="screen-primary text-sm">Gerenciar Programas</button>
+          {(canCreatePrograms || canUpdatePrograms || canDeletePrograms) && <button type="button" onClick={() => setShowPrograms(true)} className="screen-primary text-sm">Gerenciar Programas</button>}
           {canViewExecution && <button type="button" onClick={() => setShowFinanceManager(true)} className="screen-primary text-sm">Gestor Financeiro</button>}
           {canCreate && (
                         <button
@@ -603,7 +626,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Participações ativas</p>
                 <p className="text-2xl font-semibold text-gray-900">
-                  {canViewAssistidos && projects.every(project => participationCounts[project.id])
+                  {canViewEnrollments && projects.every(project => participationCounts[project.id])
                     ? projects.reduce((sum, project) => sum + participationCounts[project.id].enrollments + participationCounts[project.id].registrations, 0) : '—'}
                 </p>
               </div>
@@ -745,7 +768,12 @@ export const AdminProjectsManagementPage: React.FC = () => {
                       )}
                     </td>
                     <td data-label="Valor de execução" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {canViewExecution && <button type="button" className="text-indigo-600 hover:text-indigo-900" onClick={() => setExecutionProject(project)}>Valor de execução</button>}
+                      {canViewExecution && <>
+                        <span className="block font-medium text-gray-900">{executionTotals.totals
+                          ? executionTotals.totals[project.id] === undefined ? 'Não informado' : currency(executionTotals.totals[project.id])
+                          : executionTotals.failed ? 'Indisponível' : 'Carregando...'}</span>
+                        <button type="button" className="text-indigo-600 hover:text-indigo-900" onClick={() => setExecutionProject({ project })}>Valor de execução</button>
+                      </>}
                       {canViewExecution && project.budget != null && <small className="block">Histórico · R$ {project.budget.toLocaleString('pt-BR')}</small>}
                     </td>
                     <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -818,14 +846,16 @@ export const AdminProjectsManagementPage: React.FC = () => {
       {currentUser?.role === 'admin' && <BulkLinks programs={programs} projects={projects} />}
       {currentUser?.role === 'admin' && <ActivityPublication />}
       {currentUser?.role === 'admin' && <PartnerAccess programs={programs} projects={projects} />}
-      {showPrograms && <InstitutionalPrograms programs={programs} canCreate={canCreate} canUpdate={canUpdate} canDelete={canDelete} onClose={() => setShowPrograms(false)} />}
+      {showPrograms && <InstitutionalPrograms programs={programs} canCreate={canCreatePrograms} canUpdate={canUpdatePrograms} canDelete={canDeletePrograms} onClose={() => setShowPrograms(false)} />}
       {showFinanceManager && <ProjectFinanceManager programs={programs} projects={projects} canCreate={canCreateFinance} canUpload={canEditExecution} onClose={() => setShowFinanceManager(false)} />}
-      {executionProject && <ProjectExecutionModal projectId={executionProject.id} projectName={executionProject.name} canEdit={canEditExecution} onClose={() => setExecutionProject(null)} />}
+      {executionProject && <ProjectExecutionModal projectId={executionProject.project.id} projectName={executionProject.project.name} draft={executionProject.draft}
+        canEdit={canEditExecution} onSaved={executionTotals.refresh} onClose={() => setExecutionProject(null)} />}
 
       {/* Create Project Modal */}
       {showCreateModal && (
         <CreateProjectModal
           programs={programs}
+          canEditExecution={canViewExecution && canEditExecution}
           onSave={handleSaveProject}
           onCancel={() => setShowCreateModal(false)}
           loading={loading}
@@ -848,8 +878,8 @@ export const AdminProjectsManagementPage: React.FC = () => {
         <ProjectRegistrationsModal
           project={selectedProjectForRegistrations}
           registrations={projectRegistrations}
-          canViewAssistidos={canViewAssistidos}
-          canEditEnrollments={canUpdate}
+          canViewEnrollments={canViewEnrollments}
+          canEditEnrollments={canUpdatePrograms}
           canEditAssistidos={canEditAssistidos}
           onEnrollmentChanged={refreshParticipation}
           onClose={() => {
@@ -870,7 +900,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
 interface ProjectRegistrationsModalProps {
   project: PresentationProject;
   registrations: ProjectRegistration[];
-  canViewAssistidos: boolean;
+  canViewEnrollments: boolean;
   canEditEnrollments: boolean;
   canEditAssistidos: boolean;
   onEnrollmentChanged: () => void;
@@ -882,7 +912,7 @@ interface ProjectRegistrationsModalProps {
 const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({ 
   project, 
   registrations, 
-  canViewAssistidos,
+  canViewEnrollments,
   canEditEnrollments,
   canEditAssistidos,
   onEnrollmentChanged,
@@ -928,7 +958,7 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
             </button>
           </div>
 
-          {canViewAssistidos && <ProjectEnrollmentsPanel projectId={project.id} canEdit={canEditEnrollments} canRepair={canEditAssistidos} onChanged={onEnrollmentChanged} />}
+          {canViewEnrollments && <ProjectEnrollmentsPanel projectId={project.id} canEdit={canEditEnrollments} canRepair={canEditAssistidos} onChanged={onEnrollmentChanged} />}
 
           {/* Statistics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -1074,12 +1104,14 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
 // Modal component for creating new projects
 interface CreateProjectModalProps {
   programs: InstitutionalProgram[];
-  onSave: (formData: Partial<PresentationProject>) => void;
+  canEditExecution: boolean;
+  onSave: (formData: Partial<PresentationProject>, execution?: ExecutionValues) => void;
   onCancel: () => void;
   loading: boolean;
 }
 
-const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCancel, loading, programs }) => {
+const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCancel, loading, programs, canEditExecution }) => {
+  const [execution, setExecution] = useState(emptyExecution);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -1115,6 +1147,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
       return;
     }
 
+    const hasExecution = canEditExecution && !isExecutionEmpty(execution);
+    if (hasExecution && !isExecutionComplete(execution)) {
+      toast.error('A soma dos percentuais do valor de execução deve ser 100%.');
+      return;
+    }
+
     // Convert objectives string to array
     const objectivesArray = formData.objectives
       .split('\n')
@@ -1127,7 +1165,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
       endDate: new Date(formData.endDate),
       objectives: objectivesArray,
       maxParticipants: formData.maxParticipants ? parseInt(formData.maxParticipants) : undefined
-    });
+    }, hasExecution ? filledExecution(execution) : undefined);
   };
 
   const handleChange = (field: string, value: string | boolean) => {
@@ -1291,8 +1329,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <p className="text-sm">O valor de execução e a distribuição dos recursos ficam disponíveis após salvar o projeto, na coluna Valor de execução.</p>
-
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Máx. Participantes
@@ -1322,6 +1358,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
                 </div>
               </div>
             </div>
+
+            {canEditExecution && <fieldset className="pt-6 border-t" disabled={loading}>
+              <legend className="font-bold">Valor de execução (opcional)</legend>
+              <p className="text-sm text-gray-600 mb-4">Deixe em branco para informar depois. Se preencher, os percentuais devem somar 100%.</p>
+              <ProjectExecutionFields values={execution} onChange={setExecution} />
+            </fieldset>}
 
             <div className="flex justify-center space-x-4 pt-6 border-t">
               <button

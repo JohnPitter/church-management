@@ -10,10 +10,15 @@ export const projectExecution = region('southamerica-east1').https.onCall(async 
   const action = input?.action;
   if (action === 'totals') {
     const ids = input.ids;
+    const visible = access.allowed('ong_finance', 'view', ['admin', 'finance'].includes(access.account.role));
+    if (ids === undefined) {
+      const { docs } = visible ? await access.db.collection('projectExecution').select('values.totalCents').get() : { docs: [] };
+      return { totals: Object.fromEntries(docs.map(doc => [doc.id, doc.get('values.totalCents')])) };
+    }
     if (!Array.isArray(ids) || !ids.length || ids.length > 100 || ids.some(id => typeof id !== 'string' || !id || id.includes('/'))) {
       throw new https.HttpsError('invalid-argument', 'Projetos inválidos');
     }
-    if (!access.allowed('ong_finance', 'view', ['admin', 'finance'].includes(access.account.role))) return { totals: {} };
+    if (!visible) return { totals: {} };
     const docs = await access.db.getAll(...ids.map(id => access.db.collection('projectExecution').doc(id)));
     return { totals: Object.fromEntries(docs.filter(doc => doc.exists).map(doc => [doc.id, doc.get('values.totalCents')])) };
   }
@@ -22,6 +27,7 @@ export const projectExecution = region('southamerica-east1').https.onCall(async 
   }
   access.requireAction('ong_finance', action === 'save' ? 'update' : 'view',
     access.account.role === 'admin' || access.account.role === 'finance');
+  if (action === 'preview') return { execution: calculateProjectExecution(input.values as ExecutionInput) };
   const id = input.projectId;
   if (typeof id !== 'string' || !id || id.includes('/')) {
     throw new https.HttpsError('invalid-argument', 'Projeto inválido');
@@ -34,7 +40,6 @@ export const projectExecution = region('southamerica-east1').https.onCall(async 
     return { execution: snapshot.exists ? snapshot.data()?.values : null };
   }
   const result = calculateProjectExecution(input.values as ExecutionInput);
-  if (action === 'preview') return { execution: result };
   if (result.totalBasisPoints !== 10000) {
     throw new https.HttpsError('invalid-argument', 'A soma dos percentuais deve ser 100%');
   }

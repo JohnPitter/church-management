@@ -31,7 +31,7 @@ function DashboardCard({ action }: {
 export const AdminDashboardPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { hasPermission } = usePermissions();
-  const { indicators, volunteerRegistration, ngoFinance } = useScopedDashboardActions();
+  const { indicators, volunteerRegistration, ngoFinance, projectFinance } = useScopedDashboardActions();
   const [roleDisplayName, setRoleDisplayName] = useState<string>('');
   const canAccessManagementScreen = (module: SystemModule) =>
     hasPermission(module, PermissionAction.Update)
@@ -229,6 +229,7 @@ export const AdminDashboardPage: React.FC = () => {
     { href: '/admin/ong/activities', title: 'Atividades', description: 'Planejamento de atividades',
       show: canManageOng },
     { ...ngoFinance, title: 'Financeiro' },
+    projectFinance,
     { href: '/admin/ong/reports', title: 'Relatórios', description: 'Análises e relatórios',
       show: canManageOng },
     { href: '/admin/ong/pedagogia', title: 'Pedagogia', description: 'Diretrizes e registros da ONG',

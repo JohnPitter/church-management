@@ -1,3 +1,4 @@
+import { firestore } from 'firebase-admin';
 import { https } from 'firebase-functions/v1';
 
 type Data = Record<string, unknown>;
@@ -54,6 +55,17 @@ export function findFamilyPerson(familyId: string, personId: string, data: Data)
   const person = familyPeople(familyId, data).find(item => item.personId === personId);
   if (!person) throw new https.HttpsError('not-found', 'Participante não encontrado na ficha');
   return person;
+}
+
+export function leftFamily(personId: string, data: Data) {
+  return personId === 'responsavel' ? !data.nome : !memberIdCounts(data).has(personId);
+}
+
+export function findEnrolledPerson(familyId: string, personId: string, data: Data, enrollments: firestore.DocumentSnapshot[]) {
+  const record = leftFamily(personId, data) ? enrollments.find(doc => doc.get('personId') === personId) : undefined;
+  if (!record) return { ...findFamilyPerson(familyId, personId, data), removed: false };
+  return { familyId, personId, name: String(record.get('name') || 'Participante'),
+    familyName: typeof data.nome === 'string' ? data.nome : '', removed: true };
 }
 
 export function enrollmentId(projectId: string, person: PersonReference): string {

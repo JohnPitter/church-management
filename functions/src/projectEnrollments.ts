@@ -2,7 +2,7 @@ import { firestore } from 'firebase-admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { https, logger, region } from 'firebase-functions/v1';
 import { loadAccess } from './access';
-import { enrollmentId, familyIdentificationIssues, familyPeople, familySummary, findFamilyPerson, normalizeName, readIdentifier } from './projectEnrollmentHelpers';
+import { enrollmentId, familyIdentificationIssues, familyPeople, familySummary, findEnrolledPerson, findFamilyPerson, leftFamily, normalizeName, readIdentifier } from './projectEnrollmentHelpers';
 import { validateProjectCapacity } from './projectCapacity';
 import { repairFamilyIdentifiers } from './repairFamilyIdentifiers';
 
@@ -64,8 +64,8 @@ async function getFamilyDetails(db: Db, familyId: string, personId: string, proj
     db.collection('assistidos').doc(familyId).get(),
     db.collection('projectEnrollments').where('familyId', '==', familyId).get()
   ]);
-  if (!family.exists) throw new https.HttpsError('not-found', 'Ficha de assistido não encontrada');
   const data = family.data() || {};
+  const person = findEnrolledPerson(familyId, personId, data, records.docs);
   const relevant = records.docs.filter(record => record.get('personId') === personId);
   const projects = await Promise.all(relevant.map(record => db.collection('projects').doc(record.get('projectId')).get()));
   const history = relevant.map((record, index) => ({ projectId: record.get('projectId'),
@@ -84,7 +84,7 @@ async function getFamilyDetails(db: Db, familyId: string, personId: string, proj
         .map(doc => ({ id: doc.id, name: String(doc.get('nome') || 'Atividade') })));
     }
   }
-  return { options, person: findFamilyPerson(familyId, personId, data), family: familySummary(data), history };
+  return { options, person, family: familySummary(data), history };
 }
 
 async function listEnrollments(db: Db, projectId: string) {
@@ -94,10 +94,10 @@ async function listEnrollments(db: Db, projectId: string) {
   const familyData = new Map(families.map(family => [family.id, family.data()]));
   return { enrollments: records.docs.map(doc => {
     const data = doc.data();
-    const family = familyData.get(data.familyId);
-    const name = family ? familyPeople(data.familyId, family).find(person => person.personId === data.personId)?.name : undefined;
+    const family = familyData.get(data.familyId) || {};
+    const name = familyPeople(data.familyId, family).find(person => person.personId === data.personId)?.name;
     return { familyId: data.familyId, personId: data.personId, name: name || data.name,
-      status: data.status, periods: serializedPeriods(data.periods) };
+      removed: leftFamily(data.personId, family), status: data.status, periods: serializedPeriods(data.periods) };
   }) };
 }
 

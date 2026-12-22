@@ -16,9 +16,10 @@ export interface Assistido {
   escolaridade: Escolaridade;
   necessidades: NecessidadeAssistido[];
   // Novos campos de moradia e benefícios
-  tipoMoradia: TipoMoradia;
-  quantidadeComodos: number;
-  possuiCadUnico: boolean;
+  // Ausentes em fichas antigas: não presumir valores
+  tipoMoradia?: TipoMoradia;
+  quantidadeComodos?: number;
+  possuiCadUnico?: boolean;
   qualBeneficio?: string;
   observacoes?: string;
   status: StatusAssistido;
@@ -450,7 +451,8 @@ export class AssistidoEntity {
     return erros;
   }
 
-  static formatarTipoMoradia(tipo: TipoMoradia): string {
+  static formatarTipoMoradia(tipo?: TipoMoradia): string {
+    if (!tipo) return 'Não informado';
     const labels: Record<TipoMoradia, string> = {
       [TipoMoradia.Alugada]: 'Alugada',
       [TipoMoradia.Propria]: 'Própria'
