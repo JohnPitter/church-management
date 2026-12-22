@@ -113,7 +113,11 @@ async function main() {
   const restricted = await partnerCall(expense.scope);
   assert.equal(restricted.status, 200, JSON.stringify(restricted.body));
   assert.deepEqual(restricted.body.result.summary, { incomeCents: 0, expenseCents: 3001, balanceCents: -3001 });
-  assert.equal(restricted.body.result.metrics.find(m => m.label === 'Moradia própria').value, 5);
+  assert.equal(restricted.body.result.breakdowns.find(m => m.title === 'Moradia')
+    .items.find(m => m.label === 'Própria').value, 5);
+  // Uma única família viúva não aparece nem pode ser deduzida pela quantidade de casadas.
+  assert.ok(restricted.body.result.breakdowns.find(m => m.title === 'Situação familiar').items
+    .filter(m => ['Casada', 'Viúva'].includes(m.label)).every(m => m.value === null));
   assert.ok(!JSON.stringify(restricted.body).includes('NOME PRIVADO'));
   assert.ok(!JSON.stringify(restricted.body).includes('viuvo'));
   assert.ok(!JSON.stringify(restricted.body).includes('Material'));

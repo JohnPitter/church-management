@@ -4,13 +4,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ONGActivitiesPage from '../ONGActivitiesPage';
-jest.mock('../../hooks/useActivityLinks', () => ({
-  useActivityLinks: () => ({
-    programs: [{ id: 'programa1', name: 'Programa social' }],
-    projects: [{ id: 'projeto1', name: 'Oficina', programId: 'programa1' }],
-    error: false
-  })
-}));
 import {
   AtividadeONG,
   StatusAtividade,
@@ -18,6 +11,16 @@ import {
   Voluntario,
   StatusVoluntario
 } from '@modules/ong-management/settings/domain/entities/ONG';
+jest.mock('../../hooks/useActivityLinks', () => ({
+  useActivityLinks: () => ({
+    programs: [{ id: 'programa1', name: 'Programa social' }],
+    projects: [{ id: 'projeto1', name: 'Oficina', programId: 'programa1' }],
+    error: false
+  })
+}));
+jest.mock('../../hooks/useOngClassGroups', () => ({
+  useOngClassGroups: () => ({ groups: ['Música'], error: false })
+}));
 
 const mockConfirm = jest.fn();
 const mockToastSuccess = jest.fn();
@@ -438,10 +441,12 @@ describe('ONGActivitiesPage', () => {
 
       fireEvent.change(screen.getByLabelText('Programa ou projeto vinculado'), { target: { value: 'project:projeto1' } });
 
+      fireEvent.click(screen.getByLabelText('Música'));
+
       fireEvent.click(screen.getByText('Cadastrar'));
 
       await waitFor(() => {
-        expect(mockCreateAtividade).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'projeto1', programId: '' }));
+        expect(mockCreateAtividade).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'projeto1', programId: '', turmas: ['Música'] }));
         expect(mockToastSuccess).toHaveBeenCalledWith('Atividade cadastrada com sucesso!');
       });
     });

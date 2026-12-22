@@ -7,6 +7,7 @@ test('Vincula atividade ao projeto e a encontra pelo programa', async ({ page })
   await setDoc('projects/oficina', { name: 'Projeto Oficina', programId: 'programa', startDate: now, endDate: now,
     createdAt: now, updatedAt: now, description: 'Projeto', objectives: [], status: 'active',
     category: 'Artes', responsible: 'Equipe', createdBy: 'admin', requiresApproval: false });
+  await setDoc('classRosters/musica', { organization: 'ong', classGroup: 'Música', students: [], createdAt: now, updatedAt: now });
   await login(page, await users.admin());
   await page.goto('/admin/ong/activities');
   await page.getByRole('button', { name: '+ Nova Atividade' }).click();
@@ -19,10 +20,11 @@ test('Vincula atividade ao projeto e a encontra pelo programa', async ({ page })
   await modal.locator('input[type="date"]').nth(0).fill('2027-03-01');
   await modal.locator('input[type="date"]').nth(1).fill('2027-03-02');
   await modal.locator('select').last().selectOption('em_andamento');
+  await modal.getByLabel('Música').check();
   await modal.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(page.getByText('Atividade da oficina', { exact: true })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'Atividade da oficina' })).toContainText('Projeto: Projeto Oficina');
-  expect((await listDocs('atividadesONG'))[0]).toMatchObject({ projectId: 'oficina', programId: '' });
+  expect((await listDocs('atividadesONG'))[0]).toMatchObject({ projectId: 'oficina', programId: '', turmas: ['Música'] });
   await page.getByRole('button', { name: 'Relatório', exact: true }).click();
   await page.getByPlaceholder('Descreva os principais resultados alcançados...').fill('A oficina realizou atividades culturais.');
   await page.getByRole('button', { name: 'Salvar Relatório' }).click();
