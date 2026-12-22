@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AssistidoModal from '../AssistidoModal';
 import {
   Assistido,
@@ -28,10 +28,10 @@ jest.mock('react-hot-toast', () => ({
 }));
 
 jest.mock('@modules/assistance/assistidos/application/services/AssistidoService', () => ({
-  AssistidoService: jest.fn().mockImplementation(() => ({
-    createAssistido: (...args: unknown[]) => mockCreateAssistido(...args),
-    updateAssistido: (...args: unknown[]) => mockUpdateAssistido(...args)
-  }))
+  AssistidoService: class {
+    createAssistido = (...args: unknown[]) => mockCreateAssistido(...args);
+    updateAssistido = (...args: unknown[]) => mockUpdateAssistido(...args);
+  }
 }));
 
 jest.mock('presentation/contexts/AuthContext', () => ({
@@ -149,6 +149,34 @@ describe('AssistidoModal', () => {
     expect(screen.getByText(/Pendentes: .*Nome completo.*Data de nascimento.*Telefone/i)).toBeInTheDocument();
     fireEvent.click(submitButton);
     expect(mockCreateAssistido).not.toHaveBeenCalled();
+  });
+
+  const fichaAntiga = createAssistido({
+    cpf: undefined, tipoMoradia: undefined, quantidadeComodos: undefined, possuiCadUnico: undefined, qualBeneficio: undefined
+  });
+
+  it('exige escolha explícita ao editar ficha antiga sem moradia e CadÚnico', async () => {
+    renderModal({ mode: 'edit', assistido: fichaAntiga });
+
+    ['Alugada', 'Própria', 'Sim', 'Não'].forEach(name => expect(screen.getByRole('radio', { name })).not.toBeChecked());
+    expect(screen.getByText(/Pendentes: .*Tipo de moradia.*Quantidade de cômodos.*CadÚnico/)).toBeInTheDocument();
+    const save = screen.getByRole('button', { name: 'Salvar' });
+    expect(save).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Própria' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Não' }));
+    fireEvent.change(screen.getByPlaceholderText('Ex: 3'), { target: { value: '5' } });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    await waitFor(() => expect(mockUpdateAssistido).toHaveBeenCalledWith('assistido-1', expect.objectContaining({
+      tipoMoradia: TipoMoradia.Propria, quantidadeComodos: 5, possuiCadUnico: false
+    })));
+  });
+
+  it('mostra "Não informado" ao visualizar ficha antiga', () => {
+    renderModal({ mode: 'view', assistido: fichaAntiga });
+    expect(screen.getAllByText('Não informado')).toHaveLength(2);
+    expect(screen.getAllByPlaceholderText('Não informado')).toHaveLength(2);
   });
 
 });

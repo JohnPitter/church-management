@@ -230,6 +230,18 @@ export class FirebaseAssistidoRepository implements IAssistidoRepository {
       if (assistido.rendaFamiliar !== undefined) {
         assistidoData.rendaFamiliar = assistido.rendaFamiliar;
       }
+      if (assistido.tipoMoradia) {
+        assistidoData.tipoMoradia = assistido.tipoMoradia;
+      }
+      if (assistido.quantidadeComodos !== undefined) {
+        assistidoData.quantidadeComodos = assistido.quantidadeComodos;
+      }
+      if (assistido.possuiCadUnico !== undefined) {
+        assistidoData.possuiCadUnico = assistido.possuiCadUnico;
+      }
+      if (assistido.qualBeneficio) {
+        assistidoData.qualBeneficio = assistido.qualBeneficio;
+      }
 
       const docRef = await addDoc(collection(db, this.assistidosCollection), assistidoData);
       
@@ -480,9 +492,9 @@ export class FirebaseAssistidoRepository implements IAssistidoRepository {
       escolaridade: data.escolaridade,
       necessidades: data.necessidades || [],
       // Novos campos
-      tipoMoradia: data.tipoMoradia || 'alugada',
-      quantidadeComodos: data.quantidadeComodos || 1,
-      possuiCadUnico: data.possuiCadUnico || false,
+      tipoMoradia: data.tipoMoradia || undefined,
+      quantidadeComodos: data.quantidadeComodos ?? undefined,
+      possuiCadUnico: data.possuiCadUnico ?? undefined,
       qualBeneficio: data.qualBeneficio,
       observacoes: data.observacoes,
       status: data.status,

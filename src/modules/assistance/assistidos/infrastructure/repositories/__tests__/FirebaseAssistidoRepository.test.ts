@@ -262,6 +262,35 @@ describe('FirebaseAssistidoRepository', () => {
     expect(mockDeleteDoc).toHaveBeenCalled();
   });
 
+  it('grava moradia, cômodos, CadÚnico e benefício ao criar a ficha', async () => {
+    mockAddDoc.mockResolvedValue({ id: 'ass-created' });
+
+    await repository.create(createAssistido({ possuiCadUnico: false }));
+    expect(mockAddDoc.mock.calls[0][1]).toEqual(expect.objectContaining({
+      tipoMoradia: TipoMoradia.Alugada, quantidadeComodos: 3, possuiCadUnico: false, qualBeneficio: 'Bolsa'
+    }));
+
+    await repository.create(createAssistido({
+      tipoMoradia: undefined, quantidadeComodos: undefined, possuiCadUnico: undefined, qualBeneficio: undefined
+    }));
+    const incomplete = mockAddDoc.mock.calls[1][1];
+    expect(hasUndefinedValue(incomplete)).toBe(false);
+    ['tipoMoradia', 'quantidadeComodos', 'possuiCadUnico', 'qualBeneficio'].forEach(field => expect(incomplete).not.toHaveProperty(field));
+  });
+
+  it('não inventa moradia, cômodos nem CadÚnico em fichas antigas', async () => {
+    const antiga = createAssistido({
+      tipoMoradia: undefined, quantidadeComodos: undefined, possuiCadUnico: undefined, qualBeneficio: undefined
+    });
+    mockGetDoc.mockResolvedValueOnce(createDocSnapshot(antiga));
+
+    const ficha = await repository.findById('ass-1');
+    expect(ficha?.tipoMoradia).toBeUndefined();
+    expect(ficha?.quantidadeComodos).toBeUndefined();
+    expect(ficha?.possuiCadUnico).toBeUndefined();
+    expect(ficha?.qualBeneficio).toBeUndefined();
+  });
+
   it('updates familiares without sending undefined optional fields to Firestore', async () => {
     const familiarDate = new Date('2010-01-01T12:00:00.000Z');
     jest.spyOn(repository, 'findById').mockResolvedValueOnce(createAssistido({ id: 'ass-updated' }));
