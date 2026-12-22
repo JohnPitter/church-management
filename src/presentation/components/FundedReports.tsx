@@ -120,7 +120,7 @@ function exportRows(report: Report): [string, string | number][] {
     ['Planejado (R$)', report.comparison.planned / 100], ['Entradas (R$)', summary.incomeCents / 100],
     ['Saídas (R$)', summary.expenseCents / 100], ['Saldo (R$)', summary.balanceCents / 100],
     ...months.map<[string, string]>(m => [m.month, m.requests + ' inscrições, ' + m.starts + ' matrículas, ' + m.ends + ' desligamentos, permanência ' + (m.retained ?? '—') + '%, saída ' + (m.exitRate ?? '—') + '%']),
-    ...report.articles.flatMap(a => ([['Atividade', a.title], ['Tipo', a.type], ['Descrição planejada', a.description], ['Período', period(a)],
+    ...report.articles.flatMap(a => ([['Atividade', a.title], ['Tipo', a.type], ['Objetivos e descrição', a.description], ['Período', period(a)],
       ['Horas realizadas', a.hours === null ? '' : String(a.hours)], [a.source, String(a.participants ?? '—')],
       ['Situação do detalhamento', a.reviewed ? '' : pending], ['Resultados', a.results], ['Desafios', a.challenges],
       ['Próximos passos', a.nextSteps], ['Síntese coletiva', a.assessment]] as [string, string][]).filter(([, value]) => value))
@@ -133,7 +133,7 @@ function ArticleReport({ article, max }: { article: Article; max: number }) {
     <p>{[article.type, period(article), article.hours === null ? '' : article.hours.toLocaleString('pt-BR') + ' h'].filter(Boolean).join(' · ')}</p>
     {article.participants !== null && <Bar label={article.source} value={article.participants} max={max} />}
     {!article.reviewed && <p>{pending}</p>}
-    {([['Descrição planejada', article.description], ['Resultados', article.results], ['Desafios', article.challenges],
+    {([['Objetivos e descrição', article.description], ['Resultados', article.results], ['Desafios', article.challenges],
       ['Próximos passos', article.nextSteps], ['Avaliação psicossocial coletiva', article.assessment]]).map(([title, text]) => text && <div key={title}>
       <h4 className="font-semibold">{title}</h4><p className="whitespace-pre-wrap">{text}</p></div>)}
   </article>;

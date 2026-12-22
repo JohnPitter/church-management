@@ -21,7 +21,7 @@ function memory(data) {
 
 const roll = (classGroup, day, present = true) => ({ organization: 'ong', classGroup, sessionDate: at(day),
   students: Array.from({ length: 6 }, (_, i) => ({ name: 'Nome privado ' + i, present })) });
-const activity = (extra) => ({ projectId: 'a', status: 'concluida', nome: 'Oficina', tipo: 'cultura', descricao: 'Planejamento',
+const activity = (extra) => ({ projectId: 'a', status: 'concluida', nome: 'Interno N', tipo: 'cultura', descricao: 'Interno O',
   dataInicio: at('2027-03-01'), dataFim: at('2027-03-31'), turmas: ['Música'],
   relatorio: { resultados: 'Interno R', desafios: 'Interno D', proximosPassos: 'Interno P', horasRealizadas: 4, beneficiariosAtendidos: 8 }, ...extra });
 
@@ -31,20 +31,27 @@ async function run(data, ids = ['um']) {
 }
 const frequency = report => report.pedagogy.find(item => item.label.startsWith('Frequência'))?.value;
 
-test('sem publicação usa o planejamento e as turmas, sem expor textos internos', async () => {
+test('sem publicação usa título neutro e as turmas, sem expor textos internos', async () => {
   const report = await run({ atividadesONG: { um: activity() } });
   const [article] = report.articles;
   assert.deepEqual([article.title, article.type, article.description, article.reviewed, article.results, article.hours, article.participants, article.start, article.end],
-    ['Oficina', 'Cultura', 'Planejamento', false, '', 4, 8, '2027-03-01', '2027-03-31']);
+    ['Atividade · 01/03/2027', 'Cultura', '', false, '', 4, 8, '2027-03-01', '2027-03-31']);
   assert.equal(frequency(report), 50);
   assert.deepEqual(report.absences, { total: 6, value: 0 });
   assert.doesNotMatch(JSON.stringify(report), /Interno|privado/);
 });
 
-test('publicação revisada separa desafios e próximos passos', async () => {
+test('publicação antiga sem descrição revisada não expõe o texto interno', async () => {
+  const report = await run({ atividadesONG: { um: activity() }, activityPublications: { um: { projectId: 'a', programId: '',
+    title: 'Mostra', results: 'R', rollIds: [] } } });
+  assert.deepEqual([report.articles[0].title, report.articles[0].description, report.articles[0].reviewed], ['Mostra', '', true]);
+  assert.doesNotMatch(JSON.stringify(report), /Interno/);
+});
+
+test('publicação envia somente a cópia revisada, em campos separados', async () => {
   const { articles: [article] } = await run({ atividadesONG: { um: activity() }, activityPublications: { um: { projectId: 'a', programId: '',
-    title: 'Mostra', results: 'R', challenges: 'D', nextSteps: 'P', assessment: '', rollIds: [], groups: [] } } });
-  assert.deepEqual([article.title, article.reviewed, article.results, article.challenges, article.nextSteps], ['Mostra', true, 'R', 'D', 'P']);
+    title: 'Mostra', description: 'O', results: 'R', challenges: 'D', nextSteps: 'P', assessment: '', rollIds: [], groups: [] } } });
+  assert.deepEqual([article.title, article.description, article.reviewed, article.results, article.challenges, article.nextSteps], ['Mostra', 'O', true, 'R', 'D', 'P']);
 });
 
 test('não conta turma e data também usadas por outro vínculo', async () => {
