@@ -107,6 +107,31 @@ async function main() {
   });
   assert.equal((await updateStatus('approved')).status, 403);
   assert.equal((await updateStatus('withdrawn')).status, 200);
+  await db.doc('projects/left').set({ name: 'Saída', status: 'active', endDate: new Date('2099-01-01') });
+  await db.doc('assistidos/left').set({ nome: 'Rosa', familiares: [{ id: 'neto', nome: 'Caio' }, { id: 'neta', nome: 'Lia' }] });
+  const left = { projectId: 'left', familyId: 'left', personId: 'neto' };
+  assert.equal((await call('projectEnrollments', { action: 'enroll', ...left }, adminToken)).status, 200);
+  const fileRef = db.collection('participantFiles').doc(Buffer.from(JSON.stringify(['individual', 'left', 'neto'])).toString('base64url'));
+  await fileRef.collection('evidence').doc('d1').set({ name: 'rg.pdf', contentType: 'application/pdf', size: 1, createdAt: new Date() });
+  await db.doc('assistidos/left').update({ familiares: [] });
+  const gone = await call('projectEnrollments', { action: 'details', ...left }, adminToken);
+  assert.equal(gone.status, 200, JSON.stringify(gone.body));
+  assert.equal(gone.body.result.person.name, 'Caio');
+  assert.equal(gone.body.result.person.removed, true);
+  assert.equal(gone.body.result.history.length, 1);
+  const goneList = await call('projectEnrollments', { action: 'list', projectId: 'left' }, adminToken);
+  assert.deepEqual(goneList.body.result.enrollments.map(item => [item.name, item.removed]), [['Caio', true]]);
+  const documents = { familyId: 'left', personId: 'neto' };
+  const files = await call('participantDocuments', { action: 'list', ...documents }, adminToken);
+  assert.equal(files.status, 200, JSON.stringify(files.body));
+  assert.equal(files.body.result.documents[0].name, 'rg.pdf');
+  assert.equal((await call('participantDocuments', { action: 'list', ...documents }, memberToken)).status, 403);
+  assert.equal((await call('participantDocuments', { action: 'list', ...documents, personId: 'neta' }, adminToken)).status, 404);
+  assert.equal((await call('participantDocuments', { action: 'upload', ...documents }, adminToken)).status, 404);
+  assert.equal((await call('projectEnrollments', { action: 'withdraw', ...left }, adminToken)).status, 200);
+  assert.equal((await call('projectEnrollments', { action: 'enroll', ...left }, adminToken)).status, 404);
+  const secretary = await account('secretary');
+  assert.equal((await call('projectEnrollments', { action: 'list', projectId: 'left' }, secretary.idToken)).status, 403);
   console.log('Matrículas: pesquisa, ficha, histórico, limite e permissões verificados.');
 }
 

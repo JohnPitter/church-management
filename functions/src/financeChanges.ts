@@ -6,15 +6,19 @@ import type { FinanceRequest, Scope } from './projectFinance';
 
 type Db = firestore.Firestore;
 type Snapshot = firestore.DocumentSnapshot;
-export function editableEntry(doc: Snapshot) {
+export function ledgerEntry(doc: Snapshot) {
   const data = doc.data();
-  if (!data || data.status !== 'approved' || !(data.date instanceof Timestamp) || !['income', 'expense'].includes(data.type)
+  if (!data || !['approved', 'cancelled'].includes(data.status) || !(data.date instanceof Timestamp) || !['income', 'expense'].includes(data.type)
     || typeof data.amount !== 'number' || data.amount <= 0 || !Number.isSafeInteger(Math.round(data.amount * 100))
     || !data.category?.id) return null;
   return { id: doc.id, revision: doc.updateTime!.toMillis().toString() + '-' + doc.updateTime!.nanoseconds,
     date: data.date.toDate().toISOString().slice(0, 10), type: data.type, description: String(data.description || ''),
     categoryId: data.category.id, categoryName: String(data.category.name || ''), amountCents: Math.round(data.amount * 100),
     scope: data.projectScope || null, evidenceCount: typeof data.evidenceCount === 'number' ? data.evidenceCount : 0 };
+}
+
+export function editableEntry(doc: Snapshot) {
+  return doc.get('status') === 'approved' ? ledgerEntry(doc) : null;
 }
 
 export async function unlinked(db: Db) {

@@ -133,8 +133,8 @@ export function ProjectEnrollmentsPanel({ projectId, canEdit, canRepair, onChang
             onChange={e => attendance(details.person, option.id, e.target.checked)} /> {option.name}
         </label>)}
       </fieldset>}
-      <EvidencePanel key={JSON.stringify([details.person.familyId, details.person.personId])} person={details.person} canUpload={canRepair} />
-      {canEdit && <button type="button" className="screen-primary" disabled={busy} onClick={() => changeEnrollment('enroll', details.person)}>Matricular participante</button>}
+      <EvidencePanel key={JSON.stringify([details.person.familyId, details.person.personId])} person={details.person} canUpload={canRepair && !details.person.removed} />
+      {canEdit && !details.person.removed && <button type="button" className="screen-primary" disabled={busy} onClick={() => changeEnrollment('enroll', details.person)}>Matricular participante</button>}
     </>}
     {error && <p role="alert" className="text-red-700">{error}</p>}
     {notice && <p role="status" className="text-green-700">{notice}</p>}

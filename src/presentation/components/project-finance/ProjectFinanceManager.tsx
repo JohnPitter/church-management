@@ -5,10 +5,20 @@ import { ReportDownloads } from '../ReportDownloads';
 import { FinanceTransactionForm } from './FinanceTransactionForm';
 import { FinanceTransactionList } from './FinanceTransactionList';
 
-interface Props { programs: Option[]; projects: Option[]; canCreate: boolean; canUpload: boolean; onClose: () => void }
-interface FinanceResult { comparison: { planned: number; remaining: number; plans: number; projects: number }; transactions: FinanceTransaction[]; summary: FinanceSummary }
+interface Props { programs: Option[]; projects: Option[]; canCreate: boolean; canUpload: boolean }
+interface FinanceResult { comparison: { planned: number; remaining: number; plans: number; projects: number }; transactions: FinanceTransaction[]; reversed: FinanceTransaction[]; summary: FinanceSummary }
 
-export function ProjectFinanceManager({ programs, projects, canCreate, canUpload, onClose }: Props) {
+export function ProjectFinanceManager({ onClose, ...props }: Props & { onClose: () => void }) {
+  return <div className="fixed inset-0 dialog-shade overflow-y-auto z-50" role="dialog" aria-modal="true" aria-label="Gestor Financeiro">
+    <div className="managed-dialog-surface relative top-5 mx-auto p-6 w-full max-w-5xl bg-white rounded-md space-y-4">
+      <h2 className="text-xl font-bold">Gestor Financeiro</h2>
+      <ProjectFinanceWorkspace {...props} />
+      <button type="button" className="underline" onClick={onClose}>Fechar</button>
+    </div>
+  </div>;
+}
+
+export function ProjectFinanceWorkspace({ programs, projects, canCreate, canUpload }: Props) {
   const [type, setType] = useState<ScopeType>('program');
   const [id, setId] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
@@ -42,9 +52,7 @@ export function ProjectFinanceManager({ programs, projects, canCreate, canUpload
 
   const refresh = () => setVersion(value => value + 1);
   const current = result?.key === key ? result.data : undefined;
-  return <div className="fixed inset-0 dialog-shade overflow-y-auto z-50" role="dialog" aria-modal="true" aria-label="Gestor Financeiro">
-    <div className="managed-dialog-surface relative top-5 mx-auto p-6 w-full max-w-5xl bg-white rounded-md space-y-4">
-      <h2 className="text-xl font-bold">Gestor Financeiro</h2>
+  return <div className="space-y-4">
       <div className="grid sm:grid-cols-2 gap-3">
         <label>Ambiente<select value={type} onChange={event => { setType(event.target.value as ScopeType); setId(''); }} className="block w-full border rounded p-2">
           <option value="program">Programa</option><option value="project">Projeto</option>
@@ -85,11 +93,9 @@ export function ProjectFinanceManager({ programs, projects, canCreate, canUpload
           <LedgerTools key={key + version} scope={scope} canEdit={canUpload} refresh={refresh} />
         </section>}
         {canCreate && <FinanceTransactionForm key={`${type}:${id}`} scope={scope} categories={categories} onSaved={refresh} />}
-        {current && <FinanceTransactionList categories={categories} transactions={current.transactions} programs={programs} projects={projects} canUpload={canUpload} onChanged={refresh} />}
+        {current && <FinanceTransactionList categories={categories} transactions={[...current.transactions, ...current.reversed]} programs={programs} projects={projects} canUpload={canUpload} onChanged={refresh} />}
       </>}
       {error && <p role="alert" className="text-red-700">{error}</p>}
       {categoryError && <p role="alert" className="text-red-700">{categoryError}</p>}
-      <button type="button" className="underline" onClick={onClose}>Fechar</button>
-    </div>
   </div>;
 }

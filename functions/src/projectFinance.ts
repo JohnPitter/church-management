@@ -1,7 +1,7 @@
 import { firestore } from 'firebase-admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { https, logger, region } from 'firebase-functions/v1';
-import { change, editableEntry, history, unlinked } from './financeChanges';
+import { change, history, ledgerEntry, unlinked } from './financeChanges';
 import { loadAccess } from './access';
 import { parseFixedDecimal } from './fixedDecimal';
 import { readIdentifier } from './projectEnrollmentHelpers';
@@ -67,12 +67,14 @@ export async function listFinance(db: Db, scope: Scope, input: FinanceRequest) {
   if (input.filterType && input.filterType !== 'income' && input.filterType !== 'expense') throw new https.HttpsError('invalid-argument', 'Tipo inválido');
   const categoryId = input.filterCategory ? readIdentifier(input.filterCategory, 'Categoria') : '';
   const docs = await transactionsForScope(db, scope);
-  const transactions = docs.flatMap(doc => {
-    const entry = editableEntry(doc);
+  const entries = docs.flatMap(doc => {
+    const entry = ledgerEntry(doc);
     if (!entry || (start && entry.date < start) || (end && entry.date > end)
       || (input.filterType && entry.type !== input.filterType) || (categoryId && entry.categoryId !== categoryId)) return [];
-    return [entry];
+    return [{ ...entry, reversed: doc.get('status') === 'cancelled' }];
   }).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  const transactions = entries.filter(entry => !entry.reversed);
+  const reversed = entries.filter(entry => entry.reversed);
   const incomeCents = transactions.filter(item => item.type === 'income').reduce((sum, item) => sum + item.amountCents, 0);
   const expenseCents = transactions.filter(item => item.type === 'expense').reduce((sum, item) => sum + item.amountCents, 0);
   if (!Number.isSafeInteger(incomeCents) || !Number.isSafeInteger(expenseCents) || !Number.isSafeInteger(incomeCents - expenseCents)) {
@@ -85,7 +87,7 @@ export async function listFinance(db: Db, scope: Scope, input: FinanceRequest) {
   const planned = values.reduce((total, value) => total + value, 0);
   if (!Number.isSafeInteger(planned)) throw new https.HttpsError('out-of-range', 'Planejamento excede o limite');
   const comparison = { planned, remaining: planned - expenseCents, plans: values.length, projects: ids.length };
-  return { transactions, comparison, summary: { incomeCents, expenseCents, balanceCents: incomeCents - expenseCents } };
+  return { transactions, reversed, comparison, summary: { incomeCents, expenseCents, balanceCents: incomeCents - expenseCents } };
 }
 
 function entryFields(input: FinanceRequest) {

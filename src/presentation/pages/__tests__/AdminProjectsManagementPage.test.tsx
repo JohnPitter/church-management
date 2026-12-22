@@ -13,6 +13,11 @@ jest.mock('../../hooks/useProjectParticipationCounts', () => ({
   useProjectParticipationCounts: () => ({ counts: {}, refresh: jest.fn() })
 }));
 
+const mockStoredPermission = jest.fn();
+jest.mock('../../hooks/useStoredPermissions', () => ({ useStoredPermissions: () => mockStoredPermission }));
+const mockCall = jest.fn();
+jest.mock('firebase/functions', () => ({ httpsCallable: () => (data: object) => mockCall(data) }));
+
 jest.mock('firebase/firestore', () => ({
   collection: jest.fn(),
   onSnapshot: jest.fn((_ref, next) => { next({ docs: [] }); return () => {}; })
@@ -36,6 +41,7 @@ jest.mock('react-hot-toast', () => {
 
 jest.mock('@/config/firebase', () => ({
   db: {},
+  functions: {},
   storage: {}
 }));
 
@@ -176,6 +182,88 @@ describe('AdminProjectsManagementPage', () => {
     mockPermissionsLoading.mockReturnValue(false);
     mockFindAll.mockResolvedValue([]);
     mockConfirm.mockReturnValue(true);
+    mockStoredPermission.mockReturnValue(true);
+    mockCall.mockImplementation(async ({ action }) => ({ data: action === 'totals' ? { totals: {} } : { execution: null } }));
+  });
+
+  describe('Valor de execução', () => {
+    const draft = { requested: '100', contribution: '0', percentages: ['100', '0', '0', '0', '0', '0'] };
+    const saves = () => mockCall.mock.calls.filter(([data]) => data.action === 'save');
+    const fillProject = async () => {
+      fireEvent.click(await screen.findByText('Novo Projeto'));
+      fireEvent.change(screen.getByPlaceholderText('Ex: Cestas Básicas'), { target: { value: 'Oficina' } });
+      fireEvent.change(screen.getByPlaceholderText('Descrição detalhada do projeto...'), { target: { value: 'Aulas' } });
+      fireEvent.change(document.querySelectorAll('input[type="date"]')[1], { target: { value: '2027-12-31' } });
+    };
+    const fillExecution = (percentage: string) => {
+      fireEvent.change(screen.getByLabelText('Valor solicitado'), { target: { value: '100' } });
+      fireEvent.change(screen.getByLabelText('Percentual (%) de Recursos Humanos'), { target: { value: percentage } });
+    };
+
+    it('mostra o total salvo de cada projeto com uma única chamada', async () => {
+      mockFindAll.mockResolvedValue([createMockProject({ id: 'a' }), createMockProject({ id: 'b', name: 'Outro' })]);
+      mockCall.mockResolvedValue({ data: { totals: { a: 10001 } } });
+      render(<AdminProjectsManagementPage />);
+      expect(await screen.findByText(/R\$\s100,01/)).toBeInTheDocument();
+      expect(screen.getByText('Não informado')).toBeInTheDocument();
+      expect(mockCall.mock.calls).toEqual([[{ action: 'totals' }]]);
+    });
+
+    it('cria o projeto já com a execução e exige 100%', async () => {
+      mockCreate.mockResolvedValue(createMockProject({ id: 'novo' }));
+      render(<AdminProjectsManagementPage />);
+      await fillProject();
+      fillExecution('90');
+      fireEvent.click(screen.getByText('Criar Projeto'));
+      expect(mockAlert).toHaveBeenCalledWith('A soma dos percentuais do valor de execução deve ser 100%.');
+      expect(mockCreate).not.toHaveBeenCalled();
+      fillExecution('100');
+      fireEvent.click(screen.getByText('Criar Projeto'));
+      await waitFor(() => expect(mockAlert).toHaveBeenCalledWith('Projeto criado com sucesso!'));
+      expect(saves()).toEqual([[{ action: 'save', projectId: 'novo', values: draft }]]);
+      expect(JSON.stringify(mockCreate.mock.calls)).not.toContain('requested');
+    });
+
+    it('permite repetir só a execução quando ela falha, sem duplicar o projeto', async () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      mockCreate.mockResolvedValue(createMockProject({ id: 'novo' }));
+      let fail = true;
+      mockCall.mockImplementation(async ({ action }) => {
+        if (action === 'save' && fail) throw new Error('indisponível');
+        return { data: action === 'totals' ? { totals: {} } : { execution: null } };
+      });
+      render(<AdminProjectsManagementPage />);
+      await fillProject();
+      fillExecution('100');
+      fireEvent.click(screen.getByText('Criar Projeto'));
+      expect(await screen.findByText(/O projeto foi criado, mas o valor de execução ainda não foi salvo/)).toBeInTheDocument();
+      await waitFor(() => expect(mockAlert).toHaveBeenCalledWith('Projeto criado, mas o valor de execução não foi salvo.'));
+      expect(screen.queryByText('Criar Projeto')).not.toBeInTheDocument();
+      fail = false;
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar valor de execução' }));
+      expect(await screen.findByText('Valor de execução salvo.')).toBeInTheDocument();
+      expect(saves()).toEqual([[{ action: 'save', projectId: 'novo', values: draft }], [{ action: 'save', projectId: 'novo', values: draft }]]);
+      expect(mockCreate).toHaveBeenCalledTimes(1);
+      consoleSpy.mockRestore();
+    });
+
+    it('esconde o bloco de quem não grava execução e cria sem ela', async () => {
+      mockHasPermission.mockImplementation(module => module !== 'ong_finance');
+      mockCreate.mockResolvedValue(createMockProject());
+      render(<AdminProjectsManagementPage />);
+      await fillProject();
+      expect(screen.queryByLabelText('Valor solicitado')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('Criar Projeto'));
+      await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+      expect(mockCall).not.toHaveBeenCalled();
+    });
+  });
+
+  it('esconde programas quando só o padrão do perfil permitiria', async () => {
+    mockStoredPermission.mockReturnValue(false);
+    render(<AdminProjectsManagementPage />);
+    expect(await screen.findByText('Novo Projeto')).toBeInTheDocument();
+    expect(screen.queryByText('Gerenciar Programas')).not.toBeInTheDocument();
   });
 
   describe('Permission Checks', () => {

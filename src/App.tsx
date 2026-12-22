@@ -86,6 +86,7 @@ const ONGVolunteersPage = lazyWithRetry(() => import('./presentation/pages/ONGVo
 const ONGActivitiesPage = lazyWithRetry(() => import('./presentation/pages/ONGActivitiesPage'));
 const PartnerReportsPage = lazyWithRetry(() => import('./presentation/pages/PartnerReportsPage'));
 const ONGReportsPage = lazyWithRetry(() => import('./presentation/pages/ONGReportsPage'));
+const ProjectFinancePage = lazyWithRetry(() => import('./presentation/pages/ProjectFinancePage').then(module => ({ default: module.ProjectFinancePage })));
 const ONGFinancialPage = lazyWithRetry(() => import('./presentation/pages/ONGFinancialPage'));
 const AssetsManagementPage = lazyWithRetry(() => import('./presentation/pages/AssetsManagementPage'));
 const LeadershipPage = lazyWithRetry(() => import('./presentation/pages/LeadershipPage').then(module => ({ default: module.LeadershipPage })));
@@ -791,6 +792,16 @@ const router = createBrowserRouter([
           >
             <Layout>
               <ONGFinancialPage />
+            </Layout>
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: 'admin/ong/gestor-financeiro',
+        element: (
+          <ProtectedRoute requireModule={SystemModule.OngFinance} requireAction={PermissionAction.View}>
+            <Layout>
+              <ProjectFinancePage />
             </Layout>
           </ProtectedRoute>
         )

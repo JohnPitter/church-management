@@ -2,7 +2,7 @@ import { firestore, storage } from 'firebase-admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { https, logger, region } from 'firebase-functions/v1';
 import { loadAccess } from './access';
-import { enrollmentId, findFamilyPerson, readIdentifier } from './projectEnrollmentHelpers';
+import { enrollmentId, findEnrolledPerson, findFamilyPerson, readIdentifier } from './projectEnrollmentHelpers';
 
 interface DocumentRequest { kind?: unknown; retainUntil?: unknown; reason?: unknown; replaces?: unknown; familyId?: unknown; personId?: unknown; action?: unknown; transactionId?: unknown; documentId?: unknown; name?: unknown; contentType?: unknown; data?: unknown }
 const maxBytes = 5 * 1024 * 1024;
@@ -99,6 +99,7 @@ async function uploadDocument({ ref, family, personId }: Target, input: Document
       const current = await transaction.get(family || ref);
       if (family && personId) findFamilyPerson(family.id, personId, current.data() || {});
       else if (!current.exists || !current.get('projectScope')) throw new https.HttpsError('not-found', 'Lançamento não encontrado');
+      else if (current.get('status') === 'cancelled') throw new https.HttpsError('failed-precondition', 'Lançamento estornado não aceita novos comprovantes');
       if (prior) {
         const previous = await transaction.get(prior);
         if (!previous.exists || previous.get('deleting') || previous.get('replacedBy')) throw new https.HttpsError('failed-precondition', 'Recarregue os documentos antes de atualizar');
@@ -156,7 +157,12 @@ export const participantDocuments = region('southamerica-east1').https.onCall(as
   const family = access.db.collection('assistidos').doc(familyId);
   const ref = access.db.collection('participantFiles').doc(enrollmentId('individual', { familyId, personId }));
   try {
-    findFamilyPerson(familyId, personId, (await family.get()).data() || {});
+    const data = (await family.get()).data() || {};
+    if (action === 'upload') findFamilyPerson(familyId, personId, data);
+    else {
+      const enrollments = await access.db.collection('projectEnrollments').where('familyId', '==', familyId).get();
+      findEnrolledPerson(familyId, personId, data, enrollments.docs);
+    }
     if (action === 'list') return await listDocuments(ref, access.allowed('assistidos', 'delete', admin));
     if (action === 'delete') {
       access.requireAction('assistidos', 'delete', admin);
