@@ -1,3 +1,6 @@
+import { PersonAvatar } from '../components/common/PersonAvatar';
+import { Trash2 } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - User Management
 // Admin interface for managing user roles and permissions
 
@@ -458,47 +461,42 @@ export const UserManagementPage: React.FC = () => {
           
           {loading && users.length === 0 && (
             <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
-              <p className="mt-2 text-sm text-gray-500">Carregando usuários...</p>
+              <LoadingState label="Carregando usuários..." />
             </div>
           )}
           
           {(!loading || users.length > 0) && (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table role="table" className="managed-table managed-table-stacked w-full">
                   <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <tr role="row">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Usuário
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Função Atual
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Alterar Função
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Último Login
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Ações
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {paginatedUsers.map((user) => (
-                      <tr key={user.id} className={!user.isActive ? 'opacity-50' : ''}>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                      <tr role="row" key={user.id} className={!user.isActive ? 'opacity-50' : ''}>
+                        <td data-label="Usuário" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
-                            <div className="h-10 w-10 rounded-full bg-gradient-to-r from-indigo-400 to-purple-500 flex items-center justify-center">
-                              <span className="text-sm font-medium text-white">
-                                {user.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
-                              </span>
-                            </div>
+                            <PersonAvatar name={user.name} />
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{user.name}</div>
                               <div className="text-sm text-gray-500">{user.email}</div>
@@ -510,12 +508,12 @@ export const UserManagementPage: React.FC = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Função Atual" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
                             {getRoleLabel(user.role)}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Alterar Função" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <PermissionGuard 
                             module={SystemModule.Users} 
                             action={PermissionAction.Update}
@@ -528,7 +526,7 @@ export const UserManagementPage: React.FC = () => {
                             <select
                               value={user.role}
                               onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                              disabled={loading || user.id === currentUser?.id}
+                              disabled={loading || user.id === currentUser?.id || currentUser?.role !== 'admin'}
                               className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50"
                             >
                               {roles.map(role => (
@@ -539,7 +537,7 @@ export const UserManagementPage: React.FC = () => {
                             </select>
                           </PermissionGuard>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                             user.isActive 
                               ? 'bg-green-100 text-green-800' 
@@ -548,11 +546,11 @@ export const UserManagementPage: React.FC = () => {
                             {user.isActive ? 'Ativo' : 'Inativo'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td data-label="Último Login" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('pt-BR') : 'Nunca'}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          {user.id !== currentUser?.id && (
+                        <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          {user.id !== currentUser?.id && currentUser?.role === 'admin' && (
                             <PermissionGuard 
                               module={SystemModule.Users} 
                               action={PermissionAction.Update}
@@ -566,8 +564,8 @@ export const UserManagementPage: React.FC = () => {
                                   disabled={loading}
                                   className={`text-sm font-medium disabled:opacity-50 ${
                                     user.isActive 
-                                      ? 'text-yellow-600 hover:text-yellow-800' 
-                                      : 'text-green-600 hover:text-green-800'
+                                      ? 'text-amber-800 hover:text-amber-950'
+                                      : 'text-green-800 hover:text-green-950'
                                   }`}
                                 >
                                   {user.isActive ? 'Desativar' : 'Ativar'}
@@ -593,7 +591,7 @@ export const UserManagementPage: React.FC = () => {
                                     className="text-sm font-medium text-red-600 hover:text-red-800 disabled:opacity-50"
                                     title="Deletar usuário permanentemente"
                                   >
-                                    🗑️ Deletar
+                                    <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /> Deletar
                                   </button>
                                 </PermissionGuard>
                               </div>
@@ -675,7 +673,8 @@ export const UserManagementPage: React.FC = () => {
         onClose={() => setCreateModalOpen(false)}
         onCreateUser={handleCreateUser}
         loading={createLoading}
-        availableRoles={roles.map(r => ({ value: r.value, label: r.label }))}
+        availableRoles={currentUser?.role === 'secretary'
+          ? [{ value: 'member', label: 'Membro' }] : roles.map(r => ({ value: r.value, label: r.label }))}
       />
     
     </PageShell>

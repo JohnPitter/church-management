@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     function hasRole(role) {
-      return userExists() && getUserData().role == role;
+      return isApproved() && getUserData().role == role;
     }
 
     function isAdmin() {
@@ -79,89 +79,123 @@ service cloud.firestore {
     // Membros: leitura para approved (aniversários, diretório básico da igreja);
     // escrita só staff. Refinar PII depois com projeção/collection pública.
     function canReadMembers() {
-      return isApproved();
+      return isApproved() && hasAction('members', 'view', getUserData().role in [
+        'admin', 'secretary', 'professional', 'leader', 'member', 'finance', 'pedagogical_coordinator', 'educator'
+      ]);
     }
 
     function canWriteMembers() {
-      return isApproved() && (isStaff() || hasGrantedModule('members'));
+      return isApproved() && hasAction('members', requestedAction(), isStaff());
     }
 
     // Custom grants: users/{uid}.customPermissions.granted[].module
-    // Unrolled — Firestore rules cannot iterate lists. Size 10 covers existing docs.
+    // Compatibilidade com permissões antigas que ainda não têm índice por módulo.
+    function matchesPermission(entries, index, moduleId, action) {
+      return entries.size() > index && entries[index].module == moduleId
+        && (action == '' || action in entries[index].actions);
+    }
+
+    function includesPermission(entries, moduleId, action) {
+      return entries.size() > 0 && (matchesPermission(entries, 0, moduleId, action)
+        || matchesPermission(entries, 1, moduleId, action)
+        || matchesPermission(entries, 2, moduleId, action)
+        || matchesPermission(entries, 3, moduleId, action)
+        || matchesPermission(entries, 4, moduleId, action)
+        || matchesPermission(entries, 5, moduleId, action)
+        || matchesPermission(entries, 6, moduleId, action)
+        || matchesPermission(entries, 7, moduleId, action)
+        || matchesPermission(entries, 8, moduleId, action)
+        || matchesPermission(entries, 9, moduleId, action)
+        || matchesPermission(entries, 10, moduleId, action)
+        || matchesPermission(entries, 11, moduleId, action));
+    }
+
+    function requestedAction() {
+      return request.method in ['get', 'list'] ? 'view' : request.method;
+    }
+
+    function hasIndexedAction(index, entries, moduleId, action) {
+      return index is map
+        ? (action == '' ? moduleId in index : action in index.get(moduleId, []))
+        : includesPermission(entries, moduleId, action);
+    }
+
+    function hasAction(moduleId, action, defaultAccess) {
+      let user = getUserData();
+      let overrides = user.get('customPermissions', {});
+      let builtIn = user.role in ['admin', 'secretary', 'professional', 'leader',
+        'member', 'finance', 'pedagogical_coordinator', 'educator'];
+      let roles = builtIn ? 'rolePermissions' : 'customRoles';
+      let rolePath = /databases/$(database)/documents/$(roles)/$(user.role);
+      let role = exists(rolePath) ? get(rolePath).data : {};
+      let entries = role.get('modules', []);
+      let moduleActions = role.get('moduleActions', null);
+      return !hasIndexedAction(overrides.get('revokedByModule', null), overrides.get('revoked', []), moduleId, action)
+        && (hasIndexedAction(overrides.get('grantedByModule', null), overrides.get('granted', []), moduleId, action)
+          || ((builtIn || role.get('isActive', false)) && (hasIndexedAction(moduleActions, entries, moduleId, '')
+            ? hasIndexedAction(moduleActions, entries, moduleId, action) : defaultAccess)));
+    }
+
     function hasGrantedModule(moduleId) {
-      return isApproved()
-        && 'customPermissions' in getUserData()
-        && 'granted' in getUserData().customPermissions
-        && (
-          (getUserData().customPermissions.granted.size() > 0
-            && getUserData().customPermissions.granted[0].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 1
-            && getUserData().customPermissions.granted[1].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 2
-            && getUserData().customPermissions.granted[2].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 3
-            && getUserData().customPermissions.granted[3].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 4
-            && getUserData().customPermissions.granted[4].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 5
-            && getUserData().customPermissions.granted[5].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 6
-            && getUserData().customPermissions.granted[6].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 7
-            && getUserData().customPermissions.granted[7].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 8
-            && getUserData().customPermissions.granted[8].module == moduleId)
-          || (getUserData().customPermissions.granted.size() > 9
-            && getUserData().customPermissions.granted[9].module == moduleId)
-        );
+      return isApproved() && hasAction(moduleId, requestedAction(), false);
     }
 
     // Finanças / doações / patrimônio
     function canAccessFinance() {
-      return isApproved() && (isAdmin() || isFinance()
-        || hasGrantedModule('finance') || hasGrantedModule('donations'));
+      return isApproved() && hasAction('finance', requestedAction(), isAdmin() || isFinance());
+    }
+
+    function canAccessDonations() {
+      return canAccessFinance() || (isApproved() && hasAction('donations', requestedAction(), false));
     }
 
     // Assistência / assistidos / agendamentos
     // assistance_coordination: coordenação (relatórios, estatísticas, pedidos de ajuda)
     // concedida por usuário; profissional coordenador já passa por isProfessional().
     function canAccessAssistance() {
-      return isApproved() && (isStaff() || isProfessional()
-        || hasGrantedModule('assistidos') || hasGrantedModule('assistance')
-        || hasGrantedModule('assistance_coordination'));
+      return isApproved() && (hasAction('assistance', requestedAction(), isStaff() || isProfessional())
+        || hasAction('assistidos', requestedAction(), false)
+        || hasAction('assistance_coordination', 'manage', false));
     }
 
     // Fichas clínicas: staff, profissionais, ou grant do módulo assistência (não assistidos)
     // assistance_coordination: transferência de ficha (novo atendimento) entre profissionais
     function canAccessFichas() {
-      return isApproved() && (isAdmin() || isProfessional() || isSecretary()
-        || hasGrantedModule('assistance')
-        || hasGrantedModule('assistance_coordination'));
+      return isApproved() && (hasAction('assistance', requestedAction(), isStaff() || isProfessional())
+        || hasAction('assistance_coordination', 'manage', false));
     }
 
     // Visitantes
     function canManageVisitors() {
-      return isApproved() && (isStaff() || hasGrantedModule('visitors'));
+      return isApproved() && hasAction('visitors', requestedAction(), isStaff());
     }
 
     // ONG
+    function canAccessOngFinance() {
+      return isApproved() && hasAction('ong_finance', requestedAction(), isAdmin() || isFinance());
+    }
+
+    function canRegisterOngVolunteer() {
+      return isApproved() && hasAction('ong_volunteer_registration', 'create', isStaff());
+    }
+
     function canManageOng() {
-      return isApproved() && (isStaff() || hasGrantedModule('ong'));
+      return isApproved() && hasAction('ong', requestedAction(), isAdmin());
     }
 
     function canAccessPedagogy() {
-      return isApproved() && (isStaff() || isPedagogicalCoordinator() || isEducator() || isAdmin()
-        || hasGrantedModule('pedagogy'));
+      return isApproved() && hasAction('pedagogy', requestedAction(), isStaff()
+        || isPedagogicalCoordinator() || (isEducator() && requestedAction() in ['view', 'create', 'update']));
     }
 
     function canManagePedagogy() {
-      return isApproved() && (isAdmin() || isPedagogicalCoordinator() || isSecretary()
-        || hasGrantedModule('pedagogy'));
+      return isApproved() && hasAction('pedagogy', 'manage', isStaff() || isPedagogicalCoordinator())
+        && hasAction('pedagogy', requestedAction(), isStaff() || isPedagogicalCoordinator());
     }
 
     // Notificações em massa
     function canCreateNotifications() {
-      return isApproved() && (isStaff() || isAdmin() || hasGrantedModule('notifications'));
+      return isApproved() && hasAction('notifications', 'create', isStaff());
     }
 
     // Usuário não eleva role/status no próprio update
@@ -230,7 +264,7 @@ service cloud.firestore {
     // ========================================
     match /users/{userId} {
       allow read: if isOwner(userId) || isStaff() || isFinance() || isProfessional()
-        || hasGrantedModule('finance') || hasGrantedModule('users') || hasGrantedModule('ong');
+        || hasGrantedModule('users');
       // Self-registration is refused for uids with a deletedAccounts tombstone (written by the
       // deleteOwnAccount callable), so stale sessions cannot recreate a deleted profile.
       allow create: if (isSelfRegistrationCreate(userId)
@@ -260,10 +294,18 @@ service cloud.firestore {
       allow write: if canWriteContent() || hasGrantedModule('blog');
     }
 
+    match /institutionalPrograms/{docId} {
+      allow read: if isApproved() && !hasRole('parceiro_it');
+      allow write: if false;
+    }
+
     match /projects/{docId} {
       allow read: if true;
-      allow create, update: if canWriteEventsOrProjects() || hasGrantedModule('projects');
-      allow delete: if isStaff() || hasGrantedModule('projects');
+      allow create, update: if (canWriteEventsOrProjects() || hasGrantedModule('projects'))
+        && (!('programId' in request.resource.data) || request.resource.data.programId == ''
+          || (request.resource.data.programId is string
+            && exists(/databases/$(database)/documents/institutionalPrograms/$(request.resource.data.programId))));
+      allow delete: if false;
     }
 
     match /devotionals/{docId} {
@@ -405,9 +447,24 @@ service cloud.firestore {
       allow create: if canManageVisitors() || isVisitorSelfRegistrationCreate();
     }
 
+    function validVolunteerRegistration(data) {
+      return data.keys().hasOnly(['nome', 'email', 'telefone', 'cpf', 'dataNascimento', 'endereco',
+          'habilidades', 'areasInteresse', 'disponibilidade', 'horasSemanaisDisponivel', 'status',
+          'dataInicio', 'dataFim', 'observacoes', 'emergencia', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.status == 'pendente' && data.createdBy == request.auth.token.email
+        && data.nome is string && data.nome.size() > 0 && data.nome.size() <= 180
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 254
+        && data.cpf is string && data.cpf.size() in [11, 14]
+        && data.telefone is string && data.telefone.size() > 0 && data.telefone.size() <= 30
+        && data.dataNascimento is timestamp && data.dataInicio is timestamp
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && data.emergencia.nome is string && data.emergencia.nome.size() > 0
+        && data.emergencia.telefone is string && data.emergencia.telefone.size() > 0;
+    }
+
     match /voluntarios/{docId} {
-      allow read: if isAuthenticated() && (canManageOng() || isApproved());
-      allow write: if canManageOng();
+      allow read, update, delete: if canManageOng();
+      allow create: if (canRegisterOngVolunteer() && validVolunteerRegistration(request.resource.data)) || canManageOng();
     }
 
     // ========================================
@@ -442,9 +499,17 @@ service cloud.firestore {
     }
 
     match /projectRegistrations/{docId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update, delete: if isDocOwner() || isStaff();
+      allow read: if isDocOwner() || (isApproved() && hasAction('projects', 'view', isStaff()));
+      allow create: if false;
+      allow update: if isApproved()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedAt', 'updatedAt'])
+        && ((hasAction('projects', 'update', isStaff())
+          && ((resource.data.status == 'pending' && request.resource.data.status in ['approved', 'rejected', 'withdrawn'])
+            || (resource.data.status == 'approved' && request.resource.data.status == 'withdrawn')))
+          || (isDocOwner() && resource.data.status in ['pending', 'approved']
+            && request.resource.data.status == 'withdrawn'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])));
+      allow delete: if isDocOwner() || isStaff();
     }
 
     match /userDevotionalProgress/{docId} {
@@ -482,7 +547,7 @@ service cloud.firestore {
       allow read, write: if canAccessFinance();
     }
     match /donations/{docId} {
-      allow read, write: if canAccessFinance();
+      allow read, write: if canAccessDonations();
     }
     match /budgets/{docId} {
       allow read, write: if canAccessFinance();
@@ -500,16 +565,21 @@ service cloud.firestore {
       allow read, write: if canAccessFinance();
     }
     match /church_donations/{docId} {
-      allow read, write: if canAccessFinance();
+      allow read, write: if canAccessDonations();
     }
     match /church_departments/{docId} {
       allow read, write: if canAccessFinance();
     }
     match /church_department_transactions/{docId} {
-      allow read, write: if canAccessFinance();
+      allow read, create: if canAccessFinance();
+      allow update: if canAccessFinance() && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'approvedBy', 'approvedAt', 'updatedAt'
+        ]);
     }
     match /church_department_transfers/{docId} {
-      allow read, write: if canAccessFinance();
+      allow read, create: if canAccessFinance();
     }
 
     // ========================================
@@ -525,23 +595,43 @@ service cloud.firestore {
       allow read, write: if canManageOng();
     }
     match /atividadesONG/{docId} {
-      allow read, write: if canManageOng();
+      function hasLink(data) {
+        return (('programId' in data) && data.programId is string && data.programId != '')
+          || (('projectId' in data) && data.projectId is string && data.projectId != '');
+      }
+      function validLink(data) {
+        return (!('programId' in data) || data.programId == ''
+          || (data.programId is string
+            && exists(/databases/$(database)/documents/institutionalPrograms/$(data.programId))))
+        && (!('projectId' in data) || data.projectId == ''
+          || (data.projectId is string
+            && exists(/databases/$(database)/documents/projects/$(data.projectId))))
+        && (!(('programId' in data) && data.programId != '')
+          || !(('projectId' in data) && data.projectId != ''));
+      }
+      allow read, delete: if canManageOng();
+      allow create: if canManageOng() && validLink(request.resource.data) && hasLink(request.resource.data);
+      allow update: if canManageOng() && validLink(request.resource.data)
+        && (hasLink(request.resource.data) || !hasLink(resource.data));
     }
     match /doacoesONG/{docId} {
-      allow read, write: if canManageOng() || canAccessFinance();
+      allow read, write: if canAccessOngFinance();
     }
     match /ongInfo/{docId} {
       allow read: if true;
       allow write: if canManageOng();
     }
     match /ong_budgets/{docId} {
-      allow read, write: if canManageOng() || canAccessFinance();
+      allow read, write: if canAccessOngFinance();
     }
     match /ong_categories/{docId} {
-      allow read, write: if canManageOng() || canAccessFinance();
+      allow read, write: if canAccessOngFinance();
     }
     match /ong_transactions/{docId} {
-      allow read, write: if canManageOng() || canAccessFinance();
+      allow read: if canAccessOngFinance();
+      allow create: if canAccessOngFinance() && !('projectScope' in request.resource.data);
+      allow update: if canAccessOngFinance() && !('projectScope' in resource.data) && !('projectScope' in request.resource.data);
+      allow delete: if canAccessOngFinance() && !('projectScope' in resource.data);
     }
 
     // ========================================
@@ -557,7 +647,7 @@ service cloud.firestore {
       allow read, write: if canAccessAssistance();
     }
     match /profissionaisAssistencia/{docId} {
-      allow read: if isApproved();
+      allow read: if canAccessAssistance();
       allow write: if isStaff() || hasGrantedModule('assistance');
     }
     match /atendimentos/{docId} {
@@ -580,8 +670,10 @@ service cloud.firestore {
     }
 
     match /professional_help_request_comments/{docId} {
-      allow read, create: if isAuthenticated();
-      allow update: if isAuthenticated() && (isDocOwner() || canAccessAssistance());
+      allow read: if canAccessAssistance();
+      allow create: if canAccessAssistance() && request.resource.data.autorId == request.auth.uid;
+      allow update: if canAccessAssistance() && (resource.data.autorId == request.auth.uid || isStaff())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['autorId', 'helpRequestId']);
       allow delete: if isStaff();
     }
 
@@ -682,6 +774,16 @@ service cloud.firestore {
     }
     match /backup_metadata/{docId} {
       allow read, write: if isAdmin() || hasGrantedModule('backup');
+    }
+
+    match /partnerReportVersions/{report} {
+      allow get: if isApproved() && !hasRole('parceiro_it') && report in ['assistidos', 'ong', 'pedagogia_ong', 'pedagogia_igreja']
+        && hasAction({
+          'assistidos': 'assistidos_reports',
+          'ong': 'ong_reports',
+          'pedagogia_ong': 'pedagogy_ong_reports',
+          'pedagogia_igreja': 'pedagogy_church_reports'
+        }[report], 'view', isAdmin());
     }
 
     match /{document=**} {

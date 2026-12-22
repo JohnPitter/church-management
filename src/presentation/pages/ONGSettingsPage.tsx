@@ -1,3 +1,7 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Eye } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../hooks/usePermissions';
@@ -220,19 +224,18 @@ const ONGSettingsPage: React.FC = () => {
   };
 
   const tabs = [
-    { id: 'basic', label: 'Informações Básicas', icon: '🏢' },
-    { id: 'contact', label: 'Contato', icon: '📞' },
-    { id: 'address', label: 'Endereço', icon: '📍' },
-    { id: 'social', label: 'Redes Sociais', icon: '🌐' },
-    { id: 'mission', label: 'Missão e Valores', icon: '🎯' }
+    { id: 0, label: 'Informações Básicas', icon: '🏢' },
+    { id: 1, label: 'Contato', icon: '📞' },
+    { id: 2, label: 'Endereço', icon: '📍' },
+    { id: 3, label: 'Redes Sociais', icon: '🌐' },
+    { id: 4, label: 'Missão e Valores', icon: '🎯' }
   ];
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando configurações...</p>
+          <LoadingState label="Carregando configurações..." />
         </div>
       </div>
     );
@@ -242,7 +245,7 @@ const ONGSettingsPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center max-w-md">
-          <div className="text-6xl mb-4">🔐</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="lockKeyhole" /></div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Acesso Restrito</h1>
           <p className="text-gray-600 mb-4">
             Você precisa ser um administrador aprovado para acessar as configurações da ONG.
@@ -269,7 +272,7 @@ const ONGSettingsPage: React.FC = () => {
 
   return (
     <PageShell
-      title="⚙️ Configurações da ONG"
+      title="Configurações da ONG"
       subtitle="Gerencie as informações da sua organização"
       actions={
         <>
@@ -278,31 +281,14 @@ const ONGSettingsPage: React.FC = () => {
                         disabled={saving}
                         className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
                       >
-                        {saving ? 'Salvando...' : '💾 Salvar Alterações'}
+                        {saving ? 'Salvando...' : <><InterfaceIcon name="save" /> Salvar Alterações</>}
                       </button>
         </>
       }
     >
         <div className="bg-white rounded-lg shadow">
           {/* Tabs */}
-          <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8 px-6">
-              {tabs.map((tab, index) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(index)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                    activeTab === index
-                      ? 'border-blue-500 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  <span className="mr-2">{tab.icon}</span>
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-          </div>
+          <SectionTabs label="Seções das configurações da ONG" active={activeTab} onChange={setActiveTab} items={tabs} />
 
           {/* Content */}
           <div className="p-6">
@@ -420,11 +406,11 @@ const ONGSettingsPage: React.FC = () => {
                         className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
                       >
                         {area}
-                        <button
+                        <button aria-label="Remover" type="button"
                           onClick={() => handleRemoveArea(index)}
-                          className="ml-2 text-blue-600 hover:text-blue-800"
+                          className="ml-2 text-blue-600 hover:text-blue-800 item-remove"
                         >
-                          ×
+                          <InterfaceIcon name="x" />
                         </button>
                       </span>
                     ))}
@@ -652,7 +638,7 @@ const ONGSettingsPage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      📘 Facebook
+                      <InterfaceIcon name="book" /> Facebook
                     </label>
                     <input
                       type="url"
@@ -665,7 +651,7 @@ const ONGSettingsPage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      📷 Instagram
+                      <InterfaceIcon name="camera" /> Instagram
                     </label>
                     <input
                       type="url"
@@ -678,7 +664,7 @@ const ONGSettingsPage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      🐦 Twitter
+                      <InterfaceIcon name="bird" /> Twitter
                     </label>
                     <input
                       type="url"
@@ -691,7 +677,7 @@ const ONGSettingsPage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      💼 LinkedIn
+                      <InterfaceIcon name="briefcaseBusiness" /> LinkedIn
                     </label>
                     <input
                       type="url"
@@ -704,7 +690,7 @@ const ONGSettingsPage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      📺 YouTube
+                      <InterfaceIcon name="tv" /> YouTube
                     </label>
                     <input
                       type="url"
@@ -717,7 +703,7 @@ const ONGSettingsPage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      💬 WhatsApp
+                      <InterfaceIcon name="messageCircle" /> WhatsApp
                     </label>
                     <input
                       type="tel"
@@ -736,7 +722,7 @@ const ONGSettingsPage: React.FC = () => {
               <div className="space-y-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    🎯 Missão
+                    <InterfaceIcon name="target" /> Missão
                   </label>
                   <textarea
                     value={formData.missao || ''}
@@ -749,7 +735,7 @@ const ONGSettingsPage: React.FC = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    👁️ Visão
+                    <Eye size={17} className="inline-block align-middle" aria-hidden="true" /> Visão
                   </label>
                   <textarea
                     value={formData.visao || ''}
@@ -762,7 +748,7 @@ const ONGSettingsPage: React.FC = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    💎 Valores
+                    <InterfaceIcon name="gem" /> Valores
                   </label>
                   <div className="flex space-x-2 mb-2">
                     <input

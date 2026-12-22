@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
+import { ChartNoAxesCombined, CircleCheck, CircleMinus, MoveRight, Users, Download } from 'lucide-react';
+import { ScreenMetrics } from '../../../components/common/ScreenMetrics';
 import React, { useMemo } from 'react';
 import {
   Member,
@@ -63,39 +66,21 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
     <div className="space-y-6">
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-          <span className="mr-2">📊</span>
+          <ChartNoAxesCombined size={21} className="mr-2" aria-hidden="true" />
           Estatísticas Gerais
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="border-l-4 border-blue-500 pl-4">
-            <p className="text-sm text-gray-600">Total de Membros</p>
-            <p className="text-3xl font-bold text-gray-900">{members.length}</p>
-          </div>
-          <div className="border-l-4 border-green-500 pl-4">
-            <p className="text-sm text-gray-600">Membros Ativos</p>
-            <p className="text-3xl font-bold text-gray-900">
-              {members.filter((m) => m.status === MemberStatus.Active).length}
-            </p>
-          </div>
-          <div className="border-l-4 border-yellow-500 pl-4">
-            <p className="text-sm text-gray-600">Membros Inativos</p>
-            <p className="text-3xl font-bold text-gray-900">
-              {members.filter((m) => m.status === MemberStatus.Inactive).length}
-            </p>
-          </div>
-          <div className="border-l-4 border-purple-500 pl-4">
-            <p className="text-sm text-gray-600">Transferidos</p>
-            <p className="text-3xl font-bold text-gray-900">
-              {members.filter((m) => m.status === MemberStatus.Transferred).length}
-            </p>
-          </div>
-        </div>
+        <ScreenMetrics items={[
+          { label: 'Total de Membros', value: members.length, icon: Users },
+          { label: 'Membros Ativos', value: members.filter(member => member.status === MemberStatus.Active).length, icon: CircleCheck },
+          { label: 'Membros Inativos', value: members.filter(member => member.status === MemberStatus.Inactive).length, icon: CircleMinus },
+          { label: 'Transferidos', value: members.filter(member => member.status === MemberStatus.Transferred).length, icon: MoveRight }
+        ]} />
       </div>
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-          <span className="mr-2">👤</span>
+          <span className="mr-2"><InterfaceIcon name="userRound" /></span>
           Membros e Congregados
         </h2>
 
@@ -132,7 +117,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
         <div className="mt-6 bg-blue-50 border-l-4 border-blue-400 p-4">
           <div className="flex">
             <div className="flex-shrink-0">
-              <span className="text-xl text-blue-400">ℹ️</span>
+              <span className="text-xl text-blue-400"><InterfaceIcon name="info" /></span>
             </div>
             <div className="ml-3">
               <p className="text-sm text-blue-700">
@@ -147,7 +132,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-          <span className="mr-2">👥</span>
+          <span className="mr-2"><InterfaceIcon name="usersRound" /></span>
           Distribuição por Faixa Etária
         </h3>
 
@@ -177,7 +162,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-          <span className="mr-2">💑</span>
+          <span className="mr-2"><InterfaceIcon name="heartHandshake" /></span>
           Estado Civil
         </h3>
 
@@ -211,14 +196,14 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-          <span className="mr-2">📋</span>
+          <span className="mr-2"><InterfaceIcon name="clipboardList" /></span>
           Distribuição por Tipo e Status
         </h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="border-2 border-blue-200 rounded-lg p-5 bg-blue-50">
             <h4 className="text-md font-semibold text-blue-900 mb-4 flex items-center">
-              <span className="mr-2">👥</span>
+              <span className="mr-2"><InterfaceIcon name="usersRound" /></span>
               Membros Oficiais
             </h4>
             <div className="space-y-3">
@@ -278,7 +263,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
           <div className="border-2 border-purple-200 rounded-lg p-5 bg-purple-50">
             <h4 className="text-md font-semibold text-purple-900 mb-4 flex items-center">
-              <span className="mr-2">👤</span>
+              <span className="mr-2"><InterfaceIcon name="userRound" /></span>
               Congregados
             </h4>
             <div className="space-y-3">
@@ -342,7 +327,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-          <span className="mr-2">⛪</span>
+          <span className="mr-2"><InterfaceIcon name="church" /></span>
           Estatísticas Eclesiásticas
         </h3>
 
@@ -385,7 +370,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
       {sortedMinistries.length > 0 && (
         <div className="bg-white shadow-sm rounded-lg p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <span className="mr-2">🎯</span>
+            <span className="mr-2"><InterfaceIcon name="target" /></span>
             Distribuição por Ministérios
           </h3>
 
@@ -412,7 +397,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-          <span className="mr-2">🆕</span>
+          <span className="mr-2"><InterfaceIcon name="sparkles" /></span>
           Membros Cadastrados Recentemente
         </h3>
 
@@ -443,7 +428,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-          <span className="mr-2">✍️</span>
+          <span className="mr-2"><InterfaceIcon name="penLine" /></span>
           Listas de Assinatura
         </h3>
         <p className="text-sm text-gray-600 mb-4">
@@ -455,15 +440,15 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               onClick={exportSignatureListToPDF}
-              className="flex items-center justify-center px-4 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 shadow-md hover:shadow-lg transition-all"
+              className="flex items-center justify-center px-4 py-3 record-button"
             >
-              📄 <span className="font-medium ml-2">Lista de Assinatura em PDF</span>
+              <InterfaceIcon name="fileText" /> <span className="font-medium ml-2">Lista de Assinatura em PDF</span>
             </button>
             <button
               onClick={exportSignatureListToWord}
-              className="flex items-center justify-center px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 shadow-md hover:shadow-lg transition-all"
+              className="flex items-center justify-center px-4 py-3 record-button"
             >
-              📝 <span className="font-medium ml-2">Lista de Assinatura em Word</span>
+              <InterfaceIcon name="filePenLine" /> <span className="font-medium ml-2">Lista de Assinatura em Word</span>
             </button>
           </div>
         )}
@@ -471,7 +456,7 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-          <span className="mr-2">📥</span>
+          <span className="mr-2"><Download size={17} className="inline-block align-middle" aria-hidden="true" /></span>
           Exportar Dados Completos
         </h3>
         <p className="text-sm text-gray-600 mb-4">
@@ -484,21 +469,21 @@ export const MembersReportsTab: React.FC<MembersReportsTabProps> = ({
               onClick={exportToExcel}
               className="flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <span className="text-xl text-green-600 mr-2">📊</span>
+              <span className="text-xl text-green-600 mr-2"><InterfaceIcon name="chartNoAxesCombined" /></span>
               Exportar Excel
             </button>
             <button
               onClick={exportToPDF}
               className="flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <span className="text-xl text-red-600 mr-2">📄</span>
+              <span className="text-xl text-red-600 mr-2"><InterfaceIcon name="fileText" /></span>
               Exportar PDF
             </button>
             <button
               onClick={exportToCSV}
               className="flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <span className="text-xl text-blue-600 mr-2">📋</span>
+              <span className="text-xl text-blue-600 mr-2"><InterfaceIcon name="clipboardList" /></span>
               Exportar CSV
             </button>
           </div>

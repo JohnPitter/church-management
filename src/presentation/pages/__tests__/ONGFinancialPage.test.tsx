@@ -198,7 +198,7 @@ describe('ONGFinancialPage', () => {
   describe('Permission Checks', () => {
     it('should show access denied when user lacks view permission', async () => {
       mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) => {
-        if (module === SystemModule.ONG && action === PermissionAction.View) {
+        if (module === SystemModule.OngFinance && action === PermissionAction.View) {
           return false;
         }
         return true;
@@ -669,9 +669,8 @@ describe('ONGFinancialPage', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Relatório Financeiro Detalhado')).toBeInTheDocument();
-        // Buttons have emoji prefixes: "📊 Excel" and "📋 JSON"
-        expect(screen.getByText(/📊 Excel/)).toBeInTheDocument();
-        expect(screen.getByText(/📋 JSON/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Excel' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'JSON' })).toBeInTheDocument();
       });
     });
 
@@ -870,11 +869,10 @@ describe('ONGFinancialPage', () => {
       fireEvent.click(screen.getByText('Relatórios'));
 
       await waitFor(() => {
-        // Button text is "📋 JSON"
-        expect(screen.getByText(/📋 JSON/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'JSON' })).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText(/📋 JSON/));
+      fireEvent.click(screen.getByRole('button', { name: 'JSON' }));
 
       await waitFor(() => {
         expect(mockOngFinancialService.exportTransactions).toHaveBeenCalledWith(

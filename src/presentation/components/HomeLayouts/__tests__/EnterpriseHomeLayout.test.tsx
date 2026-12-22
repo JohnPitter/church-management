@@ -13,6 +13,10 @@ const mockUseAuth = jest.fn();
 const mockUseSettings = jest.fn();
 const mockNavigate = jest.fn();
 
+jest.mock('../../../hooks/useBibleDay', () => ({ useBibleDay: () => null }));
+
+jest.mock('../../../../services/verseVideos', () => ({ getVerseVideos: async () => [] }));
+
 jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => mockUseAuth()
 }));
@@ -58,7 +62,6 @@ describe('EnterpriseHomeLayout Component', () => {
     reference: 'Joao 3:16'
   };
 
-  const defaultCurrentTime = new Date('2024-06-15T10:00:00');
 
   const defaultAuthValue = {
     currentUser: {
@@ -94,14 +97,12 @@ describe('EnterpriseHomeLayout Component', () => {
 
   const renderComponent = (props: Partial<{
     sections: HomeSectionVisibility;
-    currentTime: Date;
     verseOfDay: BibleVerse;
   }> = {}) => {
     return render(
       <MemoryRouter>
         <EnterpriseHomeLayout
           sections={props.sections || defaultSections}
-          currentTime={props.currentTime || defaultCurrentTime}
           verseOfDay={props.verseOfDay || defaultVerseOfDay}
         />
       </MemoryRouter>
@@ -112,26 +113,16 @@ describe('EnterpriseHomeLayout Component', () => {
     jest.clearAllMocks();
     mockUseAuth.mockReturnValue(defaultAuthValue);
     mockUseSettings.mockReturnValue(defaultSettingsValue);
-    // Mock window.open
-    window.open = jest.fn();
   });
 
   describe('Hero Section', () => {
     it('should render hero section when enabled', () => {
       renderComponent();
 
-      expect(screen.getByText(/SEJA BEM-VINDO/)).toBeInTheDocument();
-      expect(screen.getByText(/Test Church/i)).toBeInTheDocument();
+      expect(screen.getByText(/Nossa igreja,/)).toBeInTheDocument();
+      expect(screen.getByText('Test Church', { selector: '.home-church' })).toBeInTheDocument();
     });
 
-    it('should display formatted date', () => {
-      renderComponent();
-
-      // Check for date elements (Portuguese format)
-      expect(screen.getByText((content) =>
-        content.includes('junho') || content.includes('2024')
-      )).toBeInTheDocument();
-    });
 
     it('should display default church name when not set', () => {
       mockUseSettings.mockReturnValue({
@@ -141,7 +132,7 @@ describe('EnterpriseHomeLayout Component', () => {
 
       renderComponent();
 
-      expect(screen.getByText(/NOSSA IGREJA/)).toBeInTheDocument();
+      expect(screen.getByText('Igreja', { selector: '.home-church' })).toBeInTheDocument();
     });
 
     it('should not render hero section when disabled', () => {
@@ -149,23 +140,18 @@ describe('EnterpriseHomeLayout Component', () => {
         sections: { ...defaultSections, hero: false }
       });
 
-      expect(screen.queryByText(/SEJA BEM-VINDO/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Nossa igreja,/)).not.toBeInTheDocument();
     });
 
     it('should navigate to events on button click', () => {
       renderComponent();
 
-      fireEvent.click(screen.getByText('Conheça nossos eventos'));
-
-      expect(mockNavigate).toHaveBeenCalledWith('/events');
+      expect(screen.getByRole('link', { name: 'Ver agenda' })).toHaveAttribute('href', '/events');
     });
 
-    it('should navigate to about on button click', () => {
+    it('should link to transmissions', () => {
       renderComponent();
-
-      fireEvent.click(screen.getByText('Sobre nós'));
-
-      expect(mockNavigate).toHaveBeenCalledWith('/about');
+      expect(screen.getByRole('link', { name: 'Assistir ao culto' })).toHaveAttribute('href', '/live');
     });
 
     describe('Login/Register Buttons', () => {
@@ -192,7 +178,7 @@ describe('EnterpriseHomeLayout Component', () => {
       renderComponent();
 
       expect(screen.getByText('Nossa Comunidade em Números')).toBeInTheDocument();
-      expect(screen.getByText('Impacto real através da fé')).toBeInTheDocument();
+      expect(screen.getByText('Valores ilustrativos')).toBeInTheDocument();
     });
 
     it('should display statistics cards', () => {
@@ -259,7 +245,7 @@ describe('EnterpriseHomeLayout Component', () => {
         content.includes('Olá, Test User')
       )).toBeInTheDocument();
       expect(screen.getByText((content) =>
-        content.includes('É ótimo ter você de volta')
+        content.includes('Confira as novidades da comunidade.')
       )).toBeInTheDocument();
     });
 
@@ -279,7 +265,7 @@ describe('EnterpriseHomeLayout Component', () => {
       });
 
       expect(screen.queryByText((content) =>
-        content.includes('É ótimo ter você de volta')
+        content.includes('Confira as novidades da comunidade.')
       )).not.toBeInTheDocument();
     });
 
@@ -313,7 +299,6 @@ describe('EnterpriseHomeLayout Component', () => {
       renderComponent();
 
       expect(screen.getByText('Serviços e Recursos')).toBeInTheDocument();
-      expect(screen.getByText('Tudo o que você precisa para crescer espiritualmente e se conectar com a comunidade')).toBeInTheDocument();
     });
 
     it('should display all service cards', () => {
@@ -382,16 +367,14 @@ describe('EnterpriseHomeLayout Component', () => {
     it('should render events section when enabled', () => {
       renderComponent();
 
-      expect(screen.getByText('Próximos Eventos')).toBeInTheDocument();
-      expect(screen.getByText('Não perca os momentos especiais da nossa comunidade')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Próximos Eventos', level: 2 })).toBeInTheDocument();
+      expect(screen.getByText('Confira as datas dos cultos, encontros e atividades da comunidade.')).toBeInTheDocument();
     });
 
     it('should navigate to events on button click', () => {
       renderComponent();
 
-      fireEvent.click(screen.getByText('Ver Calendário Completo'));
-
-      expect(mockNavigate).toHaveBeenCalledWith('/events');
+      expect(screen.getByRole('link', { name: 'Ver Calendário Completo' })).toHaveAttribute('href', '/events');
     });
 
     it('should not render events section when disabled', () => {
@@ -399,7 +382,7 @@ describe('EnterpriseHomeLayout Component', () => {
         sections: { ...defaultSections, events: false }
       });
 
-      expect(screen.queryByText('Próximos Eventos')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Próximos Eventos', level: 2 })).not.toBeInTheDocument();
     });
   });
 
@@ -437,26 +420,21 @@ describe('EnterpriseHomeLayout Component', () => {
       renderComponent();
 
       expect(screen.getByText('Vamos Conversar')).toBeInTheDocument();
-      expect(screen.getByText('Tire suas dúvidas, conheça mais sobre nós ou simplesmente diga olá')).toBeInTheDocument();
+      expect(screen.getByText('Entre em contato com a igreja ou veja como chegar.')).toBeInTheDocument();
     });
 
     it('should navigate to contact on message button click', () => {
       renderComponent();
 
-      fireEvent.click(screen.getByText('Enviar Mensagem'));
-
-      expect(mockNavigate).toHaveBeenCalledWith('/contact');
+      expect(screen.getByRole('link', { name: 'Enviar Mensagem' })).toHaveAttribute('href', '/contact');
     });
 
     it('should open Google Maps when address is available', () => {
       renderComponent();
 
-      fireEvent.click(screen.getByText('Nossa Localização'));
-
-      expect(window.open).toHaveBeenCalledWith(
-        expect.stringContaining('google.com/maps'),
-        '_blank'
-      );
+      const location = screen.getByRole('link', { name: 'Nossa Localização' });
+      expect(location).toHaveAttribute('href', expect.stringContaining('google.com/maps'));
+      expect(location).toHaveAttribute('target', '_blank');
     });
 
     it('should navigate to contact when no address is available', () => {
@@ -467,9 +445,7 @@ describe('EnterpriseHomeLayout Component', () => {
 
       renderComponent();
 
-      fireEvent.click(screen.getByText('Nossa Localização'));
-
-      expect(mockNavigate).toHaveBeenCalledWith('/contact');
+      expect(screen.getByRole('link', { name: 'Nossa Localização' })).toHaveAttribute('href', '/contact');
     });
 
     it('should not render contact section when disabled', () => {
@@ -524,7 +500,7 @@ describe('EnterpriseHomeLayout Component', () => {
       const { container } = renderComponent({ sections: allDisabled });
 
       // Should have the main container but no sections
-      expect(container.querySelector('.min-h-screen')).toBeInTheDocument();
+      expect(container.querySelector('.home-page-enterprise')).toBeInTheDocument();
     });
   });
 
@@ -537,7 +513,7 @@ describe('EnterpriseHomeLayout Component', () => {
 
       renderComponent();
 
-      expect(screen.getByText(/Custom Church Name/)).toBeInTheDocument();
+      expect(screen.getByText('Custom Church Name', { selector: '.home-church' })).toBeInTheDocument();
     });
 
     it('should handle undefined settings gracefully', () => {
@@ -549,17 +525,16 @@ describe('EnterpriseHomeLayout Component', () => {
       renderComponent();
 
       // Should render with fallback values
-      expect(screen.getByText(/NOSSA IGREJA/)).toBeInTheDocument();
+      expect(screen.getByText('Igreja', { selector: '.home-church' })).toBeInTheDocument();
     });
   });
 
   describe('Responsive Design', () => {
-    it('should render responsive grid classes', () => {
+    it('should render the social media grid', () => {
       const { container } = renderComponent();
 
-      // Check for responsive grid classes
-      expect(container.querySelector('.grid-cols-1')).toBeInTheDocument();
-      expect(container.querySelector('.md\\:grid-cols-2') || container.querySelector('[class*="md:grid-cols"]')).toBeInTheDocument();
+      expect(container.querySelector('.home-socials .home-resource-grid')).toBeInTheDocument();
+      expect(container.querySelectorAll('.home-socials .home-social-card')).toHaveLength(4);
     });
   });
 

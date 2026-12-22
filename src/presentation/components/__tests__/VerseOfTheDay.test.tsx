@@ -3,6 +3,10 @@ import VerseOfTheDay from '../VerseOfTheDay';
 
 const mockGetTodaysVerse = jest.fn();
 
+jest.mock('../../hooks/useBibleDay', () => ({ useBibleDay: () => null }));
+
+jest.mock('../../../services/verseVideos', () => ({ getVerseVideos: async () => [] }));
+
 jest.mock('../../../services/SimpleVerseService', () => ({
   simpleVerseService: {
     getTodaysVerse: () => mockGetTodaysVerse(),

@@ -1,3 +1,5 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { LoadingState } from './common/LoadingState';
 // Presentation Component - OpenStreetMap with Leaflet
 // Free interactive map component using OpenStreetMap as an alternative to Google Maps
 
@@ -215,7 +217,7 @@ export const OpenStreetMap: React.FC<OpenStreetMapProps> = ({
         }}
       >
         <div style={{ textAlign: 'center', color: '#6b7280' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🗺️</div>
+          <div style={{ fontSize: '2rem', marginBottom: '8px' }}><InterfaceIcon name="map" /></div>
           <p style={{ margin: '0', fontSize: '14px' }}>{error}</p>
           {address && (
             <p style={{ margin: '4px 0 0 0', fontSize: '12px' }}>
@@ -255,8 +257,8 @@ export const OpenStreetMap: React.FC<OpenStreetMapProps> = ({
           }}
         >
           <div style={{ textAlign: 'center', color: '#6b7280' }}>
-            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🗺️</div>
-            <p style={{ margin: '0', fontSize: '14px' }}>Carregando mapa...</p>
+            <div style={{ fontSize: '2rem', marginBottom: '8px' }}><InterfaceIcon name="map" /></div>
+            <LoadingState label="Carregando mapa..." variant="inline" />
             <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#9ca3af' }}>
               Mapa fornecido por OpenStreetMap
             </p>

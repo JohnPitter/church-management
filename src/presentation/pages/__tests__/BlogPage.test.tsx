@@ -111,44 +111,10 @@ describe('BlogPage', () => {
   };
 
   describe('Loading State', () => {
-    it('should show loading skeletons while posts are loading', () => {
+    it('announces that posts are loading', () => {
       mockBlogRepository.findPublished.mockImplementation(() => new Promise(() => {}));
-
       renderBlogPage();
-
-      // Check for loading skeleton elements
-      const skeletons = document.querySelectorAll('.animate-pulse');
-      expect(skeletons.length).toBeGreaterThan(0);
-    });
-
-    it('should show search and filters skeleton', () => {
-      mockBlogRepository.findPublished.mockImplementation(() => new Promise(() => {}));
-
-      renderBlogPage();
-
-      // Check for search input skeleton
-      const loadingElements = document.querySelectorAll('.bg-gray-200');
-      expect(loadingElements.length).toBeGreaterThan(0);
-    });
-
-    it('should show featured post skeleton', () => {
-      mockBlogRepository.findPublished.mockImplementation(() => new Promise(() => {}));
-
-      renderBlogPage();
-
-      // Featured post skeleton should have specific height
-      const featuredSkeleton = document.querySelector('.h-64.bg-gray-200');
-      expect(featuredSkeleton).toBeInTheDocument();
-    });
-
-    it('should show grid skeleton with multiple cards', () => {
-      mockBlogRepository.findPublished.mockImplementation(() => new Promise(() => {}));
-
-      renderBlogPage();
-
-      // Grid skeleton should have h-48 elements for card images
-      const cardSkeletons = document.querySelectorAll('.h-48.bg-gray-200');
-      expect(cardSkeletons.length).toBeGreaterThan(0);
+      expect(screen.getByRole('status')).toHaveTextContent('Carregando postagens');
     });
 
     it('should not show loading state after posts are loaded', async () => {
@@ -158,8 +124,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const skeletons = document.querySelectorAll('.animate-pulse');
-        expect(skeletons.length).toBe(0);
+        expect(screen.queryByText('Carregando postagens…')).not.toBeInTheDocument();
       });
     });
   });
@@ -210,7 +175,7 @@ describe('BlogPage', () => {
 
       await waitFor(() => {
         expect(screen.getByText(/jane smith/i)).toBeInTheDocument();
-        expect(screen.getByText(/250 views/i)).toBeInTheDocument();
+        expect(screen.getByText(/250 visualizações/i)).toBeInTheDocument();
       });
     });
 
@@ -271,7 +236,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const gradients = document.querySelectorAll('.theme-gradient');
+        const gradients = document.querySelectorAll('.post-cover-placeholder');
         expect(gradients.length).toBeGreaterThan(0);
       });
     });
@@ -285,7 +250,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        expect(screen.getByText('🤍 42')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Curtir' })).toHaveTextContent('42');
       });
     });
   });
@@ -302,7 +267,7 @@ describe('BlogPage', () => {
 
       await waitFor(() => {
         // Should show "Destaque" badge
-        expect(screen.getByText('⭐ Destaque')).toBeInTheDocument();
+        expect(screen.getByText('Destaque')).toBeInTheDocument();
         const headings = screen.getAllByRole('heading');
         const titles = headings.map(h => h.textContent);
         expect(titles).toContain('Highlighted Post');
@@ -318,11 +283,8 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const h2Elements = screen.getAllByRole('heading', { level: 2 });
-        const highlightedTitle = h2Elements.find(h => h.textContent === 'Highlighted Post');
-        expect(highlightedTitle).toBeDefined();
-        // Highlighted post has text-2xl class
-        expect(highlightedTitle).toHaveClass('text-2xl');
+        const highlightedTitle = screen.getByRole('heading', { level: 2, name: 'Highlighted Post' });
+        expect(highlightedTitle.closest('article')).toHaveClass('post-featured');
       });
     });
 
@@ -337,7 +299,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        expect(screen.getByText('⭐ Destaque')).toBeInTheDocument();
+        expect(screen.getByText('Destaque')).toBeInTheDocument();
       });
 
       // Click on Devocional category
@@ -345,7 +307,7 @@ describe('BlogPage', () => {
       fireEvent.click(devocionalButton);
 
       await waitFor(() => {
-        expect(screen.queryByText('⭐ Destaque')).not.toBeInTheDocument();
+        expect(screen.queryByText('Destaque')).not.toBeInTheDocument();
       });
     });
 
@@ -360,7 +322,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        expect(screen.getByText('⭐ Destaque')).toBeInTheDocument();
+        expect(screen.getByText('Destaque')).toBeInTheDocument();
       });
 
       // Type in search box
@@ -368,7 +330,7 @@ describe('BlogPage', () => {
       fireEvent.change(searchInput, { target: { value: 'Regular' } });
 
       await waitFor(() => {
-        expect(screen.queryByText('⭐ Destaque')).not.toBeInTheDocument();
+        expect(screen.queryByText('Destaque')).not.toBeInTheDocument();
       });
     });
 
@@ -461,7 +423,7 @@ describe('BlogPage', () => {
 
       await waitFor(() => {
         const todasButton = screen.getByRole('button', { name: 'Todas' });
-        expect(todasButton).toHaveClass('bg-indigo-600', 'text-white');
+        expect(todasButton).toHaveAttribute('aria-pressed', 'true');
       });
 
       // Click on Estudos category
@@ -469,7 +431,7 @@ describe('BlogPage', () => {
       fireEvent.click(estudosButton);
 
       await waitFor(() => {
-        expect(estudosButton).toHaveClass('bg-indigo-600', 'text-white');
+        expect(estudosButton).toHaveAttribute('aria-pressed', 'true');
       });
     });
 
@@ -755,17 +717,17 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const likeTexts = screen.getAllByText(/🤍 5/);
+        const likeTexts = screen.getAllByRole('button', { name: 'Curtir' });
         expect(likeTexts.length).toBeGreaterThan(0);
       });
 
       // Find all like buttons and click the first one
-      const likeButtons = screen.getAllByText(/🤍 5/);
+      const likeButtons = screen.getAllByRole('button', { name: 'Curtir' });
       fireEvent.click(likeButtons[0].closest('button')!);
 
       await waitFor(() => {
         expect(mockBlogRepository.likePost).toHaveBeenCalledWith('post-1', 'user-1');
-        expect(screen.getByText(/❤️ 6/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Descurtir' })).toHaveTextContent('6');
       });
     });
 
@@ -780,16 +742,16 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const likeTexts = screen.getAllByText(/❤️ 5/);
+        const likeTexts = screen.getAllByRole('button', { name: 'Descurtir' });
         expect(likeTexts.length).toBeGreaterThan(0);
       });
 
-      const likeButtons = screen.getAllByText(/❤️ 5/);
+      const likeButtons = screen.getAllByRole('button', { name: 'Descurtir' });
       fireEvent.click(likeButtons[0].closest('button')!);
 
       await waitFor(() => {
         expect(mockBlogRepository.unlikePost).toHaveBeenCalledWith('post-1', 'user-1');
-        expect(screen.getByText(/🤍 4/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Curtir' })).toHaveTextContent('4');
       });
     });
 
@@ -805,11 +767,11 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const likeTexts = screen.getAllByText(/🤍 5/);
+        const likeTexts = screen.getAllByRole('button', { name: 'Curtir' });
         expect(likeTexts.length).toBeGreaterThan(0);
       });
 
-      const likeButtons = screen.getAllByText(/🤍 5/);
+      const likeButtons = screen.getAllByRole('button', { name: 'Curtir' });
       fireEvent.click(likeButtons[0].closest('button')!);
 
       // Should not call repository methods
@@ -851,7 +813,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        expect(screen.getByText('📝')).toBeInTheDocument();
+        expect(screen.getByText('Nenhuma postagem disponível').closest('.screen-empty')).toBeInTheDocument();
       });
     });
 
@@ -944,11 +906,11 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const likeTexts = screen.getAllByText(/🤍 5/);
+        const likeTexts = screen.getAllByRole('button', { name: 'Curtir' });
         expect(likeTexts.length).toBeGreaterThan(0);
       });
 
-      const likeButtons = screen.getAllByText(/🤍 5/);
+      const likeButtons = screen.getAllByRole('button', { name: 'Curtir' });
       fireEvent.click(likeButtons[0].closest('button')!);
 
       await waitFor(() => {
@@ -1140,7 +1102,7 @@ describe('BlogPage', () => {
 
       await waitFor(() => {
         const searchInput = screen.getByPlaceholderText('Buscar postagens...');
-        expect(searchInput).toHaveAttribute('type', 'text');
+        expect(searchInput).toHaveAttribute('type', 'search');
       });
     });
   });
@@ -1155,7 +1117,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const grid = document.querySelector('.grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3');
+        const grid = document.querySelector('.blog-grid');
         expect(grid).toBeInTheDocument();
       });
     });
@@ -1166,7 +1128,7 @@ describe('BlogPage', () => {
       renderBlogPage();
 
       await waitFor(() => {
-        const flexContainer = document.querySelector('.flex.flex-col.sm\\:flex-row');
+        const flexContainer = document.querySelector('.blog-filters');
         expect(flexContainer).toBeInTheDocument();
       });
     });

@@ -1,3 +1,6 @@
+import { ProfessionalAccessNotice } from '../components/ProfessionalAccessNotice';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { ProfissionalAssistenciaService } from '@modules/assistance/assistencia/application/services/AssistenciaService';
@@ -199,26 +202,14 @@ const ProfessionalSessoesPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando sessoes...</p>
+          <LoadingState label="Carregando sessoes..." />
         </div>
       </div>
     );
   }
 
   if (isProfessional === false) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center p-8 bg-white rounded-lg shadow-lg max-w-md">
-          <div className="text-6xl mb-4">🔒</div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Acesso Restrito</h2>
-          <p className="text-gray-600">
-            Seu usuario nao esta vinculado a um perfil profissional.
-            Entre em contato com o administrador.
-          </p>
-        </div>
-      </div>
-    );
+    return <ProfessionalAccessNotice title="Minhas Sessões" description="Seu usuário não está vinculado a um perfil profissional." />;
   }
 
   return (
@@ -334,7 +325,7 @@ const ProfessionalSessoesPage: React.FC = () => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
           {filteredSessoes.length === 0 ? (
             <div className="text-center py-16">
-              <div className="text-5xl mb-4">📋</div>
+              <div className="text-5xl mb-4"><InterfaceIcon name="clipboardList" /></div>
               <h3 className="text-lg font-medium text-gray-900 mb-2">Nenhuma sessao encontrada</h3>
               <p className="text-sm text-gray-500">
                 {sessoes.length === 0
@@ -344,56 +335,56 @@ const ProfessionalSessoesPage: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table role="table" className="managed-table managed-table-stacked w-full">
                 <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <tr role="row">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Data
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Paciente
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Sessao
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Tipo
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Duracao
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Especialidade
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Resumo
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {paginatedSessoes.map((sessao) => (
-                    <tr key={`${sessao.fichaId}-${sessao.id}`} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <tr role="row" key={`${sessao.fichaId}-${sessao.id}`} className="hover:bg-gray-50 transition-colors">
+                      <td data-label="Data" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatDate(sessao.data)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Paciente" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900">{sessao.pacienteNome}</div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td data-label="Sessao" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         #{sessao.numeroSessao}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getTipoSessaoColor(sessao.tipoSessao)}`}>
                           {getTipoSessaoLabel(sessao.tipoSessao)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td data-label="Duracao" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {sessao.duracao}min
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td data-label="Especialidade" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {getTipoAssistenciaLabel(sessao.tipoAssistencia)}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600 max-w-xs truncate" title={sessao.resumo}>
+                      <td data-label="Resumo" role="cell" className="px-6 py-4 text-sm text-gray-600 max-w-xs truncate" title={sessao.resumo}>
                         {sessao.resumo}
                       </td>
                     </tr>

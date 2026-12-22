@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './InterfaceIcon';
 // Presentation Component - Media Upload Field
 // URL input with optional file upload to Firebase Storage (image/audio)
 
@@ -81,7 +82,7 @@ export const MediaUploadField: React.FC<MediaUploadFieldProps> = ({
               Enviando...
             </>
           ) : (
-            <>📤 Enviar arquivo</>
+            <><InterfaceIcon name="send" /> Enviar arquivo</>
           )}
         </button>
         <input

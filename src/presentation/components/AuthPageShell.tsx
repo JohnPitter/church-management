@@ -26,11 +26,11 @@ export const AuthPageShell: React.FC<AuthPageShellProps> = ({ title, subtitle, c
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8"
+      className="auth-screen min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8"
       style={{ background: `linear-gradient(135deg, ${primaryColor}1A, ${primaryColor}40)` }}
     >
       <div className="max-w-md w-full space-y-8">
-        <div className="bg-white rounded-lg shadow-xl p-8">
+        <div className="auth-card">
           <div className="text-center">
             {logoURL && (
               <img src={logoURL} alt={churchName} className="h-16 w-auto mx-auto mb-3 object-contain" />

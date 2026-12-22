@@ -1,3 +1,4 @@
+import { LoadingState } from '../components/common/LoadingState';
 import React, { FormEvent, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PageShell from '../components/common/PageShell';
@@ -189,7 +190,7 @@ const EducatorPedagogyPage: React.FC = () => {
         <PedagogyTabs tabs={tabs} activeTab={tab} onChange={setTab} panelId="educator-pedagogy-content" />
 
         <div className="p-4 sm:p-6 space-y-8" role="tabpanel" id="educator-pedagogy-content" aria-labelledby={`educator-pedagogy-content-tab-${tab}`}>
-          {loading && <p className="text-gray-600">Carregando sua área pedagógica...</p>}
+          {loading && <LoadingState label="Carregando sua área pedagógica..." />}
 
           {!loading && tab === 'diretrizes' && (
             <div className="space-y-4">

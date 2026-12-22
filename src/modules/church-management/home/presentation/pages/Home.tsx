@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
+import { LoadingState } from '../../../../../presentation/components/common/LoadingState';
 // Presentation Page - Home
 // Renders customizable home page using Home Builder
 
@@ -216,8 +218,7 @@ const Home: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando página inicial...</p>
+          <LoadingState label="Carregando página inicial..." />
         </div>
       </div>
     );
@@ -265,22 +266,19 @@ const Home: React.FC = () => {
       description: 'Culto ao vivo agora',
       icon: '🎥',
       action: () => navigate('/live'),
-      highlight: true,
-      color: 'bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white'
+      highlight: true
     },
     {
       title: 'Blog',
       description: 'Últimas reflexões',
       icon: '📝',
-      action: () => navigate('/blog'),
-      color: 'bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white'
+      action: () => navigate('/blog')
     },
     {
       title: 'Eventos',
       description: 'Próximas atividades',
       icon: '📅',
-      action: () => navigate('/events'),
-      color: 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white'
+      action: () => navigate('/events')
     }
   ];
 
@@ -375,7 +373,7 @@ const Home: React.FC = () => {
               </div>
             ) : (
               <>
-                <h1 className="text-6xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <h1 className="text-6xl md:text-7xl font-bold mb-6 text-[var(--screen-accent)]">
                   Seja bem-vindo(a) {getChurchArticle(settings?.churchName)} {settings?.churchName || 'Igreja'}
                 </h1>
                 <p className="text-xl md:text-2xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
@@ -389,7 +387,7 @@ const Home: React.FC = () => {
           <div className="max-w-4xl mx-auto mb-12">
             <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
               <div className="flex items-start space-x-4">
-                <div className="text-4xl">✝️</div>
+                <div className="text-4xl"><InterfaceIcon name="cross" /></div>
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-800 mb-2">Versículo do Dia</h3>
                   <p className="text-gray-700 italic mb-2">"{verseOfDay.text}"</p>
@@ -405,7 +403,7 @@ const Home: React.FC = () => {
               <button
                 key={index}
                 onClick={action.action}
-                className={`${action.color} rounded-2xl p-6 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 text-left group relative overflow-hidden`}
+                className={`surface-strong text-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 text-left group relative overflow-hidden`}
               >
                 {action.highlight && (
                   <div className="absolute top-2 right-2 z-20">
@@ -416,7 +414,7 @@ const Home: React.FC = () => {
                 )}
                 <div className="relative z-10">
                   <div className="text-4xl mb-3 transform group-hover:scale-110 transition-transform">
-                    {action.icon}
+                    <InterfaceIcon name={action.icon} />
                   </div>
                   <h3 className="text-xl font-bold mb-1">{action.title}</h3>
                   <p className="text-sm opacity-90">{action.description}</p>
@@ -430,11 +428,11 @@ const Home: React.FC = () => {
       <div className="container mx-auto px-4 py-12">
         {/* Welcome message for authenticated users */}
         {currentUser && (
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl p-8 mb-16 text-white relative overflow-hidden">
+          <div className="surface-strong rounded-2xl shadow-2xl p-8 mb-16 text-white relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
             <div className="relative z-10">
               <h2 className="text-3xl font-bold mb-3">
-                Paz do Senhor, {currentUser.displayName || currentUser.email}! 🙏
+                Paz do Senhor, {currentUser.displayName || currentUser.email}! <InterfaceIcon name="handHeart" />
               </h2>
               <p className="text-lg opacity-90">
                 Que a graça de Deus ilumine seu dia. Explore tudo que preparamos para fortalecer sua jornada de fé.
@@ -457,10 +455,10 @@ const Home: React.FC = () => {
               onClick={() => navigate(feature.href)}
               className="group relative bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300 border border-gray-100 overflow-hidden"
             >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-50 to-purple-50 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+              <div className="absolute top-0 right-0 w-32 h-32 surface-soft rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
               <div className="relative z-10">
                 <div className="text-5xl mb-4 transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                  {feature.icon}
+                  <InterfaceIcon name={feature.icon} />
                 </div>
                 <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-blue-600 transition-colors">
                   {feature.title}
@@ -479,11 +477,11 @@ const Home: React.FC = () => {
         {/* Call to Action */}
         {!currentUser && (
           <div className="mt-20">
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl shadow-2xl p-12 max-w-2xl mx-auto text-center text-white relative overflow-hidden">
+            <div className="surface-strong rounded-3xl shadow-2xl p-12 max-w-2xl mx-auto text-center text-white relative overflow-hidden">
               <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -ml-32 -mt-32"></div>
               <div className="absolute bottom-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mb-32"></div>
               <div className="relative z-10">
-                <div className="text-6xl mb-6">🙏</div>
+                <div className="text-6xl mb-6"><InterfaceIcon name="handHeart" /></div>
                 <h3 className="text-3xl font-bold mb-4">
                   Junte-se à Nossa Família de Fé
                 </h3>

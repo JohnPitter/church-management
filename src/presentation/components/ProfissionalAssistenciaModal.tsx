@@ -1,3 +1,5 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { LoadingState } from './common/LoadingState';
 import React, { useState, useEffect, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -402,21 +404,21 @@ const ProfissionalAssistenciaModal: React.FC<ProfissionalAssistenciaModalProps> 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <h2 className="text-xl font-bold text-gray-900">
-            {mode === 'create' && '👨‍⚕️ Novo Profissional'}
-            {mode === 'edit' && '✏️ Editar Profissional'}
-            {mode === 'view' && '👁️ Visualizar Profissional'}
+            {mode === 'create' && <><InterfaceIcon name="stethoscope" /> Novo Profissional</>}
+            {mode === 'edit' && <><InterfaceIcon name="pencil" /> Editar Profissional</>}
+            {mode === 'view' && <><InterfaceIcon name="eye" /> Visualizar Profissional</>}
           </h2>
-          <button
+          <button aria-label="Dispensar janela" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-gray-400 hover:text-gray-600 transition-colors dialog-close"
             disabled={isLoading}
           >
-            <span className="text-2xl">×</span>
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
@@ -436,16 +438,16 @@ const ProfissionalAssistenciaModal: React.FC<ProfissionalAssistenciaModalProps> 
                           <p className="font-medium text-gray-900">{formData.nome}</p>
                           <p className="text-sm text-gray-600">{formData.email}</p>
                         </div>
-                        <button
+                        <button aria-label="Remover"
                           type="button"
                           onClick={() => {
                             setSelectedUserId('');
                             setFormData(prev => ({ ...prev, nome: '', email: '', telefone: '' }));
                           }}
-                          className="text-gray-400 hover:text-gray-600 transition-colors text-lg"
+                          className="text-gray-400 hover:text-gray-600 transition-colors text-lg item-remove"
                           disabled={isLoading}
                         >
-                          ×
+                          <InterfaceIcon name="x" />
                         </button>
                       </div>
                     ) : (
@@ -461,7 +463,7 @@ const ProfissionalAssistenciaModal: React.FC<ProfissionalAssistenciaModalProps> 
                           }`}
                         />
                         {loadingUsers && (
-                          <p className="text-sm text-gray-500 mt-1">Carregando usuários...</p>
+                          <LoadingState label="Carregando usuários..." variant="inline" />
                         )}
                         {!loadingUsers && userSearchTerm.trim() && filteredUsers.length === 0 && (
                           <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-3">
@@ -892,7 +894,7 @@ const ProfissionalAssistenciaModal: React.FC<ProfissionalAssistenciaModalProps> 
                 disabled={isLoading}
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
-                {isLoading ? '⏳ Salvando...' : (mode === 'edit' ? '✅ Atualizar' : '👨‍⚕️ Cadastrar')}
+                {isLoading ? <><InterfaceIcon name="hourglass" /> Salvando...</> : (mode === 'edit' ? <><InterfaceIcon name="check" /> Atualizar</> : <><InterfaceIcon name="stethoscope" /> Cadastrar</>)}
               </button>
             )}
           </div>

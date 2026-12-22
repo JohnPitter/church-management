@@ -145,7 +145,7 @@ export const VisitorSelfRegistrationPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="auth-screen min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
@@ -153,9 +153,9 @@ export const VisitorSelfRegistrationPage: React.FC = () => {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="auth-screen min-h-screen flex items-center justify-center p-4">
         <Toaster position="top-right" />
-        <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-10 max-w-md w-full text-center">
+        <div className="auth-card max-w-md w-full text-center">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: `${primaryColor}20` }}>
             <svg className="w-8 h-8 sm:w-10 sm:h-10" style={{ color: primaryColor }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -178,7 +178,7 @@ export const VisitorSelfRegistrationPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="auth-screen min-h-screen">
       <Toaster position="top-right" />
 
       {/* Header */}
@@ -191,7 +191,7 @@ export const VisitorSelfRegistrationPage: React.FC = () => {
 
       {/* Form */}
       <div className="max-w-lg mx-auto px-4 -mt-4 sm:-mt-6 pb-8">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-5 sm:p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="auth-card space-y-5">
           <p className="text-sm text-gray-600 text-center">
             Preencha seus dados para nos conhecermos melhor. Ficamos felizes com sua visita!
           </p>

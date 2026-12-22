@@ -294,22 +294,22 @@ const PedagogyAttendancePanel: React.FC<PedagogyAttendancePanelProps> = ({
           <p className="text-gray-500">Nenhuma falta registrada.</p>
         ) : (
           <div className="border border-gray-200 rounded-lg overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table role="table" className="managed-table managed-table-stacked min-w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-left">
-                  <th className="px-4 py-3 font-medium text-gray-700">Aluno</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Turma</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Data</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Arte-educador</th>
+                <tr role="row" className="bg-gray-50 text-left">
+                  <th scope="col" className="px-4 py-3 font-medium text-gray-700">Aluno</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-gray-700">Turma</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-gray-700">Data</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-gray-700">Arte-educador</th>
                 </tr>
               </thead>
               <tbody>
                 {absences.map((item, index) => (
-                  <tr key={`${item.studentName}-${item.sessionDate.toISOString()}-${index}`} className="border-t">
-                    <td className="px-4 py-3">{item.studentName}</td>
-                    <td className="px-4 py-3">{item.classGroup}</td>
-                    <td className="px-4 py-3">{item.sessionDate.toLocaleDateString('pt-BR')}</td>
-                    <td className="px-4 py-3">{item.educatorName}</td>
+                  <tr role="row" key={`${item.studentName}-${item.sessionDate.toISOString()}-${index}`} className="border-t">
+                    <td data-label="Aluno" role="cell" className="px-4 py-3">{item.studentName}</td>
+                    <td data-label="Turma" role="cell" className="px-4 py-3">{item.classGroup}</td>
+                    <td data-label="Data" role="cell" className="px-4 py-3">{item.sessionDate.toLocaleDateString('pt-BR')}</td>
+                    <td data-label="Arte-educador" role="cell" className="px-4 py-3">{item.educatorName}</td>
                   </tr>
                 ))}
               </tbody>

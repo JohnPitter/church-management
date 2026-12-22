@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Plus, Eye } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Blog Management
 // Administrative interface for managing blog posts and categories
 
@@ -367,7 +370,7 @@ export const AdminBlogManagementPage: React.FC = () => {
                           onClick={handleCreatePost}
                           className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700"
                         >
-                          ➕ Nova Postagem
+                          <Plus size={17} className="inline-block align-middle" aria-hidden="true" /> Nova Postagem
                         </button>
                       </PermissionGuard>
         </>
@@ -420,7 +423,7 @@ export const AdminBlogManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-green-100 rounded-lg">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl"><InterfaceIcon name="circleCheck" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Publicados</p>
@@ -434,7 +437,7 @@ export const AdminBlogManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-yellow-100 rounded-lg">
-                <span className="text-2xl">📝</span>
+                <span className="text-2xl"><InterfaceIcon name="filePenLine" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Rascunhos</p>
@@ -448,7 +451,7 @@ export const AdminBlogManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-purple-100 rounded-lg">
-                <span className="text-2xl">⭐</span>
+                <span className="text-2xl"><InterfaceIcon name="star" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Destacados</p>
@@ -462,7 +465,7 @@ export const AdminBlogManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-blue-100 rounded-lg">
-                <span className="text-2xl">👁️</span>
+                <span className="text-2xl"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Total de Visualizações</p>
@@ -483,54 +486,53 @@ export const AdminBlogManagementPage: React.FC = () => {
           </div>
           
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table role="table" className="managed-table managed-table-stacked w-full">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Postagem
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Categoria
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Autor
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Data
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Visualizações
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading && posts.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto"></div>
-                      <p className="mt-2 text-sm text-gray-500">Carregando postagens...</p>
+                  <tr role="row">
+                    <td role="cell" colSpan={7} className="px-6 py-12 text-center">
+                      <LoadingState label="Carregando postagens..." />
                     </td>
                   </tr>
                 ) : paginatedPosts.length > 0 ? (
                   paginatedPosts.map((post) => (
-                    <tr key={post.id}>
-                    <td className="px-6 py-4">
+                    <tr role="row" key={post.id}>
+                    <td data-label="Postagem" role="cell" className="px-6 py-4">
                       <div className="flex items-center">
-                        <div className="h-10 w-16 bg-gradient-to-r from-purple-400 to-purple-600 rounded flex items-center justify-center">
-                          <span className="text-2xl text-white">📄</span>
+                        <div className="h-10 w-16 record-thumbnail rounded flex items-center justify-center">
+                          <span className="text-2xl text-white"><InterfaceIcon name="fileText" /></span>
                         </div>
                         <div className="ml-4">
                           <div className="flex items-center">
                             <div className="text-sm font-medium text-gray-900">{post.title}</div>
                             {post.isHighlighted && (
                               <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
-                                ⭐ Destaque
+                                <InterfaceIcon name="star" /> Destaque
                               </span>
                             )}
                           </div>
@@ -538,7 +540,7 @@ export const AdminBlogManagementPage: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <select
                         value={post.status}
                         onChange={(e) => handleStatusChange(post.id, e.target.value)}
@@ -552,15 +554,15 @@ export const AdminBlogManagementPage: React.FC = () => {
                         ))}
                       </select>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Categoria" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
                         {post.category}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Autor" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {post.author}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Data" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <div>{format(post.createdAt, "dd/MM/yyyy")}</div>
                       {post.publishDate && (
                         <div className="text-xs text-gray-400">
@@ -568,10 +570,10 @@ export const AdminBlogManagementPage: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Visualizações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {post.viewCount.toLocaleString()}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex space-x-2">
                         <PermissionGuard 
                           module={SystemModule.Blog} 
@@ -615,9 +617,9 @@ export const AdminBlogManagementPage: React.FC = () => {
                   </tr>
                   ))
                 ) : (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center">
-                      <span className="text-5xl text-gray-400">📭</span>
+                  <tr role="row">
+                    <td role="cell" colSpan={7} className="px-6 py-12 text-center">
+                      <span className="text-5xl text-gray-400"><InterfaceIcon name="inbox" /></span>
                       <h3 className="mt-2 text-sm font-medium text-gray-900">Nenhuma postagem encontrada</h3>
                       <p className="mt-1 text-sm text-gray-500">
                         {posts.length === 0 
@@ -766,8 +768,8 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({ onSave, onCancel, loa
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-5 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-5 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <h3 className="text-lg font-medium text-gray-900 text-center mb-6">
             Nova Postagem do Blog
@@ -778,7 +780,7 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({ onSave, onCancel, loa
             <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
               <div className="flex">
                 <div className="flex-shrink-0">
-                  <span className="text-xl text-red-400">❌</span>
+                  <span className="text-xl text-red-400"><InterfaceIcon name="circleX" /></span>
                 </div>
                 <div className="ml-3">
                   <h3 className="text-sm font-medium text-red-800">
@@ -978,8 +980,8 @@ const EditPostModal: React.FC<EditPostModalProps> = ({ post, onSave, onCancel, l
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center p-4 z-50">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Editar Postagem</h2>
           

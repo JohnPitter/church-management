@@ -14,7 +14,8 @@ import {
   orderBy,
   limit,
   Timestamp,
-  runTransaction
+  runTransaction,
+  Transaction
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import {
@@ -131,10 +132,10 @@ export class DepartmentFinancialService {
   /**
    * Get department by ID
    */
-  async getDepartment(id: string): Promise<Department | null> {
+  async getDepartment(id: string, transaction?: Transaction): Promise<Department | null> {
     try {
       const docRef = doc(db, this.departmentsCollection, id);
-      const docSnap = await getDoc(docRef);
+      const docSnap = transaction ? await transaction.get(docRef) : await getDoc(docRef);
 
       if (!docSnap.exists()) {
         return null;
@@ -198,28 +199,28 @@ export class DepartmentFinancialService {
         throw new Error(`Validation errors: ${errors.join(', ')}`);
       }
 
-      // Get department
-      const department = await this.getDepartment(transaction.departmentId);
-      if (!department) {
-        throw new Error('Departamento não encontrado');
-      }
-
-      if (!department.isActive) {
-        throw new Error('Departamento inativo');
-      }
-
-      // Check balance for withdrawals
-      if (transaction.type === DepartmentTransactionType.WITHDRAWAL) {
-        if (!DepartmentEntity.hasSufficientBalance(department.currentBalance, transaction.amount)) {
-          throw new Error(`Saldo insuficiente. Saldo atual: ${DepartmentEntity.formatCurrency(department.currentBalance)}`);
-        }
-      }
-
       const now = new Date();
       const reference = transaction.reference || DepartmentEntity.generateReferenceNumber('DEPT');
 
       // Use transaction to ensure atomicity
       const transactionId = await runTransaction(db, async (firestoreTransaction) => {
+        // Get department
+        const department = await this.getDepartment(transaction.departmentId, firestoreTransaction);
+        if (!department) {
+          throw new Error('Departamento não encontrado');
+        }
+
+        if (!department.isActive) {
+          throw new Error('Departamento inativo');
+        }
+
+        // Check balance for withdrawals
+        if (transaction.type === DepartmentTransactionType.WITHDRAWAL) {
+          if (!DepartmentEntity.hasSufficientBalance(department.currentBalance, transaction.amount)) {
+            throw new Error(`Saldo insuficiente. Saldo atual: ${DepartmentEntity.formatCurrency(department.currentBalance)}`);
+          }
+        }
+
         // Create transaction record
         const transactionRef = doc(collection(db, this.transactionsCollection));
         firestoreTransaction.set(transactionRef, {
@@ -262,23 +263,23 @@ export class DepartmentFinancialService {
     approvedBy: string
   ): Promise<void> {
     try {
-      const transactionDoc = await getDoc(doc(db, this.transactionsCollection, id));
-      if (!transactionDoc.exists()) {
-        throw new Error('Transação não encontrada');
-      }
-
-      const transactionData = transactionDoc.data() as DepartmentTransaction;
-
-      if (transactionData.status !== DepartmentTransactionStatus.PENDING) {
-        throw new Error('Somente transações pendentes podem ser aprovadas/rejeitadas');
-      }
-
-      const department = await this.getDepartment(transactionData.departmentId);
-      if (!department) {
-        throw new Error('Departamento não encontrado');
-      }
-
       await runTransaction(db, async (firestoreTransaction) => {
+        const transactionDoc = await firestoreTransaction.get(doc(db, this.transactionsCollection, id));
+        if (!transactionDoc.exists()) {
+          throw new Error('Transação não encontrada');
+        }
+
+        const transactionData = transactionDoc.data() as DepartmentTransaction;
+
+        if (transactionData.status !== DepartmentTransactionStatus.PENDING) {
+          throw new Error('Somente transações pendentes podem ser aprovadas/rejeitadas');
+        }
+
+        const department = await this.getDepartment(transactionData.departmentId, firestoreTransaction);
+        if (!department) {
+          throw new Error('Departamento não encontrado');
+        }
+
         const transactionRef = doc(db, this.transactionsCollection, id);
         const departmentRef = doc(db, this.departmentsCollection, transactionData.departmentId);
 
@@ -382,37 +383,37 @@ export class DepartmentFinancialService {
         throw new Error(`Validation errors: ${errors.join(', ')}`);
       }
 
-      // Get both departments
-      const [fromDept, toDept] = await Promise.all([
-        this.getDepartment(transfer.fromDepartmentId),
-        this.getDepartment(transfer.toDepartmentId)
-      ]);
-
-      if (!fromDept) {
-        throw new Error('Departamento de origem não encontrado');
-      }
-
-      if (!toDept) {
-        throw new Error('Departamento de destino não encontrado');
-      }
-
-      if (!fromDept.isActive) {
-        throw new Error('Departamento de origem está inativo');
-      }
-
-      if (!toDept.isActive) {
-        throw new Error('Departamento de destino está inativo');
-      }
-
-      // Check balance
-      if (!DepartmentEntity.hasSufficientBalance(fromDept.currentBalance, transfer.amount)) {
-        throw new Error(`Saldo insuficiente no departamento de origem. Saldo: ${DepartmentEntity.formatCurrency(fromDept.currentBalance)}`);
-      }
-
       const now = new Date();
       const reference = transfer.reference || DepartmentEntity.generateReferenceNumber('TRANSF');
 
       const transferId = await runTransaction(db, async (firestoreTransaction) => {
+        // Get both departments
+        const [fromDept, toDept] = await Promise.all([
+          this.getDepartment(transfer.fromDepartmentId, firestoreTransaction),
+          this.getDepartment(transfer.toDepartmentId, firestoreTransaction)
+        ]);
+
+        if (!fromDept) {
+          throw new Error('Departamento de origem não encontrado');
+        }
+
+        if (!toDept) {
+          throw new Error('Departamento de destino não encontrado');
+        }
+
+        if (!fromDept.isActive) {
+          throw new Error('Departamento de origem está inativo');
+        }
+
+        if (!toDept.isActive) {
+          throw new Error('Departamento de destino está inativo');
+        }
+
+        // Check balance
+        if (!DepartmentEntity.hasSufficientBalance(fromDept.currentBalance, transfer.amount)) {
+          throw new Error(`Saldo insuficiente no departamento de origem. Saldo: ${DepartmentEntity.formatCurrency(fromDept.currentBalance)}`);
+        }
+
         // Create transfer record
         const transferRef = doc(collection(db, this.transfersCollection));
         firestoreTransaction.set(transferRef, {

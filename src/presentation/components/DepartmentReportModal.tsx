@@ -1,3 +1,5 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { LoadingState } from './common/LoadingState';
 // Presentation Component - Department Report Modal
 // Modal for viewing department transactions and generating reports
 
@@ -206,8 +208,8 @@ export const DepartmentReportModal: React.FC<DepartmentReportModalProps> = ({
   const totals = getTotals();
 
   return (
-    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div>
@@ -218,13 +220,11 @@ export const DepartmentReportModal: React.FC<DepartmentReportModalProps> = ({
                 Saldo atual: {DepartmentEntity.formatCurrency(department.currentBalance)}
               </p>
             </div>
-            <button
+            <button aria-label="Dispensar janela" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-gray-400 hover:text-gray-500 dialog-close"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>
@@ -294,7 +294,7 @@ export const DepartmentReportModal: React.FC<DepartmentReportModalProps> = ({
 
             {loading ? (
               <div className="text-center py-8 text-gray-500">
-                Carregando transações...
+                <LoadingState label="Carregando transações..." variant="inline" />
               </div>
             ) : transactions.length === 0 ? (
               <div className="text-center py-8">

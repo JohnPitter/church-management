@@ -291,10 +291,9 @@ describe('ONGSettingsPage', () => {
       fireEvent.click(screen.getByText(/Miss.*e Valores/));
 
       await waitFor(() => {
-        // Source renders: "🎯 Missão", "👁️ Visão", "💎 Valores" as labels
-        expect(screen.getByText(/🎯 Miss/)).toBeInTheDocument();
-        expect(screen.getByText(/👁️ Vis/)).toBeInTheDocument();
-        expect(screen.getByText(/💎 Valores/)).toBeInTheDocument();
+        expect(screen.getByText('Missão')).toBeInTheDocument();
+        expect(screen.getByText('Visão')).toBeInTheDocument();
+        expect(screen.getByText('Valores')).toBeInTheDocument();
       });
     });
   });

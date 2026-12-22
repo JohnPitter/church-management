@@ -432,7 +432,7 @@ describe('Devotionals Page', () => {
         expect(screen.getByText('Devocional sobre Fe')).toBeInTheDocument();
       });
 
-      const gradients = document.querySelectorAll('.theme-gradient');
+      const gradients = document.querySelectorAll('.post-cover-placeholder');
       expect(gradients.length).toBeGreaterThan(0);
     });
 
@@ -484,12 +484,12 @@ describe('Devotionals Page', () => {
       expect(screen.getByText('Não há devocionais disponíveis no momento. Volte em breve para mais conteúdo.')).toBeInTheDocument();
     });
 
-    it('should show book emoji in empty state', async () => {
+    it('should show a book icon in empty state', async () => {
       mockGetDevotionals.mockResolvedValue({ devotionals: [], hasMore: false });
       renderComponent();
 
       await waitFor(() => {
-        expect(screen.getByText('📖')).toBeInTheDocument();
+        expect(screen.getByText('Nenhum devocional encontrado').parentElement?.querySelector('.lucide-book-open')).toBeInTheDocument();
       });
     });
   });
@@ -520,7 +520,7 @@ describe('Devotionals Page', () => {
       });
 
       const buttons = screen.getAllByRole('button');
-      const oracaoButton = buttons.find(btn => btn.textContent?.includes('🙏') && btn.textContent?.includes('Oracao'));
+      const oracaoButton = buttons.find(btn => btn.textContent?.includes('Oracao'));
 
       if (oracaoButton) {
         fireEvent.click(oracaoButton);
@@ -542,7 +542,7 @@ describe('Devotionals Page', () => {
       });
 
       const todosButton = screen.getByRole('button', { name: /Todos/i });
-      expect(todosButton).toHaveClass('bg-indigo-600');
+      expect(todosButton).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should reset to all devotionals when clicking "Todos"', async () => {
@@ -555,7 +555,7 @@ describe('Devotionals Page', () => {
 
       // First filter by category
       const buttons = screen.getAllByRole('button');
-      const feButton = buttons.find(btn => btn.textContent?.includes('✝️') && btn.textContent?.includes('Fe'));
+      const feButton = buttons.find(btn => btn.textContent?.includes('Fe'));
 
       if (feButton) {
         fireEvent.click(feButton);
@@ -592,9 +592,7 @@ describe('Devotionals Page', () => {
         expect(screen.getByText('Devocional de Oracao')).toBeInTheDocument();
       });
 
-      // Like counts are displayed next to heart emojis
-      // Just verify the devotionals are rendered with like buttons
-      const likeButtons = screen.getAllByText(/[❤️🤍]/);
+      const likeButtons = screen.getAllByRole('button', { name: 'Curtir' });
       expect(likeButtons.length).toBeGreaterThan(0);
     });
 
@@ -605,10 +603,7 @@ describe('Devotionals Page', () => {
         expect(screen.getByText('Devocional sobre Fe')).toBeInTheDocument();
       });
 
-      // dev-2 is liked by user-1, so should show filled heart
-      // Note: Text content might include both emoji and count
-      const content = document.body.textContent || '';
-      expect(content).toContain('❤️');
+      expect(screen.getAllByRole('button', { name: 'Curtir', pressed: true }).length).toBeGreaterThan(0);
     });
 
     it('should show empty heart for non-liked devotionals', async () => {
@@ -618,9 +613,7 @@ describe('Devotionals Page', () => {
         expect(screen.getByText('Esperanca em Tempos Dificeis')).toBeInTheDocument();
       });
 
-      // dev-3 is not liked by user-1, should show empty heart
-      const content = document.body.textContent || '';
-      expect(content).toContain('🤍');
+      expect(screen.getAllByRole('button', { name: 'Curtir', pressed: false }).length).toBeGreaterThan(0);
     });
 
     it('should call toggleLike when clicking like button', async () => {
@@ -633,7 +626,7 @@ describe('Devotionals Page', () => {
       // Find like button by looking for buttons with heart emoji text
       const buttons = document.querySelectorAll('button');
       const likeButton = Array.from(buttons).find(btn =>
-        (btn.textContent?.includes('🤍') || btn.textContent?.includes('❤️')) &&
+        btn.getAttribute('aria-label') === 'Curtir' &&
         btn.closest('article')?.textContent?.includes('Esperanca em Tempos Dificeis')
       );
 
@@ -658,7 +651,7 @@ describe('Devotionals Page', () => {
       // Find like button
       const buttons = document.querySelectorAll('button');
       const likeButton = Array.from(buttons).find(btn =>
-        (btn.textContent?.includes('🤍') || btn.textContent?.includes('❤️')) &&
+        btn.getAttribute('aria-label') === 'Curtir' &&
         btn.closest('article')?.textContent?.includes('Esperanca em Tempos Dificeis')
       );
 
@@ -682,7 +675,7 @@ describe('Devotionals Page', () => {
       // Find like button
       const buttons = document.querySelectorAll('button');
       const likeButton = Array.from(buttons).find(btn =>
-        (btn.textContent?.includes('🤍') || btn.textContent?.includes('❤️')) &&
+        btn.getAttribute('aria-label') === 'Curtir' &&
         btn.closest('article')?.textContent?.includes('Esperanca em Tempos Dificeis')
       );
 
@@ -709,7 +702,7 @@ describe('Devotionals Page', () => {
       });
 
       // dev-2 is bookmarked by user-1
-      const bookmarkButtons = screen.getAllByText('🔖');
+      const bookmarkButtons = screen.getAllByTitle('Remover dos favoritos');
       expect(bookmarkButtons.length).toBeGreaterThan(0);
     });
 
@@ -720,7 +713,7 @@ describe('Devotionals Page', () => {
         expect(screen.getByText('Esperanca em Tempos Dificeis')).toBeInTheDocument();
       });
 
-      const unbookmarkButtons = screen.getAllByText('📖');
+      const unbookmarkButtons = screen.getAllByTitle('Adicionar aos favoritos');
       expect(unbookmarkButtons.length).toBeGreaterThan(0);
     });
 
@@ -744,7 +737,7 @@ describe('Devotionals Page', () => {
         // Fallback: find by emoji
         const buttons = document.querySelectorAll('button');
         const bookmarkButton = Array.from(buttons).find(btn =>
-          (btn.textContent?.includes('📖') || btn.textContent?.includes('🔖')) &&
+          ['Adicionar aos favoritos', 'Remover dos favoritos'].includes(btn.title) &&
           btn.closest('article')?.textContent?.includes('Esperanca em Tempos Dificeis')
         );
 
@@ -835,7 +828,7 @@ describe('Devotionals Page', () => {
       fireEvent.click(readButtons[0]);
 
       await waitFor(() => {
-        expect(screen.getByText('💭 Reflexão')).toBeInTheDocument();
+        expect(screen.getByText('Reflexão')).toBeInTheDocument();
         expect(screen.getByText(mockDevotionals[0].reflection)).toBeInTheDocument();
       });
     });
@@ -851,7 +844,7 @@ describe('Devotionals Page', () => {
       fireEvent.click(readButtons[0]);
 
       await waitFor(() => {
-        expect(screen.getByText('🙏 Oração')).toBeInTheDocument();
+        expect(screen.getByText('Oração')).toBeInTheDocument();
         expect(screen.getByText(mockDevotionals[0].prayer)).toBeInTheDocument();
       });
     });
@@ -868,7 +861,7 @@ describe('Devotionals Page', () => {
       fireEvent.click(readButton);
 
       await waitFor(() => {
-        const audioHeadings = screen.queryAllByText('🎧 Ouvir este Devocional');
+        const audioHeadings = screen.queryAllByText('Ouvir este Devocional');
         if (audioHeadings.length > 0) {
           const audio = document.querySelector('audio');
           expect(audio).toBeInTheDocument();
@@ -903,7 +896,7 @@ describe('Devotionals Page', () => {
       fireEvent.click(readButtons[0]);
 
       await waitFor(() => {
-        expect(screen.getByText('🔄 Compartilhar este Devocional')).toBeInTheDocument();
+        expect(screen.getByText('Compartilhar este Devocional')).toBeInTheDocument();
       });
 
       const shareButtons = screen.getAllByTestId('social-share-buttons');
@@ -1121,7 +1114,7 @@ describe('Devotionals Page', () => {
       // Find like button
       const buttons = document.querySelectorAll('button');
       const likeButton = Array.from(buttons).find(btn =>
-        (btn.textContent?.includes('🤍') || btn.textContent?.includes('❤️')) &&
+        btn.getAttribute('aria-label') === 'Curtir' &&
         btn.closest('article')?.textContent?.includes('Esperanca em Tempos Dificeis')
       );
 
@@ -1213,7 +1206,7 @@ describe('Devotionals Page', () => {
       fireEvent.click(readButtons[0]);
 
       await waitFor(() => {
-        expect(screen.getByText('🔄 Compartilhar este Devocional')).toBeInTheDocument();
+        expect(screen.getByText('Compartilhar este Devocional')).toBeInTheDocument();
       });
 
       const shareButtons = screen.getAllByTestId('social-share-buttons');

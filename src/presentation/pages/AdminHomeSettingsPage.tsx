@@ -1,12 +1,13 @@
-// Presentation Page - Admin Home Settings (Simplified)
-// Simple interface to choose layout style and configure sections
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Eye, Palette, PanelsTopLeft } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useSettings } from '../contexts/SettingsContext';
 import { HomeSettingsService } from '@modules/content-management/home-settings/application/services/HomeSettingsService';
 import { loggingService } from '@modules/shared-kernel/logging/infrastructure/services/LoggingService';
 import {
+  DEFAULT_HOME_SETTINGS,
   HomeSettings,
   HomeLayoutStyle,
   HomeSectionVisibility,
@@ -19,24 +20,14 @@ import { useConfirmDialog } from '../components/ConfirmDialog';
 
 export const AdminHomeSettingsPage: React.FC = () => {
   const { currentUser } = useAuth();
-  const { settings: _churchSettings } = useSettings();
   const { confirm } = useConfirmDialog();
   const [homeSettings, setHomeSettings] = useState<HomeSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [selectedStyle, setSelectedStyle] = useState<HomeLayoutStyle>(HomeLayoutStyle.CANVA);
-  const [sectionVisibility, setSectionVisibility] = useState<HomeSectionVisibility>({
-    hero: true,
-    verseOfDay: true,
-    quickActions: true,
-    welcomeBanner: true,
-    features: true,
-    events: true,
-    statistics: false,
-    contact: false,
-    testimonials: false,
-    socialMedia: true
-  });
+  const [restoring, setRestoring] = useState(false);
+  const busy = saving || restoring;
+  const [selectedStyle, setSelectedStyle] = useState<HomeLayoutStyle>(DEFAULT_HOME_SETTINGS.layoutStyle);
+  const [sectionVisibility, setSectionVisibility] = useState<HomeSectionVisibility>(DEFAULT_HOME_SETTINGS.sections);
 
   const homeSettingsService = new HomeSettingsService();
 
@@ -96,12 +87,38 @@ export const AdminHomeSettingsPage: React.FC = () => {
     }));
   };
 
+  const hasChanges = homeSettings && (
+    homeSettings.layoutStyle !== selectedStyle ||
+    (Object.keys(SECTION_INFO) as (keyof HomeSectionVisibility)[]).some(
+      key => sectionVisibility[key] !== homeSettings.sections[key]
+    )
+  );
+
+  const restoreDefaults = async () => {
+    const confirmed = await confirm({
+      title: 'Restaurar padrões',
+      message: 'Tem certeza que deseja restaurar as configurações padrão?',
+      variant: 'warning'
+    });
+    if (!confirmed) return;
+    setRestoring(true);
+    try {
+      await homeSettingsService.resetToDefaults(currentUser?.email || 'unknown');
+      await loadSettings();
+      toast.success('Configurações restauradas!');
+    } catch (error) {
+      console.error('Erro ao restaurar configurações da home', error);
+      toast.error('Erro ao restaurar configurações');
+    } finally {
+      setRestoring(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando configurações...</p>
+          <LoadingState label="Carregando configurações..." />
         </div>
       </div>
     );
@@ -113,17 +130,17 @@ export const AdminHomeSettingsPage: React.FC = () => {
       subtitle="Escolha o estilo visual e configure quais seções aparecem na página inicial"
     >
         {/* Layout Style Selection */}
-        <div className="bg-white rounded-lg shadow p-6 mb-8">
+        <div className="bg-white rounded-lg shadow p-4 sm:p-6 mb-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              1️⃣ Escolha o Estilo Visual
+              <Palette className="inline-block mr-2" aria-hidden="true" />Escolha o estilo visual
             </h2>
             <p className="text-gray-600">
               Selecione o design que melhor representa sua igreja
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {Object.entries(LAYOUT_STYLE_INFO).map(([key, info]) => {
               const style = key as HomeLayoutStyle;
               const isSelected = selectedStyle === style;
@@ -131,11 +148,13 @@ export const AdminHomeSettingsPage: React.FC = () => {
               return (
                 <button
                   key={style}
+                  aria-pressed={isSelected}
+                  disabled={busy}
                   onClick={() => setSelectedStyle(style)}
                   className={`
                     relative p-6 rounded-xl border-2 transition-all duration-200
                     ${isSelected
-                      ? 'border-indigo-600 bg-indigo-50 shadow-lg scale-105'
+                      ? 'border-indigo-600 bg-indigo-50 shadow-sm'
                       : 'border-gray-200 hover:border-indigo-300 hover:shadow-md'
                     }
                   `}
@@ -150,7 +169,7 @@ export const AdminHomeSettingsPage: React.FC = () => {
                   )}
 
                   {/* Icon */}
-                  <div className="text-6xl mb-4">{info.icon}</div>
+                  <div className="text-6xl mb-4"><InterfaceIcon name={info.icon} /></div>
 
                   {/* Name */}
                   <h3 className="text-xl font-bold text-gray-900 mb-2">
@@ -166,7 +185,7 @@ export const AdminHomeSettingsPage: React.FC = () => {
                   <ul className="space-y-1 text-left">
                     {info.characteristics.map((char, idx) => (
                       <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
-                        <span className="text-green-500 mt-0.5">✓</span>
+                        <span className="text-green-500 mt-0.5"><InterfaceIcon name="check" /></span>
                         <span>{char}</span>
                       </li>
                     ))}
@@ -174,7 +193,7 @@ export const AdminHomeSettingsPage: React.FC = () => {
 
                   {/* Color palette */}
                   <div className="mt-4 pt-4 border-t border-gray-200">
-                    <p className="text-xs text-gray-500 mb-2">Paleta de cores:</p>
+                    <p className="text-xs text-gray-600 mb-2">Paleta de cores:</p>
                     <div className="flex gap-2">
                       <div
                         style={{
@@ -218,13 +237,13 @@ export const AdminHomeSettingsPage: React.FC = () => {
         </div>
 
         {/* Section Visibility Configuration */}
-        <div className="bg-white rounded-xl shadow-sm p-8 mb-8">
+        <div className="bg-white rounded-xl shadow-sm p-4 sm:p-8 mb-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              2️⃣ Configure as Seções Visíveis
+              <PanelsTopLeft className="inline-block mr-2" aria-hidden="true" />Configure as seções visíveis
             </h2>
             <p className="text-gray-600">
-              Ative ou desative as seções que aparecem na home page
+              Ative ou desative as seções que aparecem na página inicial
             </p>
           </div>
 
@@ -235,64 +254,31 @@ export const AdminHomeSettingsPage: React.FC = () => {
               const isRequired = info.required;
 
               return (
-                <div
+                <button
                   key={section}
-                  className={`
-                    p-4 rounded-lg border-2 transition-all
-                    ${isEnabled
-                      ? 'border-green-500 bg-green-50'
-                      : 'border-gray-200 bg-gray-50'
-                    }
-                    ${isRequired ? 'opacity-75' : 'cursor-pointer'}
-                  `}
-                  onClick={() => !isRequired && handleToggleSection(section)}
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(isEnabled)}
+                  aria-label={info.name}
+                  aria-describedby={'section-' + section}
+                  disabled={isRequired || busy}
+                  className="home-section-switch"
+                  onClick={() => handleToggleSection(section)}
                 >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold text-gray-900">
-                          {info.name}
-                        </h3>
-                        {isRequired && (
-                          <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">
-                            Obrigatória
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600">
-                        {info.description}
-                      </p>
-                    </div>
-
-                    {/* Toggle switch */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!isRequired) handleToggleSection(section);
-                      }}
-                      disabled={isRequired}
-                      className={`
-                        relative inline-flex h-6 w-11 items-center rounded-full transition-colors
-                        ${isEnabled ? 'bg-green-600' : 'bg-gray-300'}
-                        ${isRequired ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-                      `}
-                    >
-                      <span
-                        className={`
-                          inline-block h-4 w-4 transform rounded-full bg-white transition-transform
-                          ${isEnabled ? 'translate-x-6' : 'translate-x-1'}
-                        `}
-                      />
-                    </button>
-                  </div>
-                </div>
+                  <span>
+                    <strong>{info.name}</strong>
+                    {isRequired && <span className="ml-2 text-xs">Obrigatória</span>}
+                    <span id={'section-' + section} className="block mt-1 text-sm">{info.description}</span>
+                  </span>
+                  <span aria-hidden="true" className="switch-track" />
+                </button>
               );
             })}
           </div>
 
           <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
             <div className="flex items-start gap-3">
-              <div className="text-2xl">💡</div>
+              <div className="text-2xl"><InterfaceIcon name="lightbulb" /></div>
               <div>
                 <p className="text-sm text-blue-900">
                   <strong>Dica:</strong> Seções marcadas como "Obrigatória" são essenciais para a experiência
@@ -304,16 +290,16 @@ export const AdminHomeSettingsPage: React.FC = () => {
         </div>
 
         {/* Preview Info */}
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl shadow-lg p-8 mb-8 text-white">
-          <div className="flex items-start gap-4">
-            <div className="text-4xl">👁️</div>
+        <div className="home-settings-preview">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
+            <span className="modern-icon"><Eye size={23} aria-hidden="true" /></span>
             <div className="flex-1">
-              <h3 className="text-2xl font-bold mb-2">Preview da Configuração Atual</h3>
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <h3 className="text-2xl font-bold mb-2">Prévia da página inicial</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div>
                   <p className="text-sm opacity-90 mb-1">Estilo Selecionado:</p>
                   <p className="text-lg font-semibold">
-                    {LAYOUT_STYLE_INFO[selectedStyle].icon} {LAYOUT_STYLE_INFO[selectedStyle].name}
+                    <InterfaceIcon name={LAYOUT_STYLE_INFO[selectedStyle].icon} /> {LAYOUT_STYLE_INFO[selectedStyle].name}
                   </p>
                 </div>
                 <div>
@@ -324,57 +310,23 @@ export const AdminHomeSettingsPage: React.FC = () => {
                 </div>
               </div>
               <p className="text-sm opacity-90">
-                Após salvar, visite a home page para ver as mudanças aplicadas.
+                Após salvar, visite a página inicial para ver as mudanças aplicadas.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-between gap-4">
-          <button
-            onClick={() => window.location.href = '/'}
-            className="px-6 py-3 text-gray-700 bg-white rounded-xl hover:bg-gray-100 transition-colors font-medium border border-gray-300"
-          >
-            ← Voltar para Home
+        <div className="home-settings-actions">
+          <a href="/"><InterfaceIcon name="arrowLeft" /> Voltar para Home</a>
+          <span role="status">{hasChanges && !busy && 'Alterações não salvas'}</span>
+          <button onClick={restoreDefaults} disabled={busy} aria-busy={restoring}>
+            <InterfaceIcon name="refreshCw" /> {restoring ? 'Restaurando…' : 'Restaurar Padrões'}
           </button>
-
-          <div className="flex gap-3">
-            <button
-              onClick={async () => {
-                const confirmed = await confirm({ title: 'Confirmação', message: 'Tem certeza que deseja restaurar as configurações padrão?', variant: 'warning' });
-                if (confirmed) {
-                  homeSettingsService.resetToDefaults(currentUser?.email || 'unknown')
-                    .then(() => {
-                      toast.success('Configurações restauradas!');
-                      loadSettings();
-                    })
-                    .catch(() => toast.error('Erro ao restaurar configurações'));
-                }
-              }}
-              className="px-6 py-3 text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors font-medium"
-            >
-              🔄 Restaurar Padrões
-            </button>
-
-            <button
-              onClick={handleSaveSettings}
-              disabled={saving}
-              className={`
-                px-8 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg
-                ${saving
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 transform hover:scale-105'
-                }
-                text-white
-              `}
-            >
-              {saving ? '⏳ Salvando...' : '💾 Salvar Configurações'}
-            </button>
-          </div>
+          <button onClick={handleSaveSettings} disabled={busy} aria-busy={saving} className="screen-primary">
+            {saving ? <><InterfaceIcon name="hourglass" /> Salvando...</> : <><InterfaceIcon name="save" /> Salvar Configurações</>}
+          </button>
         </div>
 
-        {/* Last updated info */}
         {homeSettings && (
           <div className="mt-6 text-center text-sm text-gray-500">
             Última atualização: {homeSettings.updatedAt.toLocaleString('pt-BR')}

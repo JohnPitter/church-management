@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Cake, ChartNoAxesCombined, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { SectionTabs } from '../components/common/SectionTabs';
 // Presentation Page - Members Management (English System)
 // Simplified member management page using English entities
 
@@ -830,7 +833,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para visualizar membros.</p>
         </div>
@@ -848,6 +851,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
 
   return (
     <PageShell
+      wide
       title="Gerenciar Membros"
       subtitle="Administre os membros da igreja e suas informações"
       actions={
@@ -857,50 +861,17 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                           onClick={() => setShowCreateModal(true)}
                           className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
-                          ➕ Novo Membro
+                          <Plus size={17} className="mr-2" aria-hidden="true" /> Novo Membro
                         </button>
                       )}
         </>
       }
     >
-        {/* Navigation Tabs */}
-        <div className="border-b border-gray-200 mb-8">
-          <nav className="-mb-px flex space-x-8">
-            <button
-              onClick={() => setActiveTab('members')}
-              className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'members'
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <span className="mr-2 text-lg">👥</span>
-              Membros ({members.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('birthdays')}
-              className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'birthdays'
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <span className="mr-2 text-lg">🎂</span>
-              Aniversários ({currentMonthBirthdays.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('reports')}
-              className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'reports'
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <span className="mr-2 text-lg">📊</span>
-              Relatórios
-            </button>
-          </nav>
-        </div>
+        <SectionTabs label="Seções de membros" active={activeTab} onChange={setActiveTab} items={[
+          { id: 'members', label: `Membros (${members.length})`, icon: Users },
+          { id: 'birthdays', label: `Aniversários (${currentMonthBirthdays.length})`, icon: Cake },
+          { id: 'reports', label: 'Relatórios', icon: ChartNoAxesCombined }
+        ]} />
 
         {/* Tab Content */}
         {activeTab === 'members' && (
@@ -911,7 +882,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                 <div className="bg-white rounded-lg shadow p-6">
                   <div className="flex items-center">
                     <div className="p-2 bg-green-100 rounded-lg">
-                      <span className="text-2xl">✅</span>
+                      <span className="text-2xl"><InterfaceIcon name="circleCheck" /></span>
                     </div>
                     <div className="ml-4">
                       <p className="text-sm font-medium text-gray-500">Membros Ativos</p>
@@ -923,7 +894,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                 <div className="bg-white rounded-lg shadow p-6">
                   <div className="flex items-center">
                     <div className="p-2 bg-blue-100 rounded-lg">
-                      <span className="text-2xl">👥</span>
+                      <span className="text-2xl"><InterfaceIcon name="usersRound" /></span>
                     </div>
                     <div className="ml-4">
                       <p className="text-sm font-medium text-gray-500">Total de Membros</p>
@@ -935,7 +906,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                 <div className="bg-white rounded-lg shadow p-6">
                   <div className="flex items-center">
                     <div className="p-2 bg-yellow-100 rounded-lg">
-                      <span className="text-2xl">🎂</span>
+                      <span className="text-2xl"><InterfaceIcon name="cake" /></span>
                     </div>
                     <div className="ml-4">
                       <p className="text-sm font-medium text-gray-500">Aniversários</p>
@@ -947,7 +918,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                 <div className="bg-white rounded-lg shadow p-6">
                   <div className="flex items-center">
                     <div className="p-2 bg-purple-100 rounded-lg">
-                      <span className="text-2xl">📈</span>
+                      <span className="text-2xl"><InterfaceIcon name="trendingUp" /></span>
                     </div>
                     <div className="ml-4">
                       <p className="text-sm font-medium text-gray-500">Novos este Mês</p>
@@ -1018,61 +989,61 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                 </h3>
               </div>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
+                <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <tr role="row">
+                      <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Membro
                       </th>
-                      <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Contato
                       </th>
-                      <th className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Idade
                       </th>
-                      <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Tipo
                       </th>
-                      <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Ações
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {paginatedMembers.map((member) => (
-                      <tr key={member.id} className="hover:bg-gray-50">
-                        <td className="px-4 sm:px-6 py-4">
+                      <tr role="row" key={member.id} className="hover:bg-gray-50">
+                        <td data-label="Membro" role="cell" className="px-4 sm:px-6 py-4">
                           <div>
                             <div className="text-sm font-medium text-gray-900">{member.name}</div>
                             {member.email && (
-                              <div className="text-sm text-gray-500 truncate max-w-[200px]">{member.email}</div>
+                              <div className="text-sm text-gray-500 break-words">{member.email}</div>
                             )}
                             <div className="md:hidden text-xs text-gray-500 mt-1">{member.phone}</div>
                           </div>
                         </td>
-                        <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap">
+                        <td data-label="Contato" role="cell" className="hidden md:table-cell px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">{member.phone}</div>
                         </td>
-                        <td className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
+                        <td data-label="Idade" role="cell" className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">{calculateAge(member.birthDate)} anos</div>
                           <div className="text-sm text-gray-500">
                             {new Date(member.birthDate).toLocaleDateString()}
                           </div>
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                        <td data-label="Tipo" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getMemberTypeColor(member.memberType)}`}>
                             {getMemberTypeLabel(member.memberType)}
                           </span>
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                        <td data-label="Status" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(member.status)}`}>
                             {getStatusLabel(member.status)}
                           </span>
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <td data-label="Ações" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                             {/* Edit Button - More touch-friendly on mobile */}
                             {canUpdate && (
@@ -1081,7 +1052,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                                 className="inline-flex items-center justify-center px-3 py-2.5 sm:py-1.5 bg-indigo-600 sm:bg-indigo-50 text-white sm:text-indigo-700 rounded-lg sm:rounded-md hover:bg-indigo-700 sm:hover:bg-indigo-100 transition-colors border-0 sm:border sm:border-indigo-200 sm:hover:border-indigo-300 font-medium text-sm shadow-sm sm:shadow-none"
                                 title="Editar membro"
                               >
-                                ✏️ <span className="ml-2 sm:ml-0 text-sm font-medium">Editar</span>
+                                <Pencil size={17} className="mr-2" aria-hidden="true" /> Editar
                               </button>
                             )}
 
@@ -1092,7 +1063,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                                 className="inline-flex items-center justify-center px-3 py-2.5 sm:py-1.5 bg-red-600 sm:bg-red-50 text-white sm:text-red-700 rounded-lg sm:rounded-md hover:bg-red-700 sm:hover:bg-red-100 transition-colors border-0 sm:border sm:border-red-200 sm:hover:border-red-300 font-medium text-sm shadow-sm sm:shadow-none"
                                 title="Excluir membro"
                               >
-                                🗑️ <span className="ml-2 sm:ml-0 text-sm font-medium">Excluir</span>
+                                <Trash2 size={17} className="mr-2" aria-hidden="true" /> Excluir
                               </button>
                             )}
 
@@ -1166,7 +1137,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                         className="px-2 py-1 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                         title="Primeira página"
                       >
-                        <span className="text-lg">⏮️</span>
+                        <span className="text-lg"><InterfaceIcon name="skipBack" /></span>
                       </button>
 
                       <button
@@ -1226,7 +1197,7 @@ const MembersManagementPage: React.FC<MembersManagementPageProps> = () => {
                         className="px-2 py-1 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                         title="Última página"
                       >
-                        <span className="text-lg">⏭️</span>
+                        <span className="text-lg"><InterfaceIcon name="skipForward" /></span>
                       </button>
                     </div>
                   </div>

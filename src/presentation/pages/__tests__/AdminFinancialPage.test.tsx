@@ -709,8 +709,8 @@ describe('AdminFinancialPage', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Relatório Financeiro Detalhado')).toBeInTheDocument();
-        expect(screen.getByText('📊 Excel')).toBeInTheDocument();
-        expect(screen.getByText('📋 JSON')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Excel' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'JSON' })).toBeInTheDocument();
       });
     });
 
@@ -1188,7 +1188,7 @@ describe('AdminFinancialPage', () => {
         expect(screen.getByText('Test Dept')).toBeInTheDocument();
       });
 
-      const transactionButton = screen.getByText('💰 Transação');
+      const transactionButton = screen.getByRole('button', { name: 'Transação' });
       fireEvent.click(transactionButton);
 
       await waitFor(() => {
@@ -1210,7 +1210,7 @@ describe('AdminFinancialPage', () => {
         expect(screen.getByText('Test Dept')).toBeInTheDocument();
       });
 
-      const reportButton = screen.getByText('📊 Relatório');
+      const reportButton = screen.getByRole('button', { name: 'Relatório' });
       fireEvent.click(reportButton);
 
       await waitFor(() => {
@@ -1419,10 +1419,10 @@ describe('AdminFinancialPage', () => {
       fireEvent.click(screen.getByText('Relatórios'));
 
       await waitFor(() => {
-        expect(screen.getByText('📋 JSON')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'JSON' })).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText('📋 JSON'));
+      fireEvent.click(screen.getByRole('button', { name: 'JSON' }));
 
       await waitFor(() => {
         expect(mockFinancialService.exportTransactions).toHaveBeenCalledWith(
@@ -1604,10 +1604,8 @@ describe('AdminFinancialPage', () => {
       }, { timeout: 2000 });
 
       // Quick action buttons should not be visible within the quick actions section
-      const quickActionsSection = screen.getByText('Ações Rápidas').closest('div');
-      if (quickActionsSection) {
-        expect(within(quickActionsSection).queryByText(/Nova Categoria/i)).not.toBeInTheDocument();
-      }
+      const quickActionsSection = screen.getByRole('region', { name: 'Ações financeiras' });
+      expect(within(quickActionsSection).queryByText(/Nova Categoria/i)).not.toBeInTheDocument();
     });
   });
 
@@ -1623,10 +1621,10 @@ describe('AdminFinancialPage', () => {
       fireEvent.click(screen.getByText('Relatórios'));
 
       await waitFor(() => {
-        expect(screen.getByText('🖨️ Imprimir')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Imprimir' })).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText('🖨️ Imprimir'));
+      fireEvent.click(screen.getByRole('button', { name: 'Imprimir' }));
 
       expect(mockPrint).toHaveBeenCalled();
     });

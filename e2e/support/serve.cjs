@@ -11,7 +11,7 @@ const port = Number(process.env.PORT || 3100);
 
 if (!existsSync(join(buildDir, 'index.html')) || process.env.E2E_REBUILD) {
   console.log('[e2e] gerando build apontado para os emulators...');
-  const result = spawnSync('npm', ['run', 'build'], {
+  const result = spawnSync(process.execPath, [join(root, 'scripts', 'build.js')], {
     cwd: root,
     stdio: 'inherit',
     env: {

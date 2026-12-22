@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Trash2 } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin System Logs
 // System logs and activity monitoring interface
 
@@ -237,7 +240,7 @@ export const AdminLogsPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🔒</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="lockKeyhole" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para acessar esta página.</p>
         </div>
@@ -266,7 +269,7 @@ export const AdminLogsPage: React.FC = () => {
                           disabled={loading}
                           className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                         >
-                          🔄 Atualizar
+                          <InterfaceIcon name="refreshCw" /> Atualizar
                         </button>
                         {canManage && (
                           <button
@@ -274,7 +277,7 @@ export const AdminLogsPage: React.FC = () => {
                             disabled={loading}
                             className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                           >
-                            📄 Exportar
+                            <InterfaceIcon name="fileText" /> Exportar
                           </button>
                         )}
                       </div>
@@ -286,7 +289,7 @@ export const AdminLogsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-blue-100 rounded-lg">
-                <span className="text-2xl">📋</span>
+                <span className="text-2xl"><InterfaceIcon name="clipboardList" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Total de Logs</p>
@@ -298,7 +301,7 @@ export const AdminLogsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-red-100 rounded-lg">
-                <span className="text-2xl">🚨</span>
+                <span className="text-2xl"><InterfaceIcon name="siren" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Erros</p>
@@ -310,7 +313,7 @@ export const AdminLogsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-yellow-100 rounded-lg">
-                <span className="text-2xl">⚠️</span>
+                <span className="text-2xl"><InterfaceIcon name="triangleAlert" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Avisos</p>
@@ -322,7 +325,7 @@ export const AdminLogsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-green-100 rounded-lg">
-                <span className="text-2xl">📅</span>
+                <span className="text-2xl"><InterfaceIcon name="calendarDays" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Hoje</p>
@@ -392,7 +395,7 @@ export const AdminLogsPage: React.FC = () => {
                   disabled={loading}
                   className="w-full px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 disabled:opacity-50"
                 >
-                  🗑️ Limpar Logs
+                  <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /> Limpar Logs
                 </button>
               ) : (
                 <span className="text-xs text-gray-400 py-2">Sem permissão para limpar</span>
@@ -410,63 +413,62 @@ export const AdminLogsPage: React.FC = () => {
           </div>
           
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table role="table" className="managed-table managed-table-stacked w-full">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Timestamp
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Nível
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Categoria
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Mensagem
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Usuário
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     IP
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading && logs.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
-                      <p className="mt-2 text-sm text-gray-500">Carregando logs...</p>
+                  <tr role="row">
+                    <td role="cell" colSpan={6} className="px-6 py-12 text-center">
+                      <LoadingState label="Carregando logs..." />
                     </td>
                   </tr>
                 ) : paginatedLogs.length > 0 ? (
                   paginatedLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <tr role="row" key={log.id} className="hover:bg-gray-50">
+                    <td data-label="Timestamp" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {formatDate(log.timestamp, 'dd/MM/yyyy HH:mm:ss')}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Nível" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getLevelColor(log.level)}`}>
-                        {getLevelIcon(log.level)} {log.level.toUpperCase()}
+                        <InterfaceIcon name={getLevelIcon(log.level)} /> {log.level.toUpperCase()}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Categoria" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(log.category)}`}>
-                        {getCategoryIcon(log.category)} {log.category.replace('_', ' ')}
+                        <InterfaceIcon name={getCategoryIcon(log.category)} /> {log.category.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Mensagem" role="cell" className="px-6 py-4">
                       <div className="text-sm font-medium text-gray-900">{log.message}</div>
                       {log.details && (
                         <div className="text-sm text-gray-500 mt-1">{log.details}</div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Usuário" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {log.userEmail || '-'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="IP" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {log.ipAddress || '-'}
                     </td>
                   </tr>
@@ -478,7 +480,7 @@ export const AdminLogsPage: React.FC = () => {
 
           {!loading && filteredLogs.length === 0 && (
             <div className="text-center py-12">
-              <span className="text-5xl text-gray-400 block">📋</span>
+              <span className="text-5xl text-gray-400 block"><InterfaceIcon name="clipboardList" /></span>
               <h3 className="mt-2 text-sm font-medium text-gray-900">Nenhum log encontrado</h3>
               <p className="mt-1 text-sm text-gray-500">
                 Tente ajustar os filtros ou fazer uma nova busca.

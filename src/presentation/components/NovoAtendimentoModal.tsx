@@ -95,8 +95,8 @@ const NovoAtendimentoModal: React.FC<NovoAtendimentoModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center dialog-shade p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl w-full max-w-md p-6">
         <h2 className="text-lg font-semibold text-gray-900">Novo atendimento</h2>
         <p className="text-sm text-gray-600 mt-2">
           Gera uma nova ficha a partir do histórico de <strong>{ficha.pacienteNome}</strong>,

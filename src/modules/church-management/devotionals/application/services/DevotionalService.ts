@@ -15,6 +15,7 @@ import {
   orderBy, 
   limit,
   startAfter,
+  type QueryDocumentSnapshot,
   serverTimestamp,
   increment,
   arrayUnion,
@@ -38,6 +39,12 @@ export interface DevotionalFilters {
   endDate?: Date;
   searchTerm?: string;
   isPublished?: boolean;
+}
+
+export interface DevotionalPage {
+  devotionals: Devotional[];
+  hasMore: boolean;
+  nextPage?: () => Promise<DevotionalPage>;
 }
 
 export interface DevotionalStats {
@@ -133,15 +140,14 @@ class DevotionalService {
     }
   }
 
-  async getDevotionals(filters: DevotionalFilters = {}, pageSize: number = 10, lastDoc?: any): Promise<{ devotionals: Devotional[]; hasMore: boolean }> {
+  async getDevotionals(filters: DevotionalFilters = {}, pageSize: number = 10, lastDoc?: QueryDocumentSnapshot): Promise<DevotionalPage> {
     try {
       let q = query(this.devotionalsCollection);
 
-      // Simplified query to avoid index issues while building
-      // Apply only one filter at a time to reduce index requirements
       if (filters.isPublished !== undefined) {
         q = query(q, where('isPublished', '==', filters.isPublished));
-      } else if (filters.categoryId) {
+      }
+      if (filters.categoryId) {
         q = query(q, where('category.id', '==', filters.categoryId));
       } else if (filters.author) {
         q = query(q, where('author', '==', filters.author));
@@ -171,9 +177,12 @@ class DevotionalService {
         } as Devotional;
       });
 
+      const hasMore = snapshot.docs.length > pageSize;
+      const cursor = snapshot.docs[pageSize - 1];
       return {
         devotionals,
-        hasMore: snapshot.docs.length > pageSize
+        hasMore,
+        nextPage: hasMore ? () => this.getDevotionals(filters, pageSize, cursor) : undefined
       };
     } catch (error) {
       console.error('Error getting devotionals:', error);

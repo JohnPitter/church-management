@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
 // Presentation Page - Account Deleted
 // Public confirmation shown after a user deletes their own account.
 
@@ -10,11 +11,9 @@ export const AccountDeletedPage: React.FC = () => {
   const { settings } = useSettings();
   const contactEmail = settings?.churchEmail || DEFAULT_CHURCH_CONTACT_EMAIL;
   return (
-  <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
-    <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-200 p-8 text-center">
-      <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600 text-2xl" aria-hidden="true">
-        ✓
-      </div>
+  <div className="auth-screen min-h-screen flex items-center justify-center px-4 py-10">
+    <div className="max-w-md w-full auth-card text-center">
+      <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600 text-2xl" aria-hidden="true"><InterfaceIcon name="check" /></div>
       <h1 className="text-2xl font-bold text-gray-900 mb-3">Conta excluída</h1>
       <p className="text-gray-600 mb-2">
         Sua conta e seus dados pessoais foram excluídos. Seus tópicos, respostas e comentários na
@@ -29,7 +28,7 @@ export const AccountDeletedPage: React.FC = () => {
       <div className="flex flex-col gap-3">
         <Link
           to="/"
-          className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+          className="screen-primary w-full"
         >
           Voltar ao início
         </Link>

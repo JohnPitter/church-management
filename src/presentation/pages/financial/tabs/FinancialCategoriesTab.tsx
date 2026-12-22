@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
+import { Trash2, Pencil } from 'lucide-react';
 import React from 'react';
 import {
   TransactionType
@@ -112,7 +114,7 @@ export const FinancialCategoriesTab: React.FC<FinancialTabProps> = (props) => {
                             className="w-8 h-8 rounded-full flex items-center justify-center mr-3"
                             style={{ backgroundColor: category.color + '20', color: category.color }}
                           >
-                            {category.icon}
+                            <InterfaceIcon name={category.icon} />
                           </div>
                           <h4 className="flex-1 font-medium text-gray-900">{category.name}</h4>
                           {(canManage || canDelete) && (
@@ -136,7 +138,7 @@ export const FinancialCategoriesTab: React.FC<FinancialTabProps> = (props) => {
                                         onClick={() => { setOpenCategoryMenuId(null); handleEditCategory(category); }}
                                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                                       >
-                                        ✏️ Editar
+                                        <Pencil size={17} className="inline-block align-middle" aria-hidden="true" /> Editar
                                       </button>
                                     )}
                                     {(canDelete || canManage) && (
@@ -144,7 +146,7 @@ export const FinancialCategoriesTab: React.FC<FinancialTabProps> = (props) => {
                                         onClick={() => { setOpenCategoryMenuId(null); handleDeleteCategory(category); }}
                                         className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                                       >
-                                        🗑️ Excluir
+                                        <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /> Excluir
                                       </button>
                                     )}
                                   </div>
@@ -194,7 +196,7 @@ export const FinancialCategoriesTab: React.FC<FinancialTabProps> = (props) => {
                             className="w-8 h-8 rounded-full flex items-center justify-center mr-3"
                             style={{ backgroundColor: category.color + '20', color: category.color }}
                           >
-                            {category.icon}
+                            <InterfaceIcon name={category.icon} />
                           </div>
                           <h4 className="flex-1 font-medium text-gray-900">{category.name}</h4>
                           {(canManage || canDelete) && (
@@ -218,7 +220,7 @@ export const FinancialCategoriesTab: React.FC<FinancialTabProps> = (props) => {
                                         onClick={() => { setOpenCategoryMenuId(null); handleEditCategory(category); }}
                                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                                       >
-                                        ✏️ Editar
+                                        <Pencil size={17} className="inline-block align-middle" aria-hidden="true" /> Editar
                                       </button>
                                     )}
                                     {(canDelete || canManage) && (
@@ -226,7 +228,7 @@ export const FinancialCategoriesTab: React.FC<FinancialTabProps> = (props) => {
                                         onClick={() => { setOpenCategoryMenuId(null); handleDeleteCategory(category); }}
                                         className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                                       >
-                                        🗑️ Excluir
+                                        <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /> Excluir
                                       </button>
                                     )}
                                   </div>

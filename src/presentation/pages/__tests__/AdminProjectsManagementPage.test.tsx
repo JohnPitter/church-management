@@ -6,6 +6,18 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AdminProjectsManagementPage } from '../AdminProjectsManagementPage';
 import { Project, ProjectStatus, ProjectRegistration, RegistrationStatus } from '@modules/content-management/projects/domain/entities/Project';
 
+jest.mock('../../components/project-enrollments/ProjectEnrollmentsPanel', () => ({
+  ProjectEnrollmentsPanel: () => null
+}));
+jest.mock('../../hooks/useProjectParticipationCounts', () => ({
+  useProjectParticipationCounts: () => ({ counts: {}, refresh: jest.fn() })
+}));
+
+jest.mock('firebase/firestore', () => ({
+  collection: jest.fn(),
+  onSnapshot: jest.fn((_ref, next) => { next({ docs: [] }); return () => {}; })
+}));
+
 // Mock Firebase config
 jest.mock('../../components/ConfirmDialog', () => ({
   useConfirmDialog: () => ({
@@ -269,7 +281,7 @@ describe('AdminProjectsManagementPage', () => {
         expect(screen.getByText('Social Action Project')).toBeInTheDocument();
         expect(screen.getByText('Help the community')).toBeInTheDocument();
         expect(screen.getByText('Jane Smith')).toBeInTheDocument();
-        expect(screen.getByText('R$ 15.000')).toBeInTheDocument();
+        expect(screen.getByText('Histórico · R$ 15.000')).toBeInTheDocument();
       });
     });
 
@@ -797,7 +809,7 @@ describe('AdminProjectsManagementPage', () => {
       });
 
       await waitFor(() => {
-        expect(mockAlert).toHaveBeenCalledWith('Erro ao excluir projeto.');
+        expect(mockAlert).toHaveBeenCalledWith('Delete failed');
       });
 
       consoleSpy.mockRestore();

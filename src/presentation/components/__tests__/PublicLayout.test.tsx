@@ -82,6 +82,6 @@ describe('PublicLayout', () => {
 
     fireEvent.error(screen.getByRole('img', { name: 'Igreja Logo' }));
 
-    expect(document.querySelector('.fallback-icon')).not.toBeNull();
+    expect(document.querySelector('header svg.lucide-church')).not.toBeNull();
   });
 });

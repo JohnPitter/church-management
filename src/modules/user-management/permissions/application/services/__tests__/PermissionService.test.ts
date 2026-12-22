@@ -18,7 +18,8 @@ import {
   doc,
   collection,
   query,
-  where
+  where,
+  onSnapshot
 } from 'firebase/firestore';
 
 jest.mock('firebase/firestore', () => ({
@@ -69,6 +70,30 @@ describe('PermissionService', () => {
     mockCollection.mockReturnValue({ id: 'mock-collection-ref' });
     mockQuery.mockReturnValue({ id: 'mock-query-ref' });
     mockWhere.mockReturnValue({ id: 'mock-where-ref' });
+  });
+
+  it('keeps remaining subscribers active when one permission consumer unmounts', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    const stopUser = jest.fn();
+    const stopRole = jest.fn();
+    const watch = onSnapshot as jest.Mock;
+    watch.mockReturnValueOnce(stopUser).mockReturnValueOnce(stopRole);
+    const unsubscribeFirst = service.subscribeToUserPermissions('user', first);
+    const unsubscribeSecond = service.subscribeToUserPermissions('user', second);
+    expect(watch).toHaveBeenCalledTimes(1);
+    const notify = watch.mock.calls[0][1];
+    notify({ data: () => ({ role: 'parceiros' }) });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+
+    unsubscribeFirst();
+    notify({ data: () => ({ role: 'parceiros' }) });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(2);
+    unsubscribeSecond();
+    expect(stopUser).toHaveBeenCalledTimes(1);
+    expect(stopRole).toHaveBeenCalledTimes(1);
   });
 
   // ========== ROLE PERMISSIONS TESTS ==========
@@ -427,7 +452,9 @@ describe('PermissionService', () => {
         expect.objectContaining({
           customPermissions: {
             granted: grantedModules,
-            revoked: revokedModules
+            revoked: revokedModules,
+            grantedByModule: { finance: [PermissionAction.View, PermissionAction.Create] },
+            revokedByModule: { settings: [PermissionAction.Manage] }
           },
           customPermissionsUpdatedBy: 'admin-user'
         })

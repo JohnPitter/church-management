@@ -100,9 +100,8 @@ jest.mock('@modules/user-management/permissions/application/services/PermissionS
   };
 });
 
-// Mock AdminVerseOfTheDay component
-jest.mock('../../components/AdminVerseOfTheDay', () => ({
-  AdminVerseOfTheDay: () => <div data-testid="verse-of-the-day">Verse of the Day</div>
+jest.mock('../../components/VerseOfTheDay', () => ({
+  VerseOfTheDay: () => <div data-testid="verse-of-the-day">Verse of the Day</div>
 }));
 
 describe('AdminDashboardPage', () => {
@@ -128,7 +127,7 @@ describe('AdminDashboardPage', () => {
       expect(screen.getByText('Visão geral do sistema e ações rápidas')).toBeInTheDocument();
     });
 
-    it('should render the AdminVerseOfTheDay component', () => {
+    it('should render the VerseOfTheDay component', () => {
       renderComponent();
 
       expect(screen.getByTestId('verse-of-the-day')).toBeInTheDocument();
@@ -355,7 +354,8 @@ describe('AdminDashboardPage', () => {
 
     it('should show ONG financial link', () => {
       mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) => {
-        return module === SystemModule.ONG && action === PermissionAction.Manage;
+        return (module === SystemModule.ONG && action === PermissionAction.Manage)
+          || (module === SystemModule.OngFinance && action === PermissionAction.View);
       });
 
       renderComponent();
@@ -742,7 +742,8 @@ describe('AdminDashboardPage', () => {
 
     it('should have correct href for ONG financial', () => {
       mockHasPermission.mockImplementation((module: SystemModule, action: PermissionAction) => {
-        return module === SystemModule.ONG && action === PermissionAction.Manage;
+        return (module === SystemModule.ONG && action === PermissionAction.Manage)
+          || (module === SystemModule.OngFinance && action === PermissionAction.View);
       });
 
       renderComponent();

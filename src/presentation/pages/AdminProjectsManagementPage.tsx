@@ -1,3 +1,16 @@
+import { collection, onSnapshot } from 'firebase/firestore';
+import { db } from '../../config/firebase';
+import { InstitutionalPrograms, InstitutionalProgram } from '../components/InstitutionalPrograms';
+import { ProjectExecutionModal } from '../components/ProjectExecutionModal';
+import { ProjectEnrollmentsPanel } from '../components/project-enrollments/ProjectEnrollmentsPanel';
+import { useProjectParticipationCounts } from '../hooks/useProjectParticipationCounts';
+import { BulkLinks } from '../components/BulkLinks';
+import { ActivityPublication } from '../components/ActivityPublication';
+import { PartnerAccess } from '../components/FundedReports';
+import { ProjectFinanceManager } from '../components/project-finance/ProjectFinanceManager';
+import { PersonAvatar } from '../components/common/PersonAvatar';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Plus } from 'lucide-react';
 // Presentation Page - Admin Projects Management
 // Administrative interface for managing projects and participants
 
@@ -9,7 +22,7 @@ import { SystemModule, PermissionAction } from '@/domain/entities/Permission';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { FirebaseProjectRepository } from '@modules/content-management/projects/infrastructure/repositories/FirebaseProjectRepository';
-import { Project as DomainProject, ProjectStatus, ProjectRegistration, RegistrationStatus } from '@modules/content-management/projects/domain/entities/Project';
+import { Project as DomainProject, ProjectStatus, ProjectRegistration, RegistrationStatus, PROJECT_CATEGORIES } from '@modules/content-management/projects/domain/entities/Project';
 import { loggingService } from '@modules/shared-kernel/logging/infrastructure/services/LoggingService';
 import { NotificationService } from '@modules/shared-kernel/notifications/infrastructure/services/NotificationService';
 import { useConfirmDialog } from '../components/ConfirmDialog';
@@ -28,9 +41,9 @@ interface PresentationProject {
   responsible: string;
   status: 'planning' | 'active' | 'paused' | 'completed' | 'cancelled';
   category: string;
+  programId?: string;
   budget?: number;
   maxParticipants?: number;
-  currentParticipants: number;
   requiresApproval: boolean;
   imageURL?: string;
   createdAt: Date;
@@ -39,7 +52,7 @@ interface PresentationProject {
 }
 
 // Helper functions to map between domain and presentation layers
-const mapDomainToPresentation = (domainProject: DomainProject, currentParticipants: number = 0): PresentationProject => {
+const mapDomainToPresentation = (domainProject: DomainProject): PresentationProject => {
   return {
     id: domainProject.id,
     name: domainProject.name,
@@ -50,9 +63,9 @@ const mapDomainToPresentation = (domainProject: DomainProject, currentParticipan
     responsible: domainProject.responsible,
     status: domainProject.status as PresentationProject['status'],
     category: domainProject.category,
+    programId: domainProject.programId,
     budget: domainProject.budget,
     maxParticipants: domainProject.maxParticipants,
-    currentParticipants, // This will be calculated from registrations
     requiresApproval: domainProject.requiresApproval,
     imageURL: domainProject.imageURL,
     createdAt: domainProject.createdAt,
@@ -80,8 +93,25 @@ export const AdminProjectsManagementPage: React.FC = () => {
   const canUpdate = hasPermission(SystemModule.Projects, PermissionAction.Update);
   const canDelete = hasPermission(SystemModule.Projects, PermissionAction.Delete);
   const _canManage = hasPermission(SystemModule.Projects, PermissionAction.Manage);
+  const canViewExecution = hasPermission(SystemModule.OngFinance, PermissionAction.View);
+  const canEditExecution = hasPermission(SystemModule.OngFinance, PermissionAction.Update);
+  const canCreateFinance = hasPermission(SystemModule.OngFinance, PermissionAction.Create);
+  const canViewAssistidos = hasPermission(SystemModule.Assistidos, PermissionAction.View);
+  const canEditAssistidos = hasPermission(SystemModule.Assistidos, PermissionAction.Update);
 
   const [projects, setProjects] = useState<PresentationProject[]>([]);
+  const { counts: participationCounts, refresh: refreshParticipation } = useProjectParticipationCounts(projects.map(project => project.id), canViewAssistidos);
+  const [programs, setPrograms] = useState<InstitutionalProgram[]>([]);
+  const [showPrograms, setShowPrograms] = useState(false);
+  const [showFinanceManager, setShowFinanceManager] = useState(false);
+  const [executionProject, setExecutionProject] = useState<PresentationProject | null>(null);
+
+  useEffect(() => {
+    if (!canView) return;
+    return onSnapshot(collection(db, 'institutionalPrograms'), snapshot => {
+      setPrograms(snapshot.docs.map(item => ({ id: item.id, name: String(item.data().name || '') })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
+    }, () => toast.error('Erro ao carregar programas.'));
+  }, [canView]);
   const [loading, setLoading] = useState(true);
   
   const projectRepository = useMemo(() => new FirebaseProjectRepository(), []);
@@ -104,11 +134,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
         setLoading(true);
         const domainProjects = await projectRepository.findAll();
         
-        // Convert domain projects to presentation interface
-        // For now, we'll set currentParticipants to 0, but this could be loaded from registrations
-        const presentationProjects: PresentationProject[] = domainProjects.map(project => 
-          mapDomainToPresentation(project, 0)
-        );
+        const presentationProjects: PresentationProject[] = domainProjects.map(mapDomainToPresentation);
         
         setProjects(presentationProjects);
       } catch (error) {
@@ -124,7 +150,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
   }, [projectRepository]);
 
   const statuses = ['all', 'planning', 'active', 'paused', 'completed', 'cancelled'];
-  const categories = ['all', 'Ação Social', 'Infraestrutura', 'Evangelismo', 'Educação', 'Juventude'];
+  const categories = ['all', ...PROJECT_CATEGORIES];
 
   const filteredProjects = projects.filter(project => {
     const matchesStatus = selectedStatus === 'all' || project.status === selectedStatus;
@@ -239,7 +265,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
       console.error('Error deleting project:', error);
       await loggingService.logDatabase('error', 'Failed to delete project',
         `Project: "${project?.name}", ID: ${projectId}, Error: ${error}`, currentUser);
-      toast.error('Erro ao excluir projeto.');
+      toast.error(error instanceof Error ? error.message : 'Erro ao excluir projeto.');
     } finally {
       setLoading(false);
     }
@@ -271,7 +297,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
         `Project: "${updatedProject.name}", Status: ${updatedProject.status}`, currentUser);
       
       // Convert back to presentation and update state
-      const presentationProject = mapDomainToPresentation(updatedProject, editingProject.currentParticipants);
+      const presentationProject = mapDomainToPresentation(updatedProject);
       setProjects(prevProjects => 
         prevProjects.map(p => p.id === editingProject.id ? presentationProject : p)
       );
@@ -314,6 +340,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
 
       // Update registration status
       await projectRepository.updateRegistrationStatus(registrationId, RegistrationStatus.Approved, currentUser?.email);
+      refreshParticipation();
       
       // Send notification to the user
       try {
@@ -357,6 +384,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
 
       // Update registration status
       await projectRepository.updateRegistrationStatus(registrationId, RegistrationStatus.Rejected);
+      refreshParticipation();
       
       // Send notification to the user
       try {
@@ -394,7 +422,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
         responsible: formData.responsible || currentUser?.email || 'Admin',
         status: (formData.status as PresentationProject['status']) || 'planning',
         category: formData.category || 'Ação Social',
-        budget: formData.budget,
+        programId: formData.programId || '',
         maxParticipants: formData.maxParticipants,
         requiresApproval: formData.requiresApproval ?? false,
         imageURL: formData.imageURL,
@@ -405,7 +433,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
       const createdProject = await projectRepository.create(domainData as Omit<DomainProject, 'id' | 'createdAt' | 'updatedAt'>);
       
       await loggingService.logDatabase('info', 'Project created successfully', 
-        `Project: "${createdProject.name}", Status: ${createdProject.status}, Budget: R$ ${createdProject.budget}`, currentUser);
+        `Project: "${createdProject.name}", Status: ${createdProject.status}`, currentUser);
       
       // Send notification if project is active (public projects are considered active/available)
       if (createdProject.status === ProjectStatus.Active) {
@@ -424,7 +452,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
       }
       
       // Convert back to presentation and update state
-      const presentationProject = mapDomainToPresentation(createdProject, 0);
+      const presentationProject = mapDomainToPresentation(createdProject);
       setProjects(prevProjects => [presentationProject, ...prevProjects]);
       setShowCreateModal(false);
       toast.success('Projeto criado com sucesso!');
@@ -453,7 +481,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para visualizar projetos.</p>
         </div>
@@ -467,12 +495,14 @@ export const AdminProjectsManagementPage: React.FC = () => {
       subtitle="Administre projetos da igreja e seus participantes"
       actions={
         <>
+          <button type="button" onClick={() => setShowPrograms(true)} className="screen-primary text-sm">Gerenciar Programas</button>
+          {canViewExecution && <button type="button" onClick={() => setShowFinanceManager(true)} className="screen-primary text-sm">Gestor Financeiro</button>}
           {canCreate && (
                         <button
                           onClick={handleCreateProject}
-                          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700"
+                          className="screen-primary text-sm"
                         >
-                          <span className="mr-2">➕</span>
+                          <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                           Novo Projeto
                         </button>
                       )}
@@ -526,7 +556,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-green-100 rounded-lg">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl"><InterfaceIcon name="circleCheck" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Ativos</p>
@@ -540,7 +570,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-yellow-100 rounded-lg">
-                <span className="text-2xl">📋</span>
+                <span className="text-2xl"><InterfaceIcon name="clipboardList" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Planejamento</p>
@@ -554,7 +584,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-blue-100 rounded-lg">
-                <span className="text-2xl">🎯</span>
+                <span className="text-2xl"><InterfaceIcon name="target" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Concluídos</p>
@@ -568,12 +598,13 @@ export const AdminProjectsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-purple-100 rounded-lg">
-                <span className="text-2xl">👥</span>
+                <span className="text-2xl"><InterfaceIcon name="usersRound" /></span>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Total de Participantes</p>
+                <p className="text-sm font-medium text-gray-500">Participações ativas</p>
                 <p className="text-2xl font-semibold text-gray-900">
-                  {projects.reduce((sum, p) => sum + p.currentParticipants, 0)}
+                  {canViewAssistidos && projects.every(project => participationCounts[project.id])
+                    ? projects.reduce((sum, project) => sum + participationCounts[project.id].enrollments + participationCounts[project.id].registrations, 0) : '—'}
                 </p>
               </div>
             </div>
@@ -589,31 +620,32 @@ export const AdminProjectsManagementPage: React.FC = () => {
           </div>
           
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table role="table" className="managed-table managed-table-stacked w-full">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Projeto
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Categoria
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Programa Vinculado</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Responsável
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Participantes
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Participações ativas
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Progresso
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Orçamento
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Valor de execução
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
@@ -622,8 +654,8 @@ export const AdminProjectsManagementPage: React.FC = () => {
                 {loading && projects.length === 0 ? (
                   // Loading skeleton
                   [...Array(3)].map((_, i) => (
-                    <tr key={i} className="animate-pulse">
-                      <td className="px-6 py-4">
+                    <tr role="row" key={i} className="animate-pulse">
+                      <td data-label="Projeto" role="cell" className="px-6 py-4">
                         <div className="flex items-center">
                           <div className="h-10 w-16 bg-gray-200 rounded"></div>
                           <div className="ml-4">
@@ -632,22 +664,23 @@ export const AdminProjectsManagementPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-20"></div></td>
-                      <td className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-16"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-12"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-16"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-20"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-16"></div></td>
+                      <td data-label="Status" role="cell" className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-20"></div></td>
+                      <td data-label="Categoria" role="cell" className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-16"></div></td>
+                      <td data-label="Programa Vinculado" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-20"></div></td>
+                      <td data-label="Responsável" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
+                      <td data-label="Participações ativas" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-12"></div></td>
+                      <td data-label="Progresso" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-16"></div></td>
+                      <td data-label="Valor de execução" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-20"></div></td>
+                      <td data-label="Ações" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-16"></div></td>
                     </tr>
                   ))
                 ) : (
                   paginatedItems.map((project) => (
-                  <tr key={project.id}>
-                    <td className="px-6 py-4">
+                  <tr role="row" key={project.id}>
+                    <td data-label="Projeto" role="cell" className="px-6 py-4">
                       <div className="flex items-center">
-                        <div className="h-10 w-16 bg-gradient-to-r from-orange-400 to-orange-600 rounded flex items-center justify-center">
-                          <span className="text-2xl">{getCategoryIcon(project.category)}</span>
+                        <div className="h-10 w-16 record-thumbnail rounded flex items-center justify-center">
+                          <span className="text-2xl"><InterfaceIcon name={getCategoryIcon(project.category)} /></span>
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900">{project.name}</div>
@@ -655,7 +688,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <select
                         value={project.status}
                         onChange={(e) => handleStatusChange(project.id, e.target.value)}
@@ -669,31 +702,33 @@ export const AdminProjectsManagementPage: React.FC = () => {
                         ))}
                       </select>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Categoria" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
                         {project.category}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Programa Vinculado" role="cell" className="px-6 py-4 text-sm">{programs.find(item => item.id === project.programId)?.name || '—'}</td>
+                    <td data-label="Responsável" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {project.responsible}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Participações ativas" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <div className="flex items-center">
-                        <span>{project.currentParticipants}</span>
+                        <span>{participationCounts[project.id] ? participationCounts[project.id].enrollments + participationCounts[project.id].registrations : '—'}</span>
                         {project.maxParticipants && (
                           <span className="text-gray-400">/{project.maxParticipants}</span>
                         )}
                       </div>
-                      {project.maxParticipants && (
+                      {participationCounts[project.id]?.pending > 0 && <span>+ {participationCounts[project.id].pending} pendente(s)</span>}
+                      {project.maxParticipants && participationCounts[project.id] && (
                         <div className="w-16 bg-gray-200 rounded-full h-1 mt-1">
                           <div
                             className="bg-orange-600 h-1 rounded-full"
-                            style={{ width: `${(project.currentParticipants / project.maxParticipants) * 100}%` }}
+                            style={{ width: `${Math.min(100, ((participationCounts[project.id].enrollments + participationCounts[project.id].registrations + participationCounts[project.id].pending) / project.maxParticipants) * 100)}%` }}
                           ></div>
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Progresso" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {project.status === 'active' && (
                         <div className="flex items-center">
                           <span className="mr-2">{getProgressPercentage(project)}%</span>
@@ -709,11 +744,13 @@ export const AdminProjectsManagementPage: React.FC = () => {
                         <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {project.budget ? `R$ ${project.budget.toLocaleString('pt-BR')}` : '-'}
+                    <td data-label="Valor de execução" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {canViewExecution && <button type="button" className="text-indigo-600 hover:text-indigo-900" onClick={() => setExecutionProject(project)}>Valor de execução</button>}
+                      {canViewExecution && project.budget != null && <small className="block">Histórico · R$ {project.budget.toLocaleString('pt-BR')}</small>}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex space-x-2">
+
                         <button
                           onClick={() => handleViewRegistrations(project)}
                           className="text-blue-600 hover:text-blue-900"
@@ -763,7 +800,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
 
           {!loading && filteredProjects.length === 0 && (
             <div className="text-center py-12">
-              <div className="text-5xl mb-4">📁</div>
+              <div className="text-5xl mb-4"><InterfaceIcon name="folder" /></div>
               <h3 className="mt-2 text-sm font-medium text-gray-900">
                 {projects.length === 0 ? 'Nenhum projeto cadastrado' : 'Nenhum projeto encontrado'}
               </h3>
@@ -778,9 +815,17 @@ export const AdminProjectsManagementPage: React.FC = () => {
         </div>
       
 
+      {currentUser?.role === 'admin' && <BulkLinks programs={programs} projects={projects} />}
+      {currentUser?.role === 'admin' && <ActivityPublication />}
+      {currentUser?.role === 'admin' && <PartnerAccess programs={programs} projects={projects} />}
+      {showPrograms && <InstitutionalPrograms programs={programs} canCreate={canCreate} canUpdate={canUpdate} canDelete={canDelete} onClose={() => setShowPrograms(false)} />}
+      {showFinanceManager && <ProjectFinanceManager programs={programs} projects={projects} canCreate={canCreateFinance} canUpload={canEditExecution} onClose={() => setShowFinanceManager(false)} />}
+      {executionProject && <ProjectExecutionModal projectId={executionProject.id} projectName={executionProject.name} canEdit={canEditExecution} onClose={() => setExecutionProject(null)} />}
+
       {/* Create Project Modal */}
       {showCreateModal && (
         <CreateProjectModal
+          programs={programs}
           onSave={handleSaveProject}
           onCancel={() => setShowCreateModal(false)}
           loading={loading}
@@ -790,6 +835,7 @@ export const AdminProjectsManagementPage: React.FC = () => {
       {/* Edit Project Modal */}
       {editingProject && (
         <EditProjectModal
+          programs={programs}
           project={editingProject}
           onSave={handleUpdateProject}
           onCancel={() => setEditingProject(null)}
@@ -802,6 +848,10 @@ export const AdminProjectsManagementPage: React.FC = () => {
         <ProjectRegistrationsModal
           project={selectedProjectForRegistrations}
           registrations={projectRegistrations}
+          canViewAssistidos={canViewAssistidos}
+          canEditEnrollments={canUpdate}
+          canEditAssistidos={canEditAssistidos}
+          onEnrollmentChanged={refreshParticipation}
           onClose={() => {
             setShowRegistrationsModal(false);
             setSelectedProjectForRegistrations(null);
@@ -820,6 +870,10 @@ export const AdminProjectsManagementPage: React.FC = () => {
 interface ProjectRegistrationsModalProps {
   project: PresentationProject;
   registrations: ProjectRegistration[];
+  canViewAssistidos: boolean;
+  canEditEnrollments: boolean;
+  canEditAssistidos: boolean;
+  onEnrollmentChanged: () => void;
   onClose: () => void;
   onApprove: (registrationId: string) => void;
   onReject: (registrationId: string) => void;
@@ -828,6 +882,10 @@ interface ProjectRegistrationsModalProps {
 const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({ 
   project, 
   registrations, 
+  canViewAssistidos,
+  canEditEnrollments,
+  canEditAssistidos,
+  onEnrollmentChanged,
   onClose, 
   onApprove, 
   onReject 
@@ -855,29 +913,29 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
   const rejectedRegistrations = registrations.filter(r => r.status === RegistrationStatus.Rejected);
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-5 mx-auto p-5 border w-full max-w-6xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-5 mx-auto p-5 border w-full max-w-6xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-medium text-gray-900">
               Inscrições do Projeto: {project.name}
             </h3>
-            <button
+            <button aria-label="Dispensar janela" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
+
+          {canViewAssistidos && <ProjectEnrollmentsPanel projectId={project.id} canEdit={canEditEnrollments} canRepair={canEditAssistidos} onChanged={onEnrollmentChanged} />}
 
           {/* Statistics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
               <div className="flex items-center">
                 <div className="p-2 bg-yellow-100 rounded-lg">
-                  <span className="text-xl">⏳</span>
+                  <span className="text-xl"><InterfaceIcon name="hourglass" /></span>
                 </div>
                 <div className="ml-3">
                   <p className="text-sm font-medium text-yellow-600">Pendentes</p>
@@ -889,7 +947,7 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
             <div className="bg-green-50 p-4 rounded-lg border border-green-200">
               <div className="flex items-center">
                 <div className="p-2 bg-green-100 rounded-lg">
-                  <span className="text-xl">✅</span>
+                  <span className="text-xl"><InterfaceIcon name="circleCheck" /></span>
                 </div>
                 <div className="ml-3">
                   <p className="text-sm font-medium text-green-600">Aprovados</p>
@@ -901,7 +959,7 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
             <div className="bg-red-50 p-4 rounded-lg border border-red-200">
               <div className="flex items-center">
                 <div className="p-2 bg-red-100 rounded-lg">
-                  <span className="text-xl">❌</span>
+                  <span className="text-xl"><InterfaceIcon name="circleX" /></span>
                 </div>
                 <div className="ml-3">
                   <p className="text-sm font-medium text-red-600">Rejeitados</p>
@@ -920,43 +978,39 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
             </div>
             
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table role="table" className="managed-table managed-table-stacked w-full">
                 <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <tr role="row">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Usuário
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Data da Inscrição
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Aprovado por
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Ações
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {registrations.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                    <tr role="row">
+                      <td role="cell" colSpan={5} className="px-4 py-8 text-center text-gray-500">
                         Nenhuma inscrição encontrada para este projeto.
                       </td>
                     </tr>
                   ) : (
                     registrations.map((registration) => (
-                      <tr key={registration.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
+                      <tr role="row" key={registration.id} className="hover:bg-gray-50">
+                        <td data-label="Usuário" role="cell" className="px-4 py-3">
                           <div className="flex items-center">
-                            <div className="h-8 w-8 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 flex items-center justify-center mr-3">
-                              <span className="text-xs font-medium text-white">
-                                {registration.userName.split('@')[0].substring(0, 2).toUpperCase()}
-                              </span>
-                            </div>
+                            <PersonAvatar name={registration.userName} />
                             <div>
                               <p className="text-sm font-medium text-gray-900">
                                 {registration.userName}
@@ -964,18 +1018,18 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-500">
+                        <td data-label="Data da Inscrição" role="cell" className="px-4 py-3 text-sm text-gray-500">
                           {format(registration.registrationDate, 'dd/MM/yyyy HH:mm')}
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-label="Status" role="cell" className="px-4 py-3">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(registration.status)}`}>
                             {getStatusText(registration.status)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-500">
+                        <td data-label="Aprovado por" role="cell" className="px-4 py-3 text-sm text-gray-500">
                           {registration.approvedBy || '-'}
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-label="Ações" role="cell" className="px-4 py-3">
                           {registration.status === RegistrationStatus.Pending ? (
                             <div className="flex space-x-2">
                               <button
@@ -1019,12 +1073,13 @@ const ProjectRegistrationsModal: React.FC<ProjectRegistrationsModalProps> = ({
 
 // Modal component for creating new projects
 interface CreateProjectModalProps {
+  programs: InstitutionalProgram[];
   onSave: (formData: Partial<PresentationProject>) => void;
   onCancel: () => void;
   loading: boolean;
 }
 
-const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCancel, loading }) => {
+const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCancel, loading, programs }) => {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -1034,23 +1089,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
     responsible: '',
     status: 'planning' as PresentationProject['status'],
     category: 'Ação Social',
-    budget: '',
+    programId: '',
     maxParticipants: '',
     requiresApproval: false,
     imageURL: ''
   });
 
-  const categoryOptions = [
-    'Ação Social',
-    'Infraestrutura',
-    'Evangelismo',
-    'Educação',
-    'Juventude',
-    'Família',
-    'Música',
-    'Tecnologia',
-    'Manutenção'
-  ];
+  const categoryOptions = PROJECT_CATEGORIES;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1081,7 +1126,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
       startDate: new Date(formData.startDate),
       endDate: new Date(formData.endDate),
       objectives: objectivesArray,
-      budget: formData.budget ? parseFloat(formData.budget) : undefined,
       maxParticipants: formData.maxParticipants ? parseInt(formData.maxParticipants) : undefined
     });
   };
@@ -1091,8 +1135,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-5 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-5 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <h3 className="text-lg font-medium text-gray-900 text-center mb-6">
             Novo Projeto
@@ -1238,21 +1282,16 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="project-program">Programa Vinculado</label>
+                  <select id="project-program" value={formData.programId} onChange={e => handleChange('programId', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">Sem programa vinculado</option>
+                    {programs.map(program => <option key={program.id} value={program.id}>{program.name}</option>)}
+                  </select>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Orçamento (R$)
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.budget}
-                      onChange={(e) => handleChange('budget', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500"
-                      placeholder="15000"
-                      min="0"
-                      step="0.01"
-                    />
-                  </div>
+                  <p className="text-sm">O valor de execução e a distribuição dos recursos ficam disponíveis após salvar o projeto, na coluna Valor de execução.</p>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1296,7 +1335,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="screen-primary"
               >
                 {loading ? 'Criando...' : 'Criar Projeto'}
               </button>
@@ -1310,13 +1349,14 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ onSave, onCance
 
 // Modal component for editing projects
 interface EditProjectModalProps {
+  programs: InstitutionalProgram[];
   project: PresentationProject;
   onSave: (formData: Partial<PresentationProject>) => void;
   onCancel: () => void;
   loading: boolean;
 }
 
-const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, onCancel, loading }) => {
+const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, onCancel, loading, programs }) => {
   const [formData, setFormData] = useState({
     name: project.name,
     description: project.description,
@@ -1326,23 +1366,13 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, on
     responsible: project.responsible,
     status: project.status,
     category: project.category,
-    budget: project.budget?.toString() || '',
+    programId: project.programId || '',
     maxParticipants: project.maxParticipants?.toString() || '',
     requiresApproval: project.requiresApproval,
     imageURL: project.imageURL || ''
   });
 
-  const categoryOptions = [
-    'Ação Social',
-    'Infraestrutura',
-    'Evangelismo',
-    'Educação',
-    'Juventude',
-    'Família',
-    'Música',
-    'Tecnologia',
-    'Manutenção'
-  ];
+  const categoryOptions = PROJECT_CATEGORIES;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1373,7 +1403,6 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, on
       startDate: new Date(formData.startDate),
       endDate: new Date(formData.endDate),
       objectives: objectivesArray,
-      budget: formData.budget ? parseFloat(formData.budget) : undefined,
       maxParticipants: formData.maxParticipants ? parseInt(formData.maxParticipants) : undefined
     });
   };
@@ -1383,8 +1412,8 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, on
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-5 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-5 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <h3 className="text-lg font-medium text-gray-900 text-center mb-6">
             Editar Projeto: {project.name}
@@ -1530,21 +1559,16 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, on
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="project-program">Programa Vinculado</label>
+                  <select id="project-program" value={formData.programId} onChange={e => handleChange('programId', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    <option value="">Sem programa vinculado</option>
+                    {programs.map(program => <option key={program.id} value={program.id}>{program.name}</option>)}
+                  </select>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Orçamento (R$)
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.budget}
-                      onChange={(e) => handleChange('budget', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500"
-                      placeholder="15000"
-                      min="0"
-                      step="0.01"
-                    />
-                  </div>
+                  <p className="text-sm">O valor de execução e a distribuição dos recursos ficam disponíveis após salvar o projeto, na coluna Valor de execução.</p>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1588,7 +1612,7 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, onSave, on
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="screen-primary"
               >
                 {loading ? 'Atualizando...' : 'Atualizar Projeto'}
               </button>

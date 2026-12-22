@@ -233,7 +233,7 @@ describe('LeadershipPage', () => {
         expect(screen.getByText('Nenhum líder cadastrado')).toBeInTheDocument();
       });
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Error loading leaders:', expect.any(Error));
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Erro ao carregar a liderança:', expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
   });

@@ -2,7 +2,7 @@
 // React hook for permission checking with real-time updates
 // Uses the unified PermissionService singleton
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { permissionService } from '@modules/user-management/permissions/application/services/PermissionService';
 import { SystemModule, PermissionAction } from '@/domain/entities/Permission';
@@ -21,42 +21,47 @@ interface UseAtomicPermissionsReturn {
   refreshPermissions: () => Promise<void>;
 }
 
+type GrantMap = Map<SystemModule, Set<PermissionAction>>;
+const emptyPermissions: GrantMap = new Map();
+
 export const useAtomicPermissions = (): UseAtomicPermissionsReturn => {
   const { currentUser } = useAuth();
-  const [permissions, setPermissions] = useState<Map<SystemModule, Set<PermissionAction>>>(new Map());
+  const userId = currentUser?.id;
+  const activeUserId = useRef(userId);
+  activeUserId.current = userId;
+  const [snapshot, setSnapshot] = useState<{ userId: string; permissions: GrantMap }>();
+  const permissions = userId && snapshot?.userId === userId ? snapshot.permissions : emptyPermissions;
   const [loading, setLoading] = useState(true);
 
   // Load permissions on mount and when user changes
   useEffect(() => {
     if (!currentUser?.id) {
-      setPermissions(new Map());
+      setSnapshot(undefined);
       setLoading(false);
       return;
     }
 
+    let active = true;
+    let revision = 0;
     const loadPermissions = async () => {
+      const current = ++revision;
       setLoading(true);
       try {
         const userPerms = await permissionService.getUserPermissionsMap(currentUser.id);
-        setPermissions(userPerms);
+        if (active && current === revision) setSnapshot({ userId: currentUser.id, permissions: userPerms });
       } catch (error) {
         console.error('Error loading permissions:', error);
-        setPermissions(new Map());
+        if (active && current === revision) setSnapshot({ userId: currentUser.id, permissions: new Map() });
       } finally {
-        setLoading(false);
+        if (active && current === revision) setLoading(false);
       }
     };
 
     loadPermissions();
-
-    // Subscribe to real-time updates
-    permissionService.subscribeToUserPermissions(currentUser.id, loadPermissions);
-
-    // Cleanup subscription on unmount
+    const unsubscribe = permissionService.subscribeToUserPermissions(currentUser.id, loadPermissions);
     return () => {
-      if (currentUser?.id) {
-        permissionService.unsubscribeFromUser(currentUser.id);
-      }
+      active = false;
+      unsubscribe?.();
     };
   }, [currentUser?.id]);
 
@@ -92,11 +97,11 @@ export const useAtomicPermissions = (): UseAtomicPermissionsReturn => {
     try {
       permissionService.invalidateUserPermissionCache(currentUser.id);
       const userPerms = await permissionService.getUserPermissionsMap(currentUser.id);
-      setPermissions(userPerms);
+      if (activeUserId.current === currentUser.id) setSnapshot({ userId: currentUser.id, permissions: userPerms });
     } catch (error) {
       console.error('Error refreshing permissions:', error);
     } finally {
-      setLoading(false);
+      if (activeUserId.current === currentUser.id) setLoading(false);
     }
   }, [currentUser?.id]);
 
@@ -115,7 +120,7 @@ export const useAtomicPermissions = (): UseAtomicPermissionsReturn => {
     isSecretary,
     isLeader,
     isMember,
-    loading,
+    loading: loading || Boolean(userId && snapshot?.userId !== userId),
     permissions,
     refreshPermissions
   };

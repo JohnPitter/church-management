@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Plus, Eye } from 'lucide-react';
 // Presentation Page - Admin Live Management
 // Administrative interface for managing live streams and transmissions
 
@@ -469,7 +471,7 @@ export const AdminLiveManagementPage: React.FC = () => {
                         onClick={handleCreateStream}
                         className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700"
                       >
-                        <span className="mr-2">➕</span>
+                        <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                         Nova Transmissão
                       </button>
         </>
@@ -522,7 +524,7 @@ export const AdminLiveManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-red-100 rounded-lg">
-                <span className="text-2xl">📡</span>
+                <span className="text-2xl"><InterfaceIcon name="radio" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Ao Vivo</p>
@@ -536,7 +538,7 @@ export const AdminLiveManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-blue-100 rounded-lg">
-                <span className="text-2xl">📅</span>
+                <span className="text-2xl"><InterfaceIcon name="calendarDays" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Agendados</p>
@@ -550,7 +552,7 @@ export const AdminLiveManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-green-100 rounded-lg">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl"><InterfaceIcon name="circleCheck" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Finalizados</p>
@@ -564,7 +566,7 @@ export const AdminLiveManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-purple-100 rounded-lg">
-                <span className="text-2xl">👁️</span>
+                <span className="text-2xl"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Total de Visualizações</p>
@@ -589,28 +591,28 @@ export const AdminLiveManagementPage: React.FC = () => {
           </div>
           
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table role="table" className="managed-table managed-table-stacked w-full">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Transmissão
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Categoria
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Data/Hora
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Audiência
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Criado por
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
@@ -619,8 +621,8 @@ export const AdminLiveManagementPage: React.FC = () => {
                 {loading && streams.length === 0 ? (
                   // Loading skeleton
                   [...Array(3)].map((_, i) => (
-                    <tr key={i} className="animate-pulse">
-                      <td className="px-6 py-4">
+                    <tr role="row" key={i} className="animate-pulse">
+                      <td data-label="Transmissão" role="cell" className="px-6 py-4">
                         <div className="flex items-center">
                           <div className="h-10 w-16 bg-gray-200 rounded"></div>
                           <div className="ml-4">
@@ -629,18 +631,18 @@ export const AdminLiveManagementPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-20"></div></td>
-                      <td className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-16"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-12"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-20"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-16"></div></td>
+                      <td data-label="Status" role="cell" className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-20"></div></td>
+                      <td data-label="Categoria" role="cell" className="px-6 py-4"><div className="h-6 bg-gray-200 rounded w-16"></div></td>
+                      <td data-label="Data/Hora" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
+                      <td data-label="Audiência" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-12"></div></td>
+                      <td data-label="Criado por" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-20"></div></td>
+                      <td data-label="Ações" role="cell" className="px-6 py-4"><div className="h-4 bg-gray-200 rounded w-16"></div></td>
                     </tr>
                   ))
                 ) : (
                   paginatedItems.map((stream) => (
-                  <tr key={stream.id}>
-                    <td className="px-6 py-4">
+                  <tr role="row" key={stream.id}>
+                    <td data-label="Transmissão" role="cell" className="px-6 py-4">
                       <div className="flex items-center">
                         <div className="h-10 w-16 rounded overflow-hidden flex-shrink-0">
                           <ThumbnailWithOverlay
@@ -648,7 +650,7 @@ export const AdminLiveManagementPage: React.FC = () => {
                             alt={stream.title}
                             className="h-10 w-16 object-cover rounded"
                             fallback={
-                              <div className="h-10 w-16 bg-gradient-to-r from-red-400 to-red-600 rounded flex items-center justify-center">
+                              <div className="h-10 w-16 record-thumbnail rounded flex items-center justify-center">
                                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
                                   <path d="M8 5v14l11-7z"/>
                                 </svg>
@@ -662,7 +664,7 @@ export const AdminLiveManagementPage: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <select
                         value={stream.status}
                         onChange={(e) => handleStatusChange(stream.id, e.target.value)}
@@ -676,12 +678,12 @@ export const AdminLiveManagementPage: React.FC = () => {
                         ))}
                       </select>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Categoria" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
                         {getCategoryLabel(stream.category)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Data/Hora" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <div>{format(stream.scheduledDate, "dd/MM/yyyy")}</div>
                       <div>{format(stream.scheduledDate, "HH:mm")}</div>
                       {stream.duration && (
@@ -690,7 +692,7 @@ export const AdminLiveManagementPage: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Audiência" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {(stream.isLive || stream.status === 'live') ? (
                         <div className="space-y-1">
                           <div className="inline-flex items-center">
@@ -714,10 +716,10 @@ export const AdminLiveManagementPage: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Criado por" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {stream.createdBy}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex space-x-2">
                         <button
                           onClick={() => handleEditStream(stream)}
@@ -755,7 +757,7 @@ export const AdminLiveManagementPage: React.FC = () => {
 
           {!loading && filteredStreams.length === 0 && (
             <div className="text-center py-12">
-              <div className="text-5xl mb-4">📡</div>
+              <div className="text-5xl mb-4"><InterfaceIcon name="radio" /></div>
               <h3 className="mt-2 text-sm font-medium text-gray-900">
                 {streams.length === 0 ? 'Nenhuma transmissão cadastrada' : 'Nenhuma transmissão encontrada'}
               </h3>
@@ -929,8 +931,8 @@ const CreateStreamModal: React.FC<CreateStreamModalProps> = ({ onSave, onCancel,
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <h3 className="text-lg font-medium text-gray-900 text-center mb-6">
             Nova Transmissão
@@ -976,15 +978,15 @@ const CreateStreamModal: React.FC<CreateStreamModalProps> = ({ onSave, onCancel,
                     alt="Preview"
                     className="w-full h-48 object-cover rounded-md border-2 border-gray-300"
                   />
-                  <button
+                  <button aria-label="Remover"
                     type="button"
                     onClick={() => {
                       setSelectedFile(null);
                       setPreviewUrl(null);
                     }}
-                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm hover:bg-red-600 transition-colors"
+                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm hover:bg-red-600 transition-colors item-remove"
                   >
-                    ×
+                    <InterfaceIcon name="x" />
                   </button>
                 </div>
               ) : (
@@ -1265,8 +1267,8 @@ const EditStreamModal: React.FC<EditStreamModalProps> = ({ stream, onSave, onCan
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white rounded-lg max-w-2xl w-full my-8">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4 overflow-y-auto">
+      <div className="managed-dialog-surface bg-white rounded-lg max-w-2xl w-full my-8">
         <div className="p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Editar Transmissão</h2>
 

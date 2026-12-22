@@ -1,0 +1,117 @@
+.daily-reading {
+  --reading-accent: var(--modern-accent, var(--screen-accent));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1rem, 2.5vw, 2rem);
+  color: var(--screen-ink);
+  background: linear-gradient(115deg, var(--home-community-warm, #fcf8f0), var(--modern-tint, #e6f3ef));
+  border-radius: 1.25rem;
+  border: 1px solid var(--home-community-border, var(--screen-border));
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.screen-shell .daily-reading { margin-bottom: 1.75rem; }
+.reading-copy { flex: 1 1 23rem; min-width: 0; }
+.reading-heading, .reading-links, .reading-reference, .reading-reflection, .reading-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  color: var(--screen-muted);
+  font-size: .875rem;
+}
+.reading-heading h2, .daily-reading a, .reading-reflection button, .reading-article a, .reading-links a, .reading-links .screen-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 700;
+  color: var(--reading-accent, var(--screen-accent));
+}
+.reading-heading h2 { font-size: 1rem; }
+.reading-heading time { font-size: .82rem; }
+.daily-reading blockquote {
+  margin: 1rem 0 .65rem;
+  font: 500 clamp(1.25rem, 1.8vw, 1.6rem)/1.4 Georgia, serif;
+  text-wrap: pretty;
+  max-width: 54ch;
+}
+.reading-reference cite { color: var(--screen-ink); font-style: normal; font-weight: 700; }
+.reading-reference a { font-size: .8rem; min-height: 32px; }
+.reading-links { margin-top: 1rem; gap: .5rem; }
+.reading-links .screen-primary { background: var(--reading-accent) !important; }
+.reading-reflection { border-top: 1px solid #1b493b26; padding-top: .5rem; margin-top: 1rem; }
+.reading-reflection button { min-height: 44px; }
+.reading-reflection button:hover, .reading-reference a:hover { text-decoration: underline; }
+.reading-media {
+  display: grid;
+  grid-template-columns: minmax(0, 16fr) minmax(0, 9fr);
+  gap: clamp(.4rem, 1vw, .75rem);
+  flex: 1 1 19rem;
+  max-width: 27rem;
+  min-width: 0;
+  width: 100%;
+}
+.reading-media:has(> button:only-child) { display: flex; flex: 0 1 17rem; justify-content: center; }
+.reading-media > button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  border-radius: .95rem;
+  overflow: hidden;
+  background: #173934;
+  color: white;
+  box-shadow: 0 4px 12px #18392f12;
+}
+.reading-cover { aspect-ratio: 1; }
+.reading-film { aspect-ratio: 9/16; }
+.reading-media > .reading-film:only-child { width: min(100%, 10.5rem); }
+.reading-media > .reading-cover:only-child { width: min(100%, 17rem); }
+.reading-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reading-media button > span {
+  position: absolute;
+  bottom: .55rem;
+  left: .55rem;
+  display: inline-flex;
+  gap: .3rem;
+  align-items: center;
+  border-radius: 2rem;
+  padding: .4rem .55rem;
+  background: #071b20df;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.reading-media button:hover span { background: var(--reading-accent); }
+.daily-reading :is(button, a):focus-visible { outline: 3px solid var(--reading-accent); outline-offset: 3px; }
+.reading-pager button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: .75rem;
+  background: var(--screen-tint);
+  color: var(--screen-accent);
+  padding: .5rem .85rem;
+  font-weight: 700;
+}
+.reading-pager { justify-content: center; margin-top: .65rem; }
+.reading-pager button:hover { color: white; background: var(--screen-accent); }
+.reading-player, .reading-full-image {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: 60dvh;
+  border-radius: .85rem;
+  object-fit: contain;
+}
+.reading-player { aspect-ratio: 9/16; background: #0d1b20; }
+.reading-article { font-size: 1.05rem; line-height: 1.7; color: var(--screen-ink); }
+.reading-article p { margin: 1rem 0; }
+@media (max-width: 440px) {
+  .reading-links { gap: .45rem; }
+  .reading-links .screen-primary { width: 100%; }
+  .reading-media button > span { font-size: .7rem; bottom: .35rem; left: .35rem; padding: .3rem .42rem; }
+}

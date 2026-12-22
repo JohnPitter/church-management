@@ -5,7 +5,7 @@ import { usePermissions } from '../hooks/usePermissions';
 import { SystemModule, PermissionAction } from '../../domain/entities/Permission';
 import { PublicPage, PublicPageConfig } from '@modules/content-management/public-pages/domain/entities/PublicPageSettings';
 import { PublicPageService } from '@modules/content-management/public-pages/application/services/PublicPageService';
-import { LoadingSpinner } from './common/LoadingSpinner';
+import { LoadingState } from './common/LoadingState';
 
 interface PublicRouteProps {
   children: React.ReactNode;
@@ -23,7 +23,7 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
   allowAdminAccess = false
 }) => {
   const { user, loading: authLoading } = useAuth();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, loading: permissionsLoading } = usePermissions();
   const [isPublic, setIsPublic] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -46,7 +46,7 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
   }, [publicPage]);
 
   if (authLoading || loading) {
-    return <LoadingSpinner />;
+    return <LoadingState variant="page" />;
   }
 
   // Se a página é pública, permitir acesso
@@ -70,6 +70,8 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
     if (allowAdminAccess && user.role === 'admin') {
       return <>{children}</>;
     }
+
+    if (permissionsLoading) return <LoadingState variant="page" />;
 
     // Verificar permissão específica
     if (!hasPermission(requireModule, requireAction)) {

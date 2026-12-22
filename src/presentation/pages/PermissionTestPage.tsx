@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Eye } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Permission Test Page
 // Comprehensive frontend testing for the permission system
 
@@ -138,8 +141,7 @@ export const PermissionTestPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando dados para teste...</p>
+          <LoadingState label="Carregando dados para teste..." />
         </div>
       </div>
     );
@@ -190,7 +192,7 @@ export const PermissionTestPage: React.FC = () => {
 
         {/* Users by Role */}
         <div className="bg-white rounded-lg shadow p-6 mb-8">
-          <h2 className="text-xl font-semibold mb-4">📊 Usuários por Perfil</h2>
+          <h2 className="text-xl font-semibold mb-4"><InterfaceIcon name="chartNoAxesCombined" /> Usuários por Perfil</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {['admin', 'secretary', 'professional', 'leader', 'member', 'finance', 'pedagogical_coordinator', 'educator'].map(role => (
               <div
@@ -227,7 +229,7 @@ export const PermissionTestPage: React.FC = () => {
 
         {/* Run Tests Button */}
         <div className="bg-white rounded-lg shadow p-6 mb-8">
-          <h2 className="text-xl font-semibold mb-4">🔬 Executar Testes</h2>
+          <h2 className="text-xl font-semibold mb-4"><InterfaceIcon name="microscope" /> Executar Testes</h2>
           <button
             onClick={runCurrentUserTests}
             disabled={testing || !currentUser}
@@ -239,38 +241,38 @@ export const PermissionTestPage: React.FC = () => {
 
         {/* Navigation Permission Matrix */}
         <div className="bg-white rounded-lg shadow p-6 mb-8">
-          <h2 className="text-xl font-semibold mb-4">🗺️ Matriz de Navegação</h2>
+          <h2 className="text-xl font-semibold mb-4"><InterfaceIcon name="map" /> Matriz de Navegação</h2>
           <p className="text-gray-600 mb-4">
             Páginas que você {currentUser?.role === 'admin' ? 'pode acessar' : 'deveria poder acessar'} baseado no seu perfil:
           </p>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Página</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Módulo</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ação</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acesso</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Testar</th>
+                <tr role="row">
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Página</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Módulo</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ação</th>
+                  <th scope="col" className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acesso</th>
+                  <th scope="col" className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Testar</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {navigationTests.map((test, index) => {
                   const canAccess = hasPermission(test.module, test.action);
                   return (
-                    <tr key={index} className={canAccess ? 'bg-green-50' : 'bg-red-50'}>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{test.name}</td>
-                      <td className="px-4 py-3 text-sm text-gray-500">{test.module}</td>
-                      <td className="px-4 py-3 text-sm text-gray-500">{test.action}</td>
-                      <td className="px-4 py-3 text-center">
+                    <tr role="row" key={index} className={canAccess ? 'bg-green-50' : 'bg-red-50'}>
+                      <td data-label="Página" role="cell" className="px-4 py-3 text-sm font-medium text-gray-900">{test.name}</td>
+                      <td data-label="Módulo" role="cell" className="px-4 py-3 text-sm text-gray-500">{test.module}</td>
+                      <td data-label="Ação" role="cell" className="px-4 py-3 text-sm text-gray-500">{test.action}</td>
+                      <td data-label="Acesso" role="cell" className="px-4 py-3 text-center">
                         {canAccess ? (
-                          <span className="text-green-600 text-xl">✅</span>
+                          <span className="text-green-600 text-xl"><InterfaceIcon name="circleCheck" /></span>
                         ) : (
-                          <span className="text-red-600 text-xl">❌</span>
+                          <span className="text-red-600 text-xl"><InterfaceIcon name="circleX" /></span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label="Testar" role="cell" className="px-4 py-3 text-center">
                         <a
                           href={test.path}
                           target="_blank"
@@ -291,7 +293,7 @@ export const PermissionTestPage: React.FC = () => {
         {/* Test Results */}
         {testResults.length > 0 && (
           <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold mb-4">📋 Resultados dos Testes</h2>
+            <h2 className="text-xl font-semibold mb-4"><InterfaceIcon name="clipboardList" /> Resultados dos Testes</h2>
 
             {testResults.map((userResult, idx) => (
               <div key={idx} className="mb-6">
@@ -301,8 +303,8 @@ export const PermissionTestPage: React.FC = () => {
                     <span className="text-gray-500 ml-2">({userResult.user.role})</span>
                   </div>
                   <div className="flex gap-4">
-                    <span className="text-green-600">✅ {userResult.passedCount} passou</span>
-                    <span className="text-red-600">❌ {userResult.failedCount} falhou</span>
+                    <span className="text-green-600"><InterfaceIcon name="circleCheck" /> {userResult.passedCount} passou</span>
+                    <span className="text-red-600"><InterfaceIcon name="circleX" /> {userResult.failedCount} falhou</span>
                   </div>
                 </div>
 
@@ -327,7 +329,7 @@ export const PermissionTestPage: React.FC = () => {
 
                 {userResult.failedCount === 0 && (
                   <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-                    <span className="text-green-800 text-lg">🎉 Todos os testes passaram!</span>
+                    <span className="text-green-800 text-lg"><InterfaceIcon name="partyPopper" /> Todos os testes passaram!</span>
                   </div>
                 )}
               </div>
@@ -337,13 +339,13 @@ export const PermissionTestPage: React.FC = () => {
 
         {/* Permission Matrix by Role */}
         <div className="bg-white rounded-lg shadow p-6 mt-8">
-          <h2 className="text-xl font-semibold mb-4">📊 Matriz de Permissões por Perfil</h2>
+          <h2 className="text-xl font-semibold mb-4"><InterfaceIcon name="chartNoAxesCombined" /> Matriz de Permissões por Perfil</h2>
           <p className="text-gray-600 mb-4">
             Comparação de permissões entre perfis (baseado na configuração padrão):
           </p>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 text-xs">
+          <div className="overflow-x-auto data-table-region" role="region" tabIndex={0} aria-label="Matriz de permissões do usuário">
+            <table className="managed-table min-w-full divide-y divide-gray-200 text-xs">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-3 py-2 text-left font-medium text-gray-500">Módulo</th>
@@ -368,9 +370,9 @@ export const PermissionTestPage: React.FC = () => {
                       return (
                         <td key={role} className="px-3 py-2 text-center">
                           {hasManage ? (
-                            <span className="text-purple-600" title="Manage">⚙️</span>
+                            <span className="text-purple-600" title="Manage"><InterfaceIcon name="settings" /></span>
                           ) : hasView ? (
-                            <span className="text-green-600" title="View">👁️</span>
+                            <span className="text-green-600" title="View"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                           ) : (
                             <span className="text-gray-300">-</span>
                           )}
@@ -383,14 +385,14 @@ export const PermissionTestPage: React.FC = () => {
             </table>
           </div>
           <div className="mt-4 text-xs text-gray-500">
-            <span className="mr-4">👁️ = Visualizar</span>
-            <span>⚙️ = Gerenciar (inclui visualizar)</span>
+            <span className="mr-4"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /> = Visualizar</span>
+            <span><InterfaceIcon name="settings" /> = Gerenciar (inclui visualizar)</span>
           </div>
         </div>
 
         {/* Instructions */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-8">
-          <h3 className="font-semibold text-blue-800 mb-2">📝 Como Testar Manualmente</h3>
+          <h3 className="font-semibold text-blue-800 mb-2"><InterfaceIcon name="filePenLine" /> Como Testar Manualmente</h3>
           <ol className="list-decimal list-inside text-blue-700 space-y-2">
             <li>Faça login com um usuário de cada perfil (admin, secretary, leader, member, professional, finance)</li>
             <li>Verifique se o menu mostra apenas as opções permitidas para o perfil</li>

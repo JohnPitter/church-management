@@ -1,3 +1,6 @@
+import { ProfessionalAccessNotice } from '../components/ProfessionalAccessNotice';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -134,28 +137,24 @@ export const ProfessionalDashboardPage: React.FC = () => {
       title: 'Minhas Assistências',
       description: 'Ver agendamentos e pacientes',
       href: '/professional/assistencias',
-      color: 'bg-blue-500 hover:bg-blue-600',
       icon: '📋'
     },
     {
-      title: 'Minhas Sessoes',
-      description: 'Historico de sessoes realizadas',
+      title: 'Minhas Sessões',
+      description: 'Histórico de sessões realizadas',
       href: '/professional/sessoes',
-      color: 'bg-teal-500 hover:bg-teal-600',
       icon: '📊'
     },
     {
       title: 'Fichas de Acompanhamento',
       description: 'Gerenciar fichas dos pacientes',
       href: '/professional/fichas',
-      color: 'bg-green-500 hover:bg-green-600',
       icon: '📁'
     },
     {
       title: 'Pedidos de Ajuda',
       description: 'Orientações entre profissionais',
       href: '/professional/help-requests',
-      color: 'bg-purple-500 hover:bg-purple-600',
       icon: '🤝'
     },
     // Coordenadora (permissão concedida pelo admin): relatórios, pedidos de ajuda e transferências
@@ -164,7 +163,6 @@ export const ProfessionalDashboardPage: React.FC = () => {
           title: 'Coordenação de Assistência',
           description: 'Relatórios, estatísticas e novos atendimentos',
           href: '/admin/assistencias',
-          color: 'bg-rose-500 hover:bg-rose-600',
           icon: '🧭'
         }]
       : [])
@@ -182,30 +180,14 @@ export const ProfessionalDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando painel...</p>
+          <LoadingState label="Carregando painel..." />
         </div>
       </div>
     );
   }
 
   if (isProfessional === false) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto">
-          <div className="bg-yellow-100 rounded-full h-20 w-20 flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl">👩‍⚕️</span>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Restrito</h2>
-          <p className="text-gray-600 mb-4">
-            Esta área é exclusiva para profissionais cadastrados no sistema.
-          </p>
-          <p className="text-sm text-gray-500">
-            Se você é um profissional, entre em contato com o administrador para verificar seu cadastro.
-          </p>
-        </div>
-      </div>
-    );
+    return <ProfessionalAccessNotice title="Painel Profissional" />;
   }
 
   return (
@@ -219,7 +201,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <div className="w-12 h-12 bg-blue-500 rounded-md flex items-center justify-center">
-                  <span className="text-white text-xl">📅</span>
+                  <span className="text-white text-xl"><InterfaceIcon name="calendarDays" /></span>
                 </div>
               </div>
               <div className="ml-4">
@@ -233,7 +215,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <div className="w-12 h-12 bg-green-500 rounded-md flex items-center justify-center">
-                  <span className="text-white text-xl">✅</span>
+                  <span className="text-white text-xl"><InterfaceIcon name="circleCheck" /></span>
                 </div>
               </div>
               <div className="ml-4">
@@ -249,7 +231,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <div className="w-12 h-12 bg-yellow-500 rounded-md flex items-center justify-center">
-                  <span className="text-white text-xl">⏰</span>
+                  <span className="text-white text-xl"><InterfaceIcon name="alarmClock" /></span>
                 </div>
               </div>
               <div className="ml-4">
@@ -265,7 +247,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <div className="w-12 h-12 bg-purple-500 rounded-md flex items-center justify-center">
-                  <span className="text-white text-xl">📊</span>
+                  <span className="text-white text-xl"><InterfaceIcon name="chartNoAxesCombined" /></span>
                 </div>
               </div>
               <div className="ml-4">
@@ -398,14 +380,12 @@ export const ProfessionalDashboardPage: React.FC = () => {
                     <Link
                       key={action.title}
                       to={action.href}
-                      className={`${action.color} text-white rounded-lg p-4 block hover:shadow-lg transition-all`}
+                      className="dashboard-card"
                     >
-                      <div className="flex items-center">
-                        <span className="text-2xl mr-3">{action.icon}</span>
-                        <div>
-                          <h4 className="font-medium text-sm">{action.title}</h4>
-                          <p className="text-xs opacity-90">{action.description}</p>
-                        </div>
+                      <span className="modern-icon"><InterfaceIcon name={action.icon} /></span>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-sm">{action.title}</h4>
+                        <p className="text-sm text-gray-600">{action.description}</p>
                       </div>
                     </Link>
                   ))}

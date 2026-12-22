@@ -1,3 +1,4 @@
+import { LoadingState } from '../../components/common/LoadingState';
 import React, { useEffect, useMemo, useState } from 'react';
 import { HiArrowPath, HiClipboardDocumentList } from 'react-icons/hi2';
 import { FichaAcompanhamento, FichaAcompanhamentoEntity } from '@modules/assistance/fichas/domain/entities/FichaAcompanhamento';
@@ -113,7 +114,7 @@ const NovosAtendimentosTab: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-500">Carregando fichas...</div>
+        <LoadingState label="Carregando fichas..." />
       ) : fichasFiltradas.length === 0 ? (
         <div className="text-center py-12">
           <div className="flex justify-center mb-4">
@@ -128,41 +129,41 @@ const NovosAtendimentosTab: React.FC = () => {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+          <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paciente</th>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profissional atual</th>
-                <th className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
-                <th className="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Início</th>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+              <tr role="row">
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paciente</th>
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profissional atual</th>
+                <th scope="col" className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                <th scope="col" className="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Início</th>
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {paginatedItems.map((ficha) => (
-                <tr key={ficha.id} className="hover:bg-gray-50">
-                  <td className="px-4 sm:px-6 py-4">
+                <tr role="row" key={ficha.id} className="hover:bg-gray-50">
+                  <td data-label="Paciente" role="cell" className="px-4 sm:px-6 py-4">
                     <div className="text-sm font-medium text-gray-900">{ficha.pacienteNome}</div>
                     {ficha.fichaOrigemId && (
                       <div className="text-xs text-sky-700 mt-1">Gerada a partir de outra ficha</div>
                     )}
                   </td>
-                  <td className="px-4 sm:px-6 py-4 text-sm text-gray-900">{ficha.profissionalNome}</td>
-                  <td className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
+                  <td data-label="Profissional atual" role="cell" className="px-4 sm:px-6 py-4 text-sm text-gray-900">{ficha.profissionalNome}</td>
+                  <td data-label="Tipo" role="cell" className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTipoAssistenciaColor(ficha.tipoAssistencia)}`}>
                       {FichaAcompanhamentoEntity.formatarTipoAssistencia(ficha.tipoAssistencia)}
                     </span>
                   </td>
-                  <td className="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Início" role="cell" className="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {new Date(ficha.dataInicio).toLocaleDateString('pt-BR')}
                   </td>
-                  <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                  <td data-label="Status" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${STATUS_COLORS[ficha.status] || 'bg-gray-100 text-gray-800'}`}>
                       {STATUS_LABELS[ficha.status] || ficha.status}
                     </span>
                   </td>
-                  <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <td data-label="Ações" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
                       onClick={() => setTransferFicha(ficha)}
                       className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-900"

@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Presentation Component - Component Palette
 // Palette of available components for the home builder
 
@@ -35,7 +36,7 @@ export const ComponentPalette: React.FC<ComponentPaletteProps> = ({
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900 mb-3">
-          📦 Componentes
+          <InterfaceIcon name="package" /> Componentes
         </h3>
         
         {/* Search */}
@@ -48,7 +49,7 @@ export const ComponentPalette: React.FC<ComponentPaletteProps> = ({
             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <div className="absolute left-3 top-2.5 text-gray-400">
-            🔍
+            <InterfaceIcon name="search" />
           </div>
         </div>
 
@@ -64,7 +65,7 @@ export const ComponentPalette: React.FC<ComponentPaletteProps> = ({
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              {category.icon} {category.name}
+              <InterfaceIcon name={category.icon} /> {category.name}
             </button>
           ))}
         </div>
@@ -81,7 +82,7 @@ export const ComponentPalette: React.FC<ComponentPaletteProps> = ({
             >
               <div className="flex items-start gap-3">
                 <div className="text-2xl flex-shrink-0">
-                  {template.icon}
+                  <InterfaceIcon name={template.icon} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
@@ -113,7 +114,7 @@ export const ComponentPalette: React.FC<ComponentPaletteProps> = ({
 
         {filteredTemplates.length === 0 && (
           <div className="text-center py-8">
-            <div className="text-4xl mb-3">🔍</div>
+            <div className="text-4xl mb-3"><InterfaceIcon name="search" /></div>
             <p className="text-gray-500 text-sm">
               Nenhum componente encontrado
             </p>
@@ -132,7 +133,7 @@ export const ComponentPalette: React.FC<ComponentPaletteProps> = ({
       {/* Footer */}
       <div className="p-4 border-t border-gray-200 bg-gray-50">
         <p className="text-xs text-gray-600 text-center">
-          💡 Clique em um componente para adicioná-lo à sua página
+          <InterfaceIcon name="lightbulb" /> Clique em um componente para adicioná-lo à sua página
         </p>
       </div>
     </div>

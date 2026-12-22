@@ -1,3 +1,7 @@
+import { PersonAvatar } from '../components/common/PersonAvatar';
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Profile
 // User profile management and settings page
 
@@ -469,8 +473,7 @@ export const ProfilePage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando perfil...</p>
+          <LoadingState label="Carregando perfil..." />
         </div>
       </div>
     );
@@ -528,41 +531,21 @@ export const ProfilePage: React.FC = () => {
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-5">
           {/* Profile Photo and Basic Info */}
           <div className="lg:col-span-4">
-            <div className="bg-white rounded-lg shadow p-6">
+            <section className="profile-overview">
               <div className="text-center">
-                <div className="relative mx-auto h-32 w-32 mb-4">
-                  <div className="h-32 w-32 rounded-full bg-gradient-to-r from-indigo-400 to-purple-500 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
-                    {(isEditing ? editedProfile?.photoURL : profile.photoURL) ? (
-                      <img
-                        src={isEditing ? editedProfile?.photoURL : profile.photoURL}
-                        alt={profile.displayName}
-                        className="h-32 w-32 rounded-full object-cover"
-                        onLoad={() => {
-                          // Image loaded successfully
-                        }}
-                        onError={(e) => {
-                          // Handle image loading error silently
-                        }}
-                      />
-                    ) : (
-                      <span className="text-4xl text-white font-bold">
-                        {profile.displayName.split(' ').map(n => n[0]).join('').substring(0, 2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                
+                <PersonAvatar name={profile.displayName} src={isEditing ? editedProfile?.photoURL : profile.photoURL} />
                 <h2 className="text-2xl font-bold text-gray-900">{profile.displayName}</h2>
-                <p className="text-sm text-gray-600 mb-2">{getRoleLabel(profile.role)}</p>
+                <p className="post-category">{getRoleLabel(profile.role)}</p>
                 <p className="text-sm text-gray-500">{profile.email}</p>
                 
                 {/* Photo management buttons */}
-                <div className="mt-4 flex justify-center space-x-2">
+                <div className="profile-photo-actions">
                   <button 
                     onClick={handlePhotoClick}
                     disabled={uploadingPhoto}
                     className="text-indigo-600 hover:text-indigo-800 text-sm font-medium disabled:opacity-50"
                   >
+                    <InterfaceIcon name="camera" />
                     {uploadingPhoto ? 'Enviando...' : (isEditing ? editedProfile?.photoURL : profile.photoURL) ? 'Alterar Foto' : 'Adicionar Foto'}
                   </button>
                   
@@ -571,6 +554,7 @@ export const ProfilePage: React.FC = () => {
                       onClick={handleRemovePhoto}
                       className="text-red-600 hover:text-red-800 text-sm font-medium"
                     >
+                      <InterfaceIcon name="trash2" />
                       Remover
                     </button>
                   )}
@@ -602,31 +586,14 @@ export const ProfilePage: React.FC = () => {
                   )}
                 </dl>
               </div>
-            </div>
+            </section>
           </div>
 
           {/* Main Content */}
           <div className="mt-5 lg:mt-0 lg:col-span-8">
             <div className="bg-white rounded-lg shadow">
               {/* Tabs */}
-              <div className="border-b border-gray-200">
-                <nav className="flex space-x-8 px-6" aria-label="Tabs">
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 ${
-                        activeTab === tab.id
-                          ? 'border-indigo-500 text-indigo-600'
-                          : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                      }`}
-                    >
-                      <span>{tab.icon}</span>
-                      <span>{tab.label}</span>
-                    </button>
-                  ))}
-                </nav>
-              </div>
+              <SectionTabs label="Seções do perfil" active={activeTab} onChange={setActiveTab} items={tabs} />
 
               {/* Tab Content */}
               <div className="p-6">

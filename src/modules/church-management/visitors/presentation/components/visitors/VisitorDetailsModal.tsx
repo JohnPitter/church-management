@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../../../../presentation/components/common/InterfaceIcon';
 // Component - Visitor Details Modal
 // Modal for viewing and editing visitor details
 
@@ -165,8 +166,8 @@ export const VisitorDetailsModal: React.FC<VisitorDetailsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-11/12 max-w-6xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-20 mx-auto p-5 border w-11/12 max-w-6xl shadow-lg rounded-md bg-white">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
             <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center">
@@ -211,13 +212,11 @@ export const VisitorDetailsModal: React.FC<VisitorDetailsModalProps> = ({
                 Cancelar
               </button>
             )}
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>

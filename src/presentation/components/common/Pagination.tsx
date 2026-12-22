@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 interface PaginationProps {
   currentPage: number;
@@ -41,12 +42,13 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div className="flex items-center gap-4">
+    <div className="screen-pagination">
+      <div className="screen-pagination-summary">
         <span className="text-sm text-gray-700">
           Mostrando {startItem} a {endItem} de {totalItems} {itemLabel}
         </span>
         <select
+          aria-label="Itens por página"
           value={pageSize}
           onChange={(e) => onPageSizeChange(Number(e.target.value))}
           className="px-2 py-1 border border-gray-300 rounded-md text-sm"
@@ -59,25 +61,26 @@ export const Pagination: React.FC<PaginationProps> = ({
         </select>
       </div>
 
-      <div className="flex items-center gap-1">
+      <nav aria-label="Paginação" className="screen-pagination-controls">
         <button
           onClick={() => onPageChange(1)}
           disabled={currentPage === 1}
           className="px-2.5 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Primeira
+          <ChevronsLeft size={17} aria-hidden="true" /><span className="sr-only">Primeira</span>
         </button>
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
           className="px-2.5 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Anterior
+          <ChevronLeft size={17} aria-hidden="true" /><span className="sr-only">Anterior</span>
         </button>
 
         {getPageNumbers().map((pageNum) => (
           <button
             key={pageNum}
+            aria-current={currentPage === pageNum ? 'page' : undefined}
             onClick={() => onPageChange(pageNum)}
             className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
               currentPage === pageNum
@@ -94,16 +97,16 @@ export const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === totalPages}
           className="px-2.5 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Próxima
+          <ChevronRight size={17} aria-hidden="true" /><span className="sr-only">Próxima</span>
         </button>
         <button
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage === totalPages}
           className="px-2.5 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Última
+          <ChevronsRight size={17} aria-hidden="true" /><span className="sr-only">Última</span>
         </button>
-      </div>
+      </nav>
     </div>
   );
 };

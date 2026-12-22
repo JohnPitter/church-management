@@ -3,6 +3,7 @@
 
 export interface Transaction {
   id: string;
+  projectScope?: { type: 'program' | 'project'; id: string };
   type: TransactionType;
   category: FinancialCategory;
   amount: number;

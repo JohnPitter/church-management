@@ -122,7 +122,8 @@ describe('WelcomePage', () => {
       renderWelcomePage();
 
       const adminButton = screen.getByRole('button', { name: /ir para painel administrativo/i });
-      expect(adminButton).toHaveClass('bg-blue-600');
+      expect(adminButton).toHaveClass('screen-primary');
+      expect(adminButton.querySelector('svg.lucide-settings')).toBeInTheDocument();
     });
 
     it('should have secondary styling for home button', () => {
@@ -137,7 +138,7 @@ describe('WelcomePage', () => {
     it('should have a card-like container', () => {
       renderWelcomePage();
 
-      const container = document.querySelector('.bg-white.rounded-lg.shadow-xl');
+      const container = document.querySelector('.auth-card');
       expect(container).toBeInTheDocument();
     });
 

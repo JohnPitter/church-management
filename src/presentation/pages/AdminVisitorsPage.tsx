@@ -1,3 +1,7 @@
+import { LayoutGrid, List } from 'lucide-react';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Trash2 } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Admin Page - Visitors Management
 // Administrative page for managing church visitors with advanced features
 
@@ -266,13 +270,11 @@ export const AdminVisitorsPage: React.FC = () => {
         <div className="bg-white shadow">
           <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-bold text-gray-900">Gerenciar Visitantes</h1>
-            <p className="mt-1 text-sm text-gray-600">Carregando...</p>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
           <div className="bg-white rounded-lg shadow p-10 text-center">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto"></div>
-            <p className="mt-4 text-sm text-gray-600">Carregando visitantes...</p>
+            <LoadingState label="Carregando visitantes..." />
           </div>
         </div>
       </div>
@@ -410,13 +412,14 @@ export const AdminVisitorsPage: React.FC = () => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:ring-red-500 focus:border-red-500"
+                  className="min-w-0 flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:ring-red-500 focus:border-red-500"
                 />
                 <button
                   onClick={handleSearch}
+                  aria-label="Buscar visitantes"
                   className="px-4 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md hover:bg-gray-200"
                 >
-                  🔍
+                  <InterfaceIcon name="search" />
                 </button>
               </div>
             </div>
@@ -470,27 +473,19 @@ export const AdminVisitorsPage: React.FC = () => {
             <div className="flex rounded-md shadow-sm">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`px-4 py-2 text-sm font-medium rounded-l-md border ${
-                  viewMode === 'grid'
-                    ? 'bg-red-50 text-red-700 border-red-200'
-                    : 'bg-white text-gray-500 border-gray-300 hover:text-gray-700'
-                }`}
+                aria-label="Exibir em cartões"
+                aria-pressed={viewMode === 'grid'}
+                className="view-toggle"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                </svg>
+                <LayoutGrid size={18} aria-hidden="true" />
               </button>
               <button
                 onClick={() => setViewMode('table')}
-                className={`px-4 py-2 text-sm font-medium rounded-r-md border-l-0 border ${
-                  viewMode === 'table'
-                    ? 'bg-red-50 text-red-700 border-red-200'
-                    : 'bg-white text-gray-500 border-gray-300 hover:text-gray-700'
-                }`}
+                aria-label="Exibir em tabela"
+                aria-pressed={viewMode === 'table'}
+                className="view-toggle"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                </svg>
+                <List size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -567,7 +562,7 @@ export const AdminVisitorsPage: React.FC = () => {
                           onClick={() => handleDeleteVisitor(visitor)}
                           className="text-xs px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200"
                         >
-                          🗑️
+                          <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" />
                         </button>
                       )}
                     </div>
@@ -577,22 +572,22 @@ export const AdminVisitorsPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="bg-white shadow rounded-lg overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
+          <div className="bg-white shadow rounded-lg data-table-region overflow-x-auto" role="region" tabIndex={0} aria-label="Lista de visitantes">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitante</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contato</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Follow-up</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitas</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitante</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contato</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Follow-up</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitas</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {visitors.map((visitor) => (
-                  <tr key={visitor.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                  <tr role="row" key={visitor.id} className="hover:bg-gray-50">
+                    <td data-label="Visitante" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10">
                           <div className="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center">
@@ -609,27 +604,27 @@ export const AdminVisitorsPage: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Contato" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{visitor.email || 'Sem email'}</div>
                       <div className="text-sm text-gray-500">{visitor.phone || 'Sem telefone'}</div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(visitor.status)}`}>
                         {getStatusText(visitor.status)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Follow-up" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 py-1 text-xs font-medium rounded border ${getFollowUpColor(visitor.followUpStatus)}`}>
                         {getFollowUpText(visitor.followUpStatus)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <td data-label="Visitas" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       <div>{visitor.totalVisits} visitas</div>
                       <div className="text-xs text-gray-500">
                         Última: {visitor.lastVisitDate ? format(visitor.lastVisitDate, 'dd/MM') : 'N/A'}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                       <button
                         onClick={() => handleViewDetails(visitor)}
                         className="text-indigo-600 hover:text-indigo-900"
@@ -676,7 +671,7 @@ export const AdminVisitorsPage: React.FC = () => {
               disabled={loading}
               className="px-6 py-3 bg-white text-red-600 border border-red-600 rounded-lg hover:bg-red-50 font-medium disabled:opacity-50"
             >
-              {loading ? 'Carregando...' : 'Carregar mais'}
+              {loading ? <LoadingState variant="inline" /> : 'Carregar mais'}
             </button>
           </div>
         )}

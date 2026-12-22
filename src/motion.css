@@ -1,0 +1,48 @@
+@keyframes screen-appear {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  color: var(--screen-muted, #4d6370);
+  font-weight: 650;
+  text-align: center;
+}
+.loading-state-inline { display: inline-flex; vertical-align: middle; font-size: .875rem; }
+.loading-state-section { min-height: 7rem; padding: 1rem; }
+.loading-state-page { min-height: 60vh; min-height: 60dvh; padding: 1rem; }
+.loading-state-icon { display: inline-grid; place-items: center; flex: none; }
+.loading-state:not(.loading-state-inline) .loading-state-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: .85rem;
+  background: var(--screen-tint, #e4f2ed);
+  color: var(--screen-accent, #10665e);
+}
+.loading-state svg { color: var(--screen-accent, #10665e) !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.page-heading, .screen-content, .home-hero, .institutional-header, .auth-card, .screen-dialog) {
+    animation: screen-appear 210ms ease-out;
+  }
+  :is(.dashboard-card, .post-card, .screen-metric, .home-actions a, .workspace-nav a) {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(.dashboard-card, .post-card):hover {
+    box-shadow: 0 6px 18px #172f3410;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, .screen-dialog, .screen-dialog * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+

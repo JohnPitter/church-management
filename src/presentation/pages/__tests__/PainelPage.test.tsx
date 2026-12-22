@@ -60,6 +60,10 @@ jest.mock('../../contexts/AuthContext', () => ({
   })
 }));
 
+jest.mock('../../hooks/usePermissions', () => ({
+  usePermissions: () => ({ hasPermission: () => false })
+}));
+
 // Mock repositories
 const mockFindAllProjects = jest.fn().mockResolvedValue([]);
 const mockFindAllEvents = jest.fn().mockResolvedValue([]);
@@ -211,13 +215,18 @@ describe('PainelPage', () => {
     it('should render feature icons', () => {
       renderComponent();
 
-      // Check for emoji icons
-      expect(screen.getByText('📅')).toBeInTheDocument(); // Events
-      expect(screen.getByText('📖')).toBeInTheDocument(); // Blog
-      expect(screen.getByText('🤝')).toBeInTheDocument(); // Projects
-      expect(screen.getByText('📺')).toBeInTheDocument(); // Live
-      expect(screen.getByText('✝️')).toBeInTheDocument(); // Devotionals
-      expect(screen.getByText('💬')).toBeInTheDocument(); // Forum
+      const symbols = {
+        Eventos: 'calendar-days',
+        Blog: 'book-open',
+        Projetos: 'folder-kanban',
+        Transmissões: 'radio',
+        Devocionais: 'book-open',
+        Fórum: 'message-circle'
+      };
+
+      for (const [label, symbol] of Object.entries(symbols)) {
+        expect(screen.getByText(label).closest('a')?.querySelector('.lucide-' + symbol)).toBeInTheDocument();
+      }
     });
   });
 
@@ -228,7 +237,7 @@ describe('PainelPage', () => {
 
       expect(screen.getByText('Profissionais')).toBeInTheDocument();
       expect(screen.getByText('Painel de atendimento especializado')).toBeInTheDocument();
-      expect(screen.getByText('🩺')).toBeInTheDocument();
+      expect(screen.getByText('Profissionais').closest('a')?.querySelector('.lucide-stethoscope')).toBeInTheDocument();
     });
 
     it('should have correct navigation link for professional panel', () => {
@@ -479,7 +488,7 @@ describe('PainelPage', () => {
 
       await waitFor(() => {
         // Check for activity type icons in the activities list
-        const activityIcons = screen.getAllByText(/📅|📖|🤝/);
+        const activityIcons = document.querySelectorAll('li .lucide-calendar-days, li .lucide-book-open, li .lucide-handshake');
         expect(activityIcons.length).toBeGreaterThan(0);
       });
     });

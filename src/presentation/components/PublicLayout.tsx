@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 // Presentation Component - Public Layout
 // Simple layout for non-authenticated users
 
@@ -10,6 +11,7 @@ interface PublicLayoutProps {
 }
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
+  const [failedLogo, setFailedLogo] = React.useState<string>();
   const navigate = useNavigate();
   const { settings } = useSettings();
 
@@ -18,33 +20,23 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
       {/* Simple Header */}
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex justify-between items-center gap-2 min-h-16 py-2">
             {/* Logo/Church Name */}
             <button
               onClick={() => navigate('/')}
-              className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
+              className="min-w-0 text-left flex items-center space-x-2 hover:opacity-80 transition-opacity"
             >
-              {settings?.logoURL ? (
+              {settings?.logoURL && settings.logoURL !== failedLogo ? (
                 <img
                   src={settings.logoURL}
                   alt={settings.churchName || 'Logo da Igreja'}
                   className="h-10 w-10 object-contain"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                    const parent = target.parentElement;
-                    if (parent && !parent.querySelector('.fallback-icon')) {
-                      const icon = document.createElement('div');
-                      icon.className = 'fallback-icon text-2xl';
-                      icon.textContent = '⛪';
-                      parent.appendChild(icon);
-                    }
-                  }}
+                  onError={() => setFailedLogo(settings.logoURL)}
                 />
               ) : (
-                <div className="text-2xl">⛪</div>
+                <div className="text-2xl"><InterfaceIcon name="church" /></div>
               )}
-              <h1 className="text-xl font-bold text-gray-800">
+              <h1 className="text-base sm:text-xl font-bold text-gray-800 break-words">
                 {settings?.churchName || 'Igreja'}
               </h1>
             </button>
@@ -79,7 +71,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 {settings?.churchTagline || 'Conectados pela fé'}
               </span>
             </p>
-            <div className="flex justify-center space-x-6 text-sm text-gray-500">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-gray-500">
               <button 
                 onClick={() => navigate('/')}
                 className="hover:text-blue-600 transition-colors"

@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Presentation Component - Layout Template Selector
 // Beautiful UI for selecting pre-designed layout templates
 
@@ -25,10 +26,10 @@ export const LayoutTemplateSelector: React.FC<LayoutTemplateSelectorProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden animate-fade-in">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+      <div className="managed-dialog-surface builder-dialog bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden animate-fade-in">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-8 py-6">
+        <div className="surface-strong px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-3xl font-bold text-white mb-2">
@@ -38,19 +39,17 @@ export const LayoutTemplateSelector: React.FC<LayoutTemplateSelectorProps> = ({
                 Selecione um dos três designs profissionais pré-configurados
               </p>
             </div>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onCancel}
-              className="text-white hover:bg-white/20 rounded-xl p-3 transition-all duration-200 hover:rotate-90"
+              className="text-white hover:bg-white/20 rounded-xl p-3 transition-all duration-200 hover:rotate-90 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>
 
         {/* Template Cards */}
-        <div className="p-8 overflow-y-auto max-h-[calc(90vh-220px)]">
+        <div className="p-8 overflow-y-auto builder-scroll">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {templates.map((template) => {
               const isSelected = selectedStyle === template.style;
@@ -81,7 +80,7 @@ export const LayoutTemplateSelector: React.FC<LayoutTemplateSelectorProps> = ({
                     {/* Icon */}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <span className="text-8xl opacity-90 drop-shadow-2xl">
-                        {template.icon}
+                        <InterfaceIcon name={template.icon} />
                       </span>
                     </div>
 
@@ -134,7 +133,7 @@ export const LayoutTemplateSelector: React.FC<LayoutTemplateSelectorProps> = ({
                       <ul className="space-y-1">
                         {template.designPrinciples.slice(0, 3).map((principle, idx) => (
                           <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
-                            <span className="text-green-500 mt-0.5">✓</span>
+                            <span className="text-green-500 mt-0.5"><InterfaceIcon name="check" /></span>
                             <span>{principle}</span>
                           </li>
                         ))}
@@ -178,7 +177,7 @@ export const LayoutTemplateSelector: React.FC<LayoutTemplateSelectorProps> = ({
           {/* Help Text */}
           <div className="mt-8 p-6 bg-blue-50 rounded-xl border border-blue-200">
             <div className="flex items-start gap-4">
-              <div className="text-3xl">💡</div>
+              <div className="text-3xl"><InterfaceIcon name="lightbulb" /></div>
               <div>
                 <h4 className="font-semibold text-blue-900 mb-2">Dica Importante</h4>
                 <p className="text-blue-800 leading-relaxed">
@@ -213,7 +212,7 @@ export const LayoutTemplateSelector: React.FC<LayoutTemplateSelectorProps> = ({
               className={`
                 px-8 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg
                 ${selectedStyle
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105'
+                  ? 'surface-strong text-white hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }
               `}

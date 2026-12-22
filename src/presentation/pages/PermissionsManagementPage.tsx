@@ -1,3 +1,4 @@
+import { SectionTabs } from '../components/common/SectionTabs';
 // Presentation Page - Permissions Management
 // Admin interface for managing role permissions and user overrides
 
@@ -117,24 +118,7 @@ export const PermissionsManagementPage: React.FC = () => {
       title="Gerenciar Permissões"
       subtitle="Configure permissões de funções e usuários específicos"
     >
-        <div className="border-b border-gray-200 mb-8">
-          <nav className="-mb-px flex space-x-8">
-            {TAB_CONFIG.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === tab.id
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                <span className="mr-2 text-lg">{tab.icon}</span>
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <SectionTabs label="Seções de permissões" active={activeTab} onChange={setActiveTab} items={TAB_CONFIG} />
 
         {data.showFirestoreWarning && (
           <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">

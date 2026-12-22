@@ -640,7 +640,7 @@ describe('AdminReportsPage', () => {
 
       await waitFor(() => {
         const overviewButton = screen.getByText(/Vis.*o Geral/i).closest('button');
-        expect(overviewButton).toHaveClass('bg-indigo-50');
+        expect(overviewButton).toHaveAttribute('aria-pressed', 'true');
       });
     });
 
@@ -657,7 +657,7 @@ describe('AdminReportsPage', () => {
 
       await waitFor(() => {
         const eventsButton = screen.getAllByText(/Eventos/)[0].closest('button');
-        expect(eventsButton).toHaveClass('bg-indigo-50');
+        expect(eventsButton).toHaveAttribute('aria-pressed', 'true');
       });
     });
   });

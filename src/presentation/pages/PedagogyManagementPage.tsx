@@ -1,3 +1,4 @@
+import { LoadingState } from '../components/common/LoadingState';
 import React, { FormEvent, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -243,7 +244,7 @@ const PedagogyManagementPage: React.FC = () => {
         <PedagogyTabs tabs={tabs} activeTab={tab} onChange={setTab} panelId="coord-pedagogy-content" />
 
         <div className="p-4 sm:p-6" role="tabpanel" id="coord-pedagogy-content" aria-labelledby={`coord-pedagogy-content-tab-${tab}`}>
-      {loading && <p className="text-gray-600">Carregando registros pedagógicos...</p>}
+      {loading && <LoadingState label="Carregando registros pedagógicos..." />}
 
       {!loading && tab === 'painel' && stats && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -627,8 +628,8 @@ const StatCard: React.FC<{ label: string; value: string; onClick?: () => void }>
 );
 
 const RecordsTable: React.FC<{ headers: string[]; rows: string[][] }> = ({ headers, rows }) => (
-  <div className="border border-gray-200 rounded-lg overflow-x-auto">
-    <table className="min-w-full text-sm">
+  <div className="border border-gray-200 rounded-lg overflow-x-auto data-table-region" role="region" tabIndex={0} aria-label="Dados do relatório pedagógico">
+    <table className="managed-table min-w-full text-sm">
       <thead>
         <tr className="bg-gray-50 text-left">
           {headers.map(header => (

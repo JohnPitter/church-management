@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
 import React from 'react';
 import { CustomRoleConfig } from '@modules/user-management/permissions/application/services/PermissionService';
 import { PermissionManager } from '../../../../domain/entities/Permission';
@@ -91,7 +92,7 @@ export const CustomRolesTab: React.FC<CustomRolesTabProps> = ({
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-2xl">🏷️</span>
+                        <span className="text-2xl"><InterfaceIcon name="tags" /></span>
                         <h3 className="text-lg font-medium text-gray-900">{role.displayName}</h3>
                       </div>
                       <p className="text-sm text-gray-600 mt-1">{role.description}</p>
@@ -103,7 +104,7 @@ export const CustomRolesTab: React.FC<CustomRolesTabProps> = ({
                       </div>
                     </div>
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                      ✓ Ativa
+                      <InterfaceIcon name="check" /> Ativa
                     </span>
                   </div>
 

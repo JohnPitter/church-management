@@ -1,3 +1,5 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { SectionTabs } from './common/SectionTabs';
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -566,17 +568,6 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
       }
     }
   };
-
-  // Dynamic tabs based on assistance type
-  const getTabs = () => {
-    // Apenas abas básicas - as análises específicas serão feitas pelos profissionais
-    return [
-      { id: 'dados', label: 'Dados do Paciente' },
-      { id: 'agendamento', label: 'Agendamento' }
-    ];
-  };
-
-  const tabs = getTabs();
 
   useEffect(() => {
     if (agendamento && (mode === 'edit' || mode === 'view')) {
@@ -1482,15 +1473,15 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
   const diasAtendimento = formatarDiasAtendimento(profissionalSelecionado);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2 sm:p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-2 sm:p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-200">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
-              {mode === 'create' && '📅 Novo Agendamento'}
-              {mode === 'edit' && '✏️ Editar Agendamento'}
-              {mode === 'view' && '👁️ Visualizar Agendamento'}
+              {mode === 'create' && <><InterfaceIcon name="calendarDays" /> Novo Agendamento</>}
+              {mode === 'edit' && <><InterfaceIcon name="pencil" /> Editar Agendamento</>}
+              {mode === 'view' && <><InterfaceIcon name="eye" /> Visualizar Agendamento</>}
             </h2>
             {mode !== 'view' && (
               <p className="text-xs text-gray-500 mt-1">
@@ -1498,33 +1489,21 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
               </p>
             )}
           </div>
-          <button
+          <button aria-label="Dispensar janela" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors ml-2 flex-shrink-0"
+            className="text-gray-400 hover:text-gray-600 transition-colors ml-2 flex-shrink-0 dialog-close"
             disabled={isLoading}
           >
-            <span className="text-2xl">×</span>
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="border-b border-gray-200">
-          <nav className="-mb-px flex overflow-x-auto">
-            {tabs.map((tab, index) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(index)}
-                className={`py-3 px-3 sm:px-6 border-b-2 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap ${
-                  activeTab === index
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-                disabled={isLoading}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+        <div className="dialog-tabs">
+          <SectionTabs label="Seções do agendamento" active={activeTab} onChange={setActiveTab} disabled={isLoading}
+            items={[
+              { id: 0, label: 'Dados do Paciente', icon: 'userRound' },
+              { id: 1, label: 'Agendamento', icon: 'calendarDays' }
+            ] as const} />
         </div>
 
         {/* Content */}
@@ -2534,7 +2513,7 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
           {/* Tab 3: Psicologia - Anamnese Completa - REMOVIDO */}
           {false && activeTab === 2 && formData.tipoAssistencia === TipoAssistencia.Psicologica && (
             <div className="space-y-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">🧠 Anamnese Psicológica</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4"><InterfaceIcon name="brain" /> Anamnese Psicológica</h3>
 
               {/* 1. IDENTIFICAÇÃO */}
               <div className="space-y-4">
@@ -3308,10 +3287,10 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
                     }`}
                   >
                     <option value="" className="text-gray-700">Selecione uma classificação...</option>
-                    <option value="vermelho" className="text-red-600 font-medium">🔴 VERMELHO - Atenção Crítica</option>
-                    <option value="amarelo" className="text-yellow-600 font-medium">🟡 AMARELO - Estado de Atenção</option>
-                    <option value="roxo" className="text-purple-600 font-medium">🟣 ROXO - Baixa Complexidade</option>
-                    <option value="verde" className="text-green-600 font-medium">🟢 VERDE - Estado de Equilíbrio</option>
+                    <option value="vermelho" className="text-red-600 font-medium">�VERMELHO - Atenção Crítica</option>
+                    <option value="amarelo" className="text-yellow-600 font-medium">�AMARELO - Estado de Atenção</option>
+                    <option value="roxo" className="text-purple-600 font-medium">�ROXO - Baixa Complexidade</option>
+                    <option value="verde" className="text-green-600 font-medium">�VERDE - Estado de Equilíbrio</option>
                   </select>
 
                   {formData.psico_classificacao && (
@@ -3329,10 +3308,10 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
                         formData.psico_classificacao === 'verde' ? 'text-green-800' :
                         'text-gray-800'
                       }`}>
-                        {formData.psico_classificacao === 'vermelho' && '🔴 VERMELHO - Atenção Crítica'}
-                        {formData.psico_classificacao === 'amarelo' && '🟡 AMARELO - Estado de Atenção'}
-                        {formData.psico_classificacao === 'roxo' && '🟣 ROXO - Baixa Complexidade'}
-                        {formData.psico_classificacao === 'verde' && '🟢 VERDE - Estado de Equilíbrio'}
+                        {formData.psico_classificacao === 'vermelho' && '�VERMELHO - Atenção Crítica'}
+                        {formData.psico_classificacao === 'amarelo' && '�AMARELO - Estado de Atenção'}
+                        {formData.psico_classificacao === 'roxo' && '�ROXO - Baixa Complexidade'}
+                        {formData.psico_classificacao === 'verde' && '�VERDE - Estado de Equilíbrio'}
                       </div>
                       <div className={`text-xs mt-1 ${
                         formData.psico_classificacao === 'vermelho' ? 'text-red-600' :
@@ -3384,7 +3363,7 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
           {mode !== 'view' && !isFormValid && (
             <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
               <p className="text-xs sm:text-sm text-yellow-800">
-                ⚠️ Preencha todos os campos obrigatórios (marcados com <span className="text-red-600 font-bold">*</span>) para habilitar o agendamento.
+                <InterfaceIcon name="triangleAlert" /> Preencha todos os campos obrigatórios (marcados com <span className="text-red-600 font-bold">*</span>) para habilitar o agendamento.
               </p>
             </div>
           )}
@@ -3404,7 +3383,7 @@ const AgendamentoAssistenciaModalEnhanced: React.FC<AgendamentoAssistenciaModalP
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                 title={!isFormValid ? 'Preencha todos os campos obrigatórios' : ''}
               >
-                {isLoading ? '⏳ Salvando...' : (mode === 'edit' ? '✅ Atualizar' : '📅 Agendar')}
+                {isLoading ? <><InterfaceIcon name="hourglass" /> Salvando...</> : (mode === 'edit' ? <><InterfaceIcon name="check" /> Atualizar</> : <><InterfaceIcon name="calendarDays" /> Agendar</>)}
               </button>
             )}
           </div>

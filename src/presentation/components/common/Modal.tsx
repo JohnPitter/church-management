@@ -1,8 +1,12 @@
 // Presentation Component - Modal
 // Reusable modal component
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
+import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+
+let scrollLocks = 0;
+let previousOverflow = '';
 
 interface ModalProps {
   title: string;
@@ -19,6 +23,7 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   closeOnOverlayClick = true
 }) => {
+  const titleId = useId();
   const sizeClasses = {
     sm: 'max-w-md',
     md: 'max-w-lg',
@@ -40,9 +45,14 @@ export const Modal: React.FC<ModalProps> = ({
 
   // Prevent body scroll
   useEffect(() => {
-    document.body.style.overflow = 'hidden';
+    if (scrollLocks === 0) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    scrollLocks += 1;
     return () => {
-      document.body.style.overflow = 'unset';
+      scrollLocks -= 1;
+      if (scrollLocks === 0) document.body.style.overflow = previousOverflow;
     };
   }, []);
 
@@ -54,28 +64,26 @@ export const Modal: React.FC<ModalProps> = ({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 dialog-shade"
       onClick={handleOverlayClick}
     >
-      <div className={`bg-white rounded-lg shadow-xl w-full ${sizeClasses[size]} max-h-screen overflow-y-auto`}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className={`screen-dialog ${sizeClasses[size]}`}>
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">
+        <div className="screen-dialog-header">
+          <h2 id={titleId} className="text-xl font-bold">
             {title}
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            type="button" aria-label="Fechar"
+            className="dialog-close"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-                d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="screen-dialog-content">
           {children}
         </div>
       </div>

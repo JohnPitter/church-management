@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -387,24 +388,24 @@ const AnamnesesPsicologicaModal: React.FC<AnamnesesPsicologicaModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">
-              🧠 Anamnese Psicológica
+              <InterfaceIcon name="brain" /> Anamnese Psicológica
             </h2>
             <p className="text-sm text-gray-600 mt-1">
               {mode === 'create' ? 'Nova anamnese' : mode === 'edit' ? 'Editando anamnese' : 'Visualizando anamnese'}
               {formData.nome && ` - ${formData.nome}`}
             </p>
           </div>
-          <button
+          <button aria-label="Fechar" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl"
+            className="text-gray-400 hover:text-gray-600 text-2xl dialog-close"
           >
-            ×
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
@@ -421,7 +422,7 @@ const AnamnesesPsicologicaModal: React.FC<AnamnesesPsicologicaModalProps> = ({
                     : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
                 }`}
               >
-                <span>{section.icon}</span>
+                <span><InterfaceIcon name={section.icon} /></span>
                 <span className="hidden sm:inline">{section.title}</span>
               </button>
             ))}

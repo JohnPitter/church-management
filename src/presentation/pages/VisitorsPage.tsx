@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Visitors Management
 // Page for managing church visitors and follow-up
 
@@ -166,13 +168,11 @@ export const VisitorsPage: React.FC = () => {
         <div className="bg-white shadow">
           <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-bold text-gray-900">Visitantes</h1>
-            <p className="mt-1 text-sm text-gray-600">Carregando...</p>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
           <div className="bg-white rounded-lg shadow p-10 text-center">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto"></div>
-            <p className="mt-4 text-sm text-gray-600">Carregando visitantes...</p>
+            <LoadingState label="Carregando visitantes..." />
           </div>
         </div>
       </div>
@@ -286,13 +286,14 @@ export const VisitorsPage: React.FC = () => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:ring-indigo-500 focus:border-indigo-500"
+                  className="min-w-0 flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:ring-indigo-500 focus:border-indigo-500"
                 />
                 <button
                   onClick={handleSearch}
+                  aria-label="Buscar visitantes"
                   className="px-4 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md hover:bg-gray-200"
                 >
-                  🔍
+                  <InterfaceIcon name="search" />
                 </button>
               </div>
             </div>
@@ -434,7 +435,7 @@ export const VisitorsPage: React.FC = () => {
                 disabled={loading}
                 className="text-indigo-600 hover:text-indigo-900 font-medium disabled:opacity-50"
               >
-                {loading ? 'Carregando...' : 'Carregar mais'}
+                {loading ? <LoadingState variant="inline" /> : 'Carregar mais'}
               </button>
             </div>
           )}

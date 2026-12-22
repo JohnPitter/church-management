@@ -1,3 +1,6 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { LoadingState } from './common/LoadingState';
+import { CorrectionSelection, DepartmentTransactionCorrection } from './DepartmentTransactionCorrection';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Department,
@@ -12,6 +15,9 @@ interface DepartmentHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   department: Department;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  onCorrected?: () => void;
 }
 
 const COMPLETE_HISTORY_LIMIT = 10000;
@@ -42,11 +48,20 @@ const isIncomingTransaction = (type: DepartmentTransactionType): boolean =>
 export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
   isOpen,
   onClose,
-  department
+  department, canUpdate = false, canDelete = false, onCorrected
 }) => {
   const [transactions, setTransactions] = useState<DepartmentTransaction[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [correction, setCorrection] = useState<CorrectionSelection>();
+  const [revision, setRevision] = useState(0);
+  const showActions = canUpdate || canDelete;
+
+  function handleCorrected() {
+    setCorrection(undefined);
+    setRevision(value => value + 1);
+    onCorrected?.();
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -69,11 +84,12 @@ export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
     };
 
     loadTransactions();
-  }, [department.id, isOpen]);
+  }, [department.id, isOpen, revision]);
 
   const totals = useMemo(() => {
     return transactions.reduce(
       (accumulator, transaction) => {
+        if (transaction.status !== DepartmentTransactionStatus.APPROVED) return accumulator;
         if (isIncomingTransaction(transaction.type)) {
           return {
             ...accumulator,
@@ -109,8 +125,8 @@ export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
     date.toLocaleDateString('pt-BR', TRANSACTION_DATE_FORMAT_OPTIONS);
 
   return (
-    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -121,14 +137,12 @@ export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
                 Todas as movimentações registradas nesta caixinha.
               </p>
             </div>
-            <button
+            <button type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-gray-400 hover:text-gray-500 dialog-close"
               aria-label="Fechar histórico"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>
@@ -175,7 +189,7 @@ export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
 
             {loading ? (
               <div className="text-center py-10 text-gray-500">
-                Carregando histórico...
+                <LoadingState label="Carregando histórico..." variant="inline" />
               </div>
             ) : transactions.length === 0 ? (
               <div className="text-center py-10 text-gray-500">
@@ -183,27 +197,30 @@ export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
+                {correction && <DepartmentTransactionCorrection key={correction.transaction.id + correction.action}
+                  {...correction} onClose={() => setCorrection(undefined)} onCorrected={handleCorrected} />}
+                <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                   <thead className="bg-white">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <tr role="row">
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Data
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Tipo
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Descrição
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Valor
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Referência
                       </th>
+                      {showActions && <th scope="col" className="px-4 py-3 text-left text-xs">Ações</th>}
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
@@ -211,35 +228,43 @@ export const DepartmentHistoryModal: React.FC<DepartmentHistoryModalProps> = ({
                       const isIncoming = isIncomingTransaction(transaction.type);
 
                       return (
-                        <tr key={transaction.id}>
-                          <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                        <tr role="row" key={transaction.id}>
+                          <td data-label="Data" role="cell" className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
                             {formatTransactionDate(transaction.date)}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap">
+                          <td data-label="Tipo" role="cell" className="px-4 py-3 whitespace-nowrap">
                             <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${TRANSACTION_TYPE_STYLES[transaction.type]}`}>
                               {DepartmentEntity.getTransactionTypeLabel(transaction.type)}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-900">
+                          <td data-label="Descrição" role="cell" className="px-4 py-3 text-sm text-gray-900">
                             <div className="font-medium">{transaction.description}</div>
                             {transaction.notes && (
                               <div className="text-xs text-gray-500 mt-1">{transaction.notes}</div>
                             )}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-semibold">
+                          <td data-label="Valor" role="cell" className="px-4 py-3 whitespace-nowrap text-right text-sm font-semibold">
                             <span className={isIncoming ? 'text-green-600' : 'text-red-600'}>
                               {isIncoming ? '+' : '-'}
                               {DepartmentEntity.formatCurrency(transaction.amount)}
                             </span>
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap">
+                          <td data-label="Status" role="cell" className="px-4 py-3 whitespace-nowrap">
                             <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${TRANSACTION_STATUS_STYLES[transaction.status]}`}>
                               {DepartmentEntity.getTransactionStatusLabel(transaction.status)}
                             </span>
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                          <td data-label="Referência" role="cell" className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
                             {transaction.reference || transaction.receiptNumber || '-'}
                           </td>
+                          {showActions && <td className="space-x-3 whitespace-nowrap px-4 py-3 text-sm">
+                            {[DepartmentTransactionStatus.APPROVED, DepartmentTransactionStatus.PENDING].includes(transaction.status) && <>
+                              {canUpdate && <button className="text-blue-700 underline" type="button"
+                                onClick={() => setCorrection({ transaction, action: 'edit' })}>Editar</button>}
+                              {canDelete && <button className="text-red-700 underline" type="button"
+                                onClick={() => setCorrection({ transaction, action: 'cancel' })}>Excluir</button>}
+                            </>}
+                          </td>}
                         </tr>
                       );
                     })}

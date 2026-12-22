@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Financial Chart Component - Donation Distribution Donut Chart
 // Displays donut chart showing donation distribution by type (tithe, offering, etc.)
 
@@ -139,7 +140,7 @@ export const DonationDonutChart: React.FC<DonationDonutChartProps> = ({
     return (
       <div className={`bg-white rounded-lg shadow p-6 ${className}`}>
         <div className="flex flex-col items-center justify-center h-80">
-          <div className="text-4xl mb-4">🎁</div>
+          <div className="text-4xl mb-4"><InterfaceIcon name="gift" /></div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">Distribuição de Doações</h3>
           <p className="text-sm text-gray-500 text-center">
             Nenhuma doação registrada para o período selecionado.
@@ -186,7 +187,7 @@ export const DonationDonutChart: React.FC<DonationDonutChartProps> = ({
                 style={{ backgroundColor: donationColors[item.type] }}
               ></div>
               <span className="text-sm font-medium text-gray-900">
-                {donationIcons[item.type]} {item.label}
+                <InterfaceIcon name={donationIcons[item.type]} /> {item.label}
               </span>
             </div>
             <div className="text-right">

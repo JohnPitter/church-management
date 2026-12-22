@@ -1,9 +1,14 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LayoutDashboard, CreditCard, Tags, HandHeart, ChartNoAxesCombined } from 'lucide-react';
+import { SectionTabs } from '../components/common/SectionTabs';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - ONG Financial
 // Financial management dashboard for ONG administrators
 
+import { FinanceQuickActions } from '../components/FinanceQuickActions';
+import { FinanceSummaryCards } from '../components/FinanceSummaryCards';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useSettings } from '../contexts/SettingsContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { SystemModule, PermissionAction } from '@/domain/entities/Permission';
 import { format as formatDate, startOfMonth, endOfMonth, subMonths } from 'date-fns';
@@ -35,15 +40,14 @@ import PageShell from '../components/common/PageShell';
 
 export const ONGFinancialPage: React.FC = () => {
   const { currentUser } = useAuth();
-  const { settings } = useSettings();
   const { hasPermission, loading: permissionsLoading } = usePermissions();
 
-  // Permission checks (uses ONG module permissions)
-  const canView = hasPermission(SystemModule.ONG, PermissionAction.View);
-  const canCreate = hasPermission(SystemModule.ONG, PermissionAction.Create);
-  const canUpdate = hasPermission(SystemModule.ONG, PermissionAction.Update);
-  const canDelete = hasPermission(SystemModule.ONG, PermissionAction.Delete);
-  const canManage = hasPermission(SystemModule.ONG, PermissionAction.Manage);
+  // Permission checks (uses dedicated finance permissions)
+  const canView = hasPermission(SystemModule.OngFinance, PermissionAction.View);
+  const canCreate = hasPermission(SystemModule.OngFinance, PermissionAction.Create);
+  const canUpdate = hasPermission(SystemModule.OngFinance, PermissionAction.Update);
+  const canDelete = hasPermission(SystemModule.OngFinance, PermissionAction.Delete);
+  const canManage = hasPermission(SystemModule.OngFinance, PermissionAction.Manage);
 
   const [loading, setLoading] = useState(true);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -85,11 +89,11 @@ export const ONGFinancialPage: React.FC = () => {
   ];
 
   const tabs = [
-    { id: 'overview', label: 'Visão Geral', icon: '📊' },
-    { id: 'transactions', label: 'Transações', icon: '💳' },
-    { id: 'categories', label: 'Categorias', icon: '🏷️' },
-    { id: 'donations', label: 'Doações', icon: '🎁' },
-    { id: 'reports', label: 'Relatórios', icon: '📈' }
+    { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
+    { id: 'transactions', label: 'Transações', icon: CreditCard },
+    { id: 'categories', label: 'Categorias', icon: Tags },
+    { id: 'donations', label: 'Doações', icon: HandHeart },
+    { id: 'reports', label: 'Relatórios', icon: ChartNoAxesCombined }
   ];
 
   useEffect(() => {
@@ -331,7 +335,7 @@ export const ONGFinancialPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🔒</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="lockKeyhole" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para acessar o sistema financeiro da ONG.</p>
         </div>
@@ -345,7 +349,7 @@ export const ONGFinancialPage: React.FC = () => {
       subtitle="Controle financeiro completo da organização"
       actions={
         <>
-          <div className="flex space-x-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <select
                           value={selectedPeriod}
                           onChange={(e) => setSelectedPeriod(e.target.value)}
@@ -380,7 +384,7 @@ export const ONGFinancialPage: React.FC = () => {
                             disabled={loading}
                             className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                           >
-                            📊 Exportar Excel
+                            <InterfaceIcon name="chartNoAxesCombined" /> Exportar Excel
                           </button>
                         )}
                         {canCreate && (
@@ -401,30 +405,14 @@ export const ONGFinancialPage: React.FC = () => {
 
         {/* Navigation Tabs */}
         <div className="border-b border-gray-200 mb-8">
-          <nav className="-mb-px flex space-x-8">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedTab(tab.id)}
-                className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                  selectedTab === tab.id
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                <span className="mr-2 text-lg">{tab.icon}</span>
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+          <SectionTabs label="Seções do financeiro da ONG" active={selectedTab} onChange={setSelectedTab} items={tabs} />
         </div>
 
         {/* Loading State */}
         {loading && (
           <div className="bg-white shadow rounded-lg p-12">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-              <p className="text-gray-600">Carregando dados financeiros...</p>
+              <LoadingState label="Carregando dados financeiros..." />
             </div>
           </div>
         )}
@@ -455,132 +443,16 @@ export const ONGFinancialPage: React.FC = () => {
                 </div>
               </div>
             )}
-            {/* Financial Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">💰</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Receitas</dt>
-                        <dd className="text-lg font-medium text-green-600">
-                          {FinancialEntity.formatCurrency(summary.totalIncome)}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">💸</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Despesas</dt>
-                        <dd className="text-lg font-medium text-red-600">
-                          {FinancialEntity.formatCurrency(summary.totalExpenses)}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">📈</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Saldo Líquido</dt>
-                        <dd className={`text-lg font-medium ${summary.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                          {FinancialEntity.formatCurrency(summary.netIncome)}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">⏳</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Pendentes</dt>
-                        <dd className="text-lg font-medium text-yellow-600">
-                          {summary.pendingTransactions}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <FinanceSummaryCards summary={summary} />
 
             {/* Executive Dashboard */}
             <div className="space-y-6">
-              {/* Quick Actions */}
-              <div
-                className="rounded-lg p-6 text-white"
-                style={{
-                  background: `linear-gradient(to right, ${settings?.primaryColor || '#3B82F6'}, ${settings?.secondaryColor || '#8B5CF6'})`
-                }}
-              >
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className="text-lg font-semibold mb-2">Ações Rápidas</h3>
-                    <p className="text-white text-opacity-80">Gerencie as finanças da ONG de forma eficiente</p>
-                  </div>
-                  <div className="flex space-x-3">
-                    {canCreate && (
-                      <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center text-sm font-medium transition-colors"
-                      >
-                        <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
-                        Nova Transação
-                      </button>
-                    )}
-                    {canCreate && (
-                      <button
-                        onClick={() => setShowDonationModal(true)}
-                        className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center text-sm font-medium transition-colors"
-                      >
-                        <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
-                        Nova Doação
-                      </button>
-                    )}
-                    {canManage && (
-                      <button
-                        onClick={() => setShowCategoryModal(true)}
-                        className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center text-sm font-medium transition-colors"
-                      >
-                        <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                        </svg>
-                        Nova Categoria
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <FinanceQuickActions
+                organization="ONG"
+                onTransaction={canCreate ? () => setShowCreateModal(true) : undefined}
+                onDonation={canCreate ? () => setShowDonationModal(true) : undefined}
+                onCategory={canManage ? () => setShowCategoryModal(true) : undefined}
+              />
 
               {/* Key Performance Indicators */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -599,11 +471,11 @@ export const ONGFinancialPage: React.FC = () => {
                             ? 'bg-green-100 text-green-800'
                             : 'bg-red-100 text-red-800'
                         }`}>
-                          {summary && summary.netIncome >= 0 ? '📈 Positivo' : '📉 Negativo'}
+                          {summary && summary.netIncome >= 0 ? <><InterfaceIcon name="trendingUp" /> Positivo</> : <><InterfaceIcon name="trendingDown" /> Negativo</>}
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">💰</div>
+                    <div className="text-3xl"><InterfaceIcon name="wallet" /></div>
                   </div>
                 </div>
 
@@ -620,7 +492,7 @@ export const ONGFinancialPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">📈</div>
+                    <div className="text-3xl"><InterfaceIcon name="trendingUp" /></div>
                   </div>
                 </div>
 
@@ -637,7 +509,7 @@ export const ONGFinancialPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">📉</div>
+                    <div className="text-3xl"><InterfaceIcon name="trendingDown" /></div>
                   </div>
                 </div>
 
@@ -688,7 +560,7 @@ export const ONGFinancialPage: React.FC = () => {
                       </div>
                     ) : (
                       <div className="text-center py-4">
-                        <div className="text-gray-400 text-4xl mb-2">💳</div>
+                        <div className="text-gray-400 text-4xl mb-2"><InterfaceIcon name="creditCard" /></div>
                         <p className="text-sm text-gray-500">Nenhuma transação encontrada</p>
                       </div>
                     )}
@@ -705,7 +577,7 @@ export const ONGFinancialPage: React.FC = () => {
                     <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
                       <div className="flex items-center">
                         <div className="flex-shrink-0">
-                          <div className="text-2xl">✅</div>
+                          <div className="text-2xl"><InterfaceIcon name="circleCheck" /></div>
                         </div>
                         <div className="ml-3">
                           <h4 className="text-sm font-medium text-green-800">
@@ -726,7 +598,7 @@ export const ONGFinancialPage: React.FC = () => {
                       <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                         <div className="flex items-center">
                           <div className="flex-shrink-0">
-                            <div className="text-2xl">⏳</div>
+                            <div className="text-2xl"><InterfaceIcon name="hourglass" /></div>
                           </div>
                           <div className="ml-3">
                             <h4 className="text-sm font-medium text-yellow-800">
@@ -745,7 +617,7 @@ export const ONGFinancialPage: React.FC = () => {
                       <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
                         <div className="flex items-center">
                           <div className="flex-shrink-0">
-                            <div className="text-2xl">📊</div>
+                            <div className="text-2xl"><InterfaceIcon name="chartNoAxesCombined" /></div>
                           </div>
                           <div className="ml-3">
                             <h4 className="text-sm font-medium text-blue-800">
@@ -823,38 +695,38 @@ export const ONGFinancialPage: React.FC = () => {
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table role="table" className="managed-table managed-table-stacked w-full">
                 <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <tr role="row">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Data
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Tipo
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Descrição
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Categoria
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Valor
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Ações
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                 {transactions.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center">
+                  <tr role="row">
+                    <td role="cell" colSpan={7} className="px-6 py-12 text-center">
                       <div className="text-gray-500">
-                        <div className="text-4xl mb-4">💳</div>
+                        <div className="text-4xl mb-4"><InterfaceIcon name="creditCard" /></div>
                         <h4 className="text-lg font-medium text-gray-900 mb-2">Nenhuma Transação Encontrada</h4>
                         <p className="text-sm text-gray-500 mb-4">
                           Comece registrando receitas e despesas da ONG.
@@ -873,20 +745,20 @@ export const ONGFinancialPage: React.FC = () => {
                   </tr>
                 ) : (
                   paginatedTransactions.map((transaction) => (
-                    <tr key={transaction.id}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <tr role="row" key={transaction.id}>
+                      <td data-label="Data" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatDate(transaction.date, 'dd/MM/yyyy')}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <span className="mr-2">{getTypeIcon(transaction.type)}</span>
+                          <span className="mr-2"><InterfaceIcon name={getTypeIcon(transaction.type)} /></span>
                           <span className={`text-sm font-medium ${getTypeColor(transaction.type)}`}>
                             {transaction.type === TransactionType.INCOME ? 'Receita' :
                              transaction.type === TransactionType.EXPENSE ? 'Despesa' : 'Transferência'}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
+                      <td data-label="Descrição" role="cell" className="px-6 py-4 text-sm text-gray-900">
                         <div>
                           <div className="font-medium">{transaction.description}</div>
                           {transaction.notes && (
@@ -894,7 +766,7 @@ export const ONGFinancialPage: React.FC = () => {
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Categoria" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div
                             className="w-3 h-3 rounded-full mr-2"
@@ -903,19 +775,19 @@ export const ONGFinancialPage: React.FC = () => {
                           <span className="text-sm text-gray-900">{transaction.category.name}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <td data-label="Valor" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <span className={getTypeColor(transaction.type)}>
                           {transaction.type === TransactionType.EXPENSE ? '-' : '+'}
                           {FinancialEntity.formatCurrency(transaction.amount)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(transaction.status)}`}>
                           {getStatusText(transaction.status)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        {(canUpdate || canManage) && (
+                      <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        {!transaction.projectScope && (canUpdate || canManage) && (
                           <button
                             onClick={() => handleEditTransaction(transaction)}
                             className="text-indigo-600 hover:text-indigo-900 mr-3"
@@ -923,7 +795,7 @@ export const ONGFinancialPage: React.FC = () => {
                             Editar
                           </button>
                         )}
-                        {(canDelete || canManage) && (
+                        {!transaction.projectScope && (canDelete || canManage) && (
                           <button
                             onClick={() => handleDeleteTransaction(transaction)}
                             className="text-red-600 hover:text-red-900"
@@ -931,6 +803,7 @@ export const ONGFinancialPage: React.FC = () => {
                             Excluir
                           </button>
                         )}
+                        {transaction.projectScope && <span>Vinculada a projeto ou programa</span>}
                       </td>
                     </tr>
                   ))
@@ -997,7 +870,7 @@ export const ONGFinancialPage: React.FC = () => {
                           <div className="flex justify-between items-start">
                             <div className="flex-1">
                               <div className="flex items-center mb-2">
-                                <span className="text-2xl mr-3">🎁</span>
+                                <span className="text-2xl mr-3"><InterfaceIcon name="gift" /></span>
                                 <div>
                                   <h4 className="font-medium text-gray-900">{donation.description}</h4>
                                   <p className="text-sm text-gray-500">
@@ -1023,7 +896,7 @@ export const ONGFinancialPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <div className="text-gray-400 text-6xl mb-4">🎁</div>
+                    <div className="text-gray-400 text-6xl mb-4"><InterfaceIcon name="gift" /></div>
                     <h4 className="text-lg font-medium text-gray-900 mb-2">Nenhuma Doação Registrada</h4>
                     <p className="text-sm text-gray-500 mb-4">
                       Comece registrando as doações recebidas pela ONG.
@@ -1080,7 +953,7 @@ export const ONGFinancialPage: React.FC = () => {
                             className="w-8 h-8 rounded-full flex items-center justify-center mr-3"
                             style={{ backgroundColor: category.color + '20', color: category.color }}
                           >
-                            {category.icon}
+                            <InterfaceIcon name={category.icon} />
                           </div>
                           <h4 className="font-medium text-gray-900">{category.name}</h4>
                         </div>
@@ -1125,7 +998,7 @@ export const ONGFinancialPage: React.FC = () => {
                             className="w-8 h-8 rounded-full flex items-center justify-center mr-3"
                             style={{ backgroundColor: category.color + '20', color: category.color }}
                           >
-                            {category.icon}
+                            <InterfaceIcon name={category.icon} />
                           </div>
                           <h4 className="font-medium text-gray-900">{category.name}</h4>
                         </div>
@@ -1169,19 +1042,19 @@ export const ONGFinancialPage: React.FC = () => {
                     onClick={() => handleExportData('xlsx')}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    📊 Excel
+                    <InterfaceIcon name="chartNoAxesCombined" /> Excel
                   </button>
                   <button
                     onClick={() => handleExportData('json')}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    📋 JSON
+                    <InterfaceIcon name="clipboardList" /> JSON
                   </button>
                   <button
                     onClick={() => window.print()}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    🖨️ Imprimir
+                    <InterfaceIcon name="printer" /> Imprimir
                   </button>
                 </div>
               </div>
@@ -1226,7 +1099,7 @@ export const ONGFinancialPage: React.FC = () => {
                   <div className={`text-xs mt-1 ${
                     summary && summary.netIncome >= 0 ? 'text-blue-600' : 'text-orange-600'
                   }`}>
-                    {summary && summary.netIncome >= 0 ? '✓ Positivo' : '⚠ Negativo'}
+                    {summary && summary.netIncome >= 0 ? <><InterfaceIcon name="circleCheck" /> Positivo</> : <><InterfaceIcon name="triangleAlert" /> Negativo</>}
                   </div>
                 </div>
 
@@ -1237,7 +1110,7 @@ export const ONGFinancialPage: React.FC = () => {
             <div className="space-y-8">
               {/* Trend Analysis */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">📈 Análise de Tendências</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="trendingUp" /> Análise de Tendências</h3>
                 <IncomeExpenseChart
                   data={chartData.incomeExpenseTrend}
                   period={chartData.trendPeriod}
@@ -1246,13 +1119,13 @@ export const ONGFinancialPage: React.FC = () => {
 
               {/* Monthly Performance */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">📊 Performance Mensal Comparativa</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="chartNoAxesCombined" /> Performance Mensal Comparativa</h3>
                 <MonthlyComparisonChart data={chartData.monthlyComparison} />
               </div>
 
               {/* Category Deep Dive */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">🏷️ Análise Detalhada por Categoria</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="tags" /> Análise Detalhada por Categoria</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <CategoryPieChart
                     data={chartData.incomeCategories}

@@ -1,3 +1,5 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { PresetChoices } from './common/PresetChoices';
 // Presentation Component - Create Department Modal
 // Modal for creating and editing department financial boxes
 
@@ -160,20 +162,18 @@ export const CreateDepartmentModal: React.FC<CreateDepartmentModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium text-gray-900">
               {editDepartment ? 'Editar Departamento' : 'Novo Departamento'}
             </h3>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-gray-400 hover:text-gray-500 dialog-close"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>
@@ -232,22 +232,8 @@ export const CreateDepartmentModal: React.FC<CreateDepartmentModalProps> = ({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Ícone
               </label>
-              <div className="grid grid-cols-6 gap-2">
-                {iconOptions.map((icon) => (
-                  <button
-                    key={icon}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, icon })}
-                    className={`p-3 text-2xl border rounded-md hover:bg-gray-50 ${
-                      formData.icon === icon
-                        ? 'border-indigo-500 bg-indigo-50'
-                        : 'border-gray-300'
-                    }`}
-                  >
-                    {icon}
-                  </button>
-                ))}
-              </div>
+              <PresetChoices kind="icon" options={iconOptions} value={formData.icon}
+                onChange={value => setFormData({ ...formData, icon: value })} />
             </div>
 
             {/* Color Selection */}
@@ -255,21 +241,8 @@ export const CreateDepartmentModal: React.FC<CreateDepartmentModalProps> = ({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Cor
               </label>
-              <div className="grid grid-cols-8 gap-2">
-                {colorOptions.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, color })}
-                    className={`w-10 h-10 rounded-full border-2 ${
-                      formData.color === color
-                        ? 'border-gray-900 scale-110'
-                        : 'border-gray-300'
-                    }`}
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
-              </div>
+              <PresetChoices kind="color" options={colorOptions} value={formData.color}
+                onChange={value => setFormData({ ...formData, color: value })} />
             </div>
 
             {/* Initial Balance */}

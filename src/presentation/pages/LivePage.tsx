@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
 // Presentation Page - Live Streaming
 // Live streaming and recorded services page with real Firebase data
 
@@ -371,11 +372,11 @@ export const LivePage: React.FC = () => {
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
-      case 'culto': return '🙏';
-      case 'estudo': return '📖';
-      case 'reuniao': return '👥';
-      case 'evento': return '🎉';
-      default: return '📺';
+      case 'culto': return 'handHeart';
+      case 'estudo': return 'bookOpen';
+      case 'reuniao': return 'usersRound';
+      case 'evento': return 'partyPopper';
+      default: return 'video';
     }
   };
 
@@ -515,7 +516,7 @@ export const LivePage: React.FC = () => {
 
   return (
     <PageShell
-      title="📺 Transmissões"
+      title="Transmissões"
       subtitle="Assista aos cultos ao vivo e acesse as gravações"
     >
         {/* Loading State */}
@@ -542,7 +543,7 @@ export const LivePage: React.FC = () => {
                 <div key={i} className="animate-pulse">
                   <div className="bg-white rounded-lg shadow-lg overflow-hidden">
                     <div className="aspect-video bg-gray-200"></div>
-                    <div className="p-4">
+                    <div className="resource-content">
                       <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
                       <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
                       <div className="h-4 bg-gray-200 rounded w-1/2"></div>
@@ -565,8 +566,8 @@ export const LivePage: React.FC = () => {
               <h2 className="text-2xl font-bold text-gray-900 ml-4">Transmissão Atual</h2>
             </div>
             
-            <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-              <div className="aspect-video bg-black relative">
+            <div className="resource-card post-card">
+              <div className="post-cover transmission-player">
                 {isEmbeddable(liveStream.streamUrl) ? (
                   <iframe
                     src={getEmbedUrl(liveStream.streamUrl)}
@@ -577,9 +578,9 @@ export const LivePage: React.FC = () => {
                     title={liveStream.title}
                   />
                 ) : (
-                  <div 
+                  <a href={liveStream.streamUrl} target="_blank" rel="noopener noreferrer"
                     className="w-full h-full flex items-center justify-center cursor-pointer relative"
-                    onClick={() => window.open(liveStream.streamUrl, '_blank')}
+                    aria-label={`Assistir: ${liveStream.title}`}
                   >
                     <ThumbnailWithOverlay
                       src={liveStream.thumbnailUrl}
@@ -605,12 +606,12 @@ export const LivePage: React.FC = () => {
                         </div>
                       }
                     />
-                  </div>
+                  </a>
                 )}
                 <div className="absolute top-4 left-4 z-10">
                   <div className="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold flex items-center">
                     <div className="w-2 h-2 bg-white rounded-full mr-1 animate-pulse"></div>
-                    LIVE
+                    AO VIVO
                   </div>
                 </div>
                 <div className="absolute bottom-4 right-4 z-10">
@@ -626,9 +627,9 @@ export const LivePage: React.FC = () => {
                 </div>
               </div>
               
-              <div className="p-6">
+              <div className="resource-content">
                 <div className="flex items-center mb-2">
-                  <span className="text-2xl mr-2">{getCategoryIcon(liveStream.category)}</span>
+                  <span className="text-2xl mr-2"><InterfaceIcon name={getCategoryIcon(liveStream.category)} /></span>
                   <span className="text-sm font-medium text-indigo-600">
                     {getCategoryLabel(liveStream.category)}
                   </span>
@@ -639,16 +640,16 @@ export const LivePage: React.FC = () => {
                 <p className="text-gray-600 mb-4">
                   {liveStream.description}
                 </p>
-                <div className="flex justify-between items-center">
+                <div className="transmission-actions">
                   <span className="text-sm text-gray-500">
                     Iniciado às {format(liveStream.scheduledDate, 'HH:mm')}
                   </span>
                   {!isEmbeddable(liveStream.streamUrl) && (
                     <button 
                       onClick={() => window.open(liveStream.streamUrl, '_blank')}
-                      className="bg-red-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-red-700 transition-colors"
+                      className="screen-primary"
                     >
-                      Assistir Agora
+                      <InterfaceIcon name="play" /> Assistir Agora
                     </button>
                   )}
                 </div>
@@ -665,6 +666,7 @@ export const LivePage: React.FC = () => {
                 <button
                   key={category.value}
                   onClick={() => setSelectedCategory(category.value)}
+                  aria-pressed={selectedCategory === category.value}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     selectedCategory === category.value
                       ? 'bg-indigo-600 text-white'
@@ -694,29 +696,25 @@ export const LivePage: React.FC = () => {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Próximas Transmissões</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {upcomingStreams.map(stream => (
-                <div key={stream.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-                  <div className="aspect-video rounded-t-lg relative overflow-hidden">
+                <div key={stream.id} className="resource-card post-card">
+                  <div className="post-cover">
                     <ThumbnailWithOverlay
                       src={stream.thumbnailUrl}
                       alt={stream.title}
                       className="w-full h-full object-cover"
                       fallback={
-                        <div className="bg-gradient-to-r from-blue-400 to-indigo-500 h-full flex items-center justify-center">
-                          <div className="text-center text-white">
-                            <svg className="w-12 h-12 mx-auto mb-2 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <p className="text-sm font-medium">Agendado</p>
-                          </div>
+                        <div className="post-cover-placeholder transmission-placeholder">
+                          <InterfaceIcon name="calendarDays" />
+                          <span>Agendado</span>
                         </div>
                       }
                     />
                     <div className="absolute top-2 left-2 z-10">
-                      <span className="text-2xl">{getCategoryIcon(stream.category)}</span>
+                      <span className="text-2xl"><InterfaceIcon name={getCategoryIcon(stream.category)} /></span>
                     </div>
                   </div>
                   
-                  <div className="p-4">
+                  <div className="resource-content">
                     <div className="text-sm font-medium text-indigo-600 mb-1">
                       {getCategoryLabel(stream.category)}
                     </div>
@@ -727,7 +725,7 @@ export const LivePage: React.FC = () => {
                       {stream.description}
                     </p>
                     <div className="text-sm text-gray-500 mb-4">
-                      📅 {format(stream.scheduledDate, "dd/MM 'às' HH:mm")}
+                      <InterfaceIcon name="calendarDays" /> {format(stream.scheduledDate, "dd/MM 'às' HH:mm")}
                     </div>
                     
                     {/* Social Share Buttons */}
@@ -737,7 +735,7 @@ export const LivePage: React.FC = () => {
                       description={stream.description}
                       hashtags={['igreja', 'transmissao', 'ao-vivo', getCategoryLabel(stream.category).toLowerCase()]}
                       imageUrl={stream.thumbnailUrl}
-                      className="border-t pt-4"
+                      className="resource-share"
                       showText={false}
                     />
                   </div>
@@ -754,25 +752,21 @@ export const LivePage: React.FC = () => {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Gravações Disponíveis</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {recordedStreams.map(stream => (
-                <div key={stream.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-                  <div className="aspect-video rounded-t-lg relative overflow-hidden">
+                <div key={stream.id} className="resource-card post-card">
+                  <div className="post-cover">
                     <ThumbnailWithOverlay
                       src={stream.thumbnailUrl}
                       alt={stream.title}
                       className="w-full h-full object-cover"
                       fallback={
-                        <div className="bg-gradient-to-r from-gray-400 to-gray-600 h-full flex items-center justify-center">
-                          <div className="text-center text-white">
-                            <svg className="w-16 h-16 mx-auto mb-2 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h1m4 0h1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <p className="text-sm font-medium">Gravação</p>
-                          </div>
+                        <div className="post-cover-placeholder transmission-placeholder">
+                          <InterfaceIcon name="clapperboard" />
+                          <span>Gravação</span>
                         </div>
                       }
                     />
                     <div className="absolute top-2 left-2 z-10">
-                      <span className="text-2xl">{getCategoryIcon(stream.category)}</span>
+                      <span className="text-2xl"><InterfaceIcon name={getCategoryIcon(stream.category)} /></span>
                     </div>
                     {stream.duration && (
                       <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white px-2 py-1 rounded text-xs z-10">
@@ -781,6 +775,7 @@ export const LivePage: React.FC = () => {
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-center justify-center z-10">
                       <button 
+                        aria-label={`Assistir à gravação: ${stream.title}`}
                         onClick={() => window.open(stream.streamUrl, '_blank')}
                         className="bg-black bg-opacity-50 hover:bg-opacity-70 rounded-full p-4 transition-all hover:scale-110"
                       >
@@ -791,7 +786,7 @@ export const LivePage: React.FC = () => {
                     </div>
                   </div>
                   
-                  <div className="p-4">
+                  <div className="resource-content">
                     <div className="text-sm font-medium text-indigo-600 mb-1">
                       {getCategoryLabel(stream.category)}
                     </div>
@@ -813,7 +808,7 @@ export const LivePage: React.FC = () => {
                       description={stream.description}
                       hashtags={['igreja', 'transmissao', 'gravacao', getCategoryLabel(stream.category).toLowerCase()]}
                       imageUrl={stream.thumbnailUrl}
-                      className="border-t pt-4"
+                      className="resource-share"
                       showText={false}
                     />
                   </div>
@@ -826,7 +821,7 @@ export const LivePage: React.FC = () => {
         {/* Empty State */}
         {!loading && streams.length === 0 && (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">📺</div>
+            <div className="text-6xl mb-4"><InterfaceIcon name="tv" /></div>
             <h3 className="text-xl font-medium text-gray-900 mb-2">Nenhuma transmissão disponível</h3>
             <p className="text-gray-600">
               Não há transmissões programadas ou gravações disponíveis no momento.

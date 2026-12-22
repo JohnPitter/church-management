@@ -2,8 +2,13 @@ import { FirebaseProjectRepository } from '../FirebaseProjectRepository';
 import { Project, ProjectRegistration, ProjectStatus, RegistrationStatus } from '../../../domain/entities/Project';
 
 jest.mock('@/config/firebase', () => ({
-  db: {}
+  db: {}, functions: {}
 }));
+
+const mockDeleteProject = jest.fn();
+const mockRegisterProjectUser = jest.fn();
+jest.mock('firebase/functions', () => ({ httpsCallable: (_functions: unknown, name: string) =>
+  name === 'registerProjectUser' ? mockRegisterProjectUser : mockDeleteProject }));
 
 jest.mock('firebase/firestore', () => ({
   collection: jest.fn(),
@@ -194,7 +199,7 @@ describe('FirebaseProjectRepository', () => {
     expect(mockUpdateDoc).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: ProjectStatus.Paused, updatedAt: { kind: 'now' } }));
     expect(mockUpdateDoc).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: ProjectStatus.Cancelled, cancellationReason: 'Motivo', cancelledBy: 'admin' }));
     expect(mockUpdateDoc).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: ProjectStatus.Completed, completedBy: 'admin' }));
-    expect(mockDeleteDoc).toHaveBeenCalled();
+    expect(mockDeleteProject).toHaveBeenCalledWith({ projectId: 'proj-updated' });
   });
 
   it('handles project registrations and stats', async () => {
@@ -206,7 +211,10 @@ describe('FirebaseProjectRepository', () => {
       .mockResolvedValueOnce({ size: 2 })
       .mockResolvedValueOnce({ size: 1 })
       .mockResolvedValueOnce({ size: 1 });
-    mockAddDoc.mockResolvedValueOnce({ id: 'reg-created' });
+    mockRegisterProjectUser.mockResolvedValueOnce({ data: { registration: {
+      id: 'reg-created', projectId: 'proj-1', userId: 'user-2', userName: 'Novo',
+      status: RegistrationStatus.Pending, registrationDate: '2027-01-01T12:00:00.000Z'
+    } } });
     jest.spyOn(repository, 'findById').mockResolvedValueOnce(createProject({ id: 'proj-stats' }));
 
     const registrations = await repository.findRegistrations('proj-1');
@@ -224,6 +232,7 @@ describe('FirebaseProjectRepository', () => {
     expect(registrations).toHaveLength(2);
     expect(userRegistrations).toHaveLength(1);
     expect(created).toEqual(expect.objectContaining({ id: 'reg-created', userId: 'user-2' }));
+    expect(mockRegisterProjectUser).toHaveBeenCalledWith({ projectId: 'proj-1', userId: 'user-2' });
     expect(mockUpdateDoc).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: RegistrationStatus.Approved, approvedBy: 'admin' }));
     expect(mockDeleteDoc).toHaveBeenCalled();
     expect(stats.totalRegistrations).toBe(2);

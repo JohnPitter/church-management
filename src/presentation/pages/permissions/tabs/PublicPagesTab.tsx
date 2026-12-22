@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
 import React from 'react';
 import {
   PublicPageConfig,
@@ -46,29 +47,29 @@ export const PublicPagesTab: React.FC<PublicPagesTabProps> = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
+        <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <tr role="row">
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Página
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Descrição
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Acesso Público
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Registro Anônimo
               </th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {publicPageConfigs.map(config => (
-              <tr key={config.page} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap">
+              <tr role="row" key={config.page} className="hover:bg-gray-50">
+                <td data-label="Página" role="cell" className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
-                    <span className="text-2xl mr-3">{PAGE_ICONS[config.page] ?? '📄'}</span>
+                    <span className="text-2xl mr-3"><InterfaceIcon name={PAGE_ICONS[config.page] ?? '📄'} /></span>
                     <div>
                       <div className="text-sm font-medium text-gray-900">
                         {PublicPageManager.getPageLabel(config.page)}
@@ -79,10 +80,10 @@ export const PublicPagesTab: React.FC<PublicPagesTabProps> = ({
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4">
+                <td data-label="Descrição" role="cell" className="px-6 py-4">
                   <div className="text-sm text-gray-900">{config.description}</div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td data-label="Acesso Público" role="cell" className="px-6 py-4 whitespace-nowrap">
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
@@ -97,7 +98,7 @@ export const PublicPagesTab: React.FC<PublicPagesTabProps> = ({
                     <div className="mt-1 text-xs text-gray-500">Sempre público</div>
                   )}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td data-label="Registro Anônimo" role="cell" className="px-6 py-4 whitespace-nowrap">
                   {config.allowRegistration !== undefined ? (
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input

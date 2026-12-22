@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
+import { Plus } from 'lucide-react';
 import React from 'react';
 import {
   FinancialEntity
@@ -93,7 +95,7 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                   onClick={() => setShowDonationModal(true)}
                   className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                 >
-                  <span className="mr-2">➕</span>
+                  <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                   Nova Doação
                 </button>
               </div>
@@ -125,7 +127,7 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                   <DonationDonutChart data={chartData.donationData} />
                 ) : (
                   <div className="text-center py-12">
-                    <div className="text-6xl mb-4">🎁</div>
+                    <div className="text-6xl mb-4"><InterfaceIcon name="gift" /></div>
                     <h4 className="text-lg font-medium text-gray-900 mb-2">Sistema de Doações</h4>
                     <p className="text-sm text-gray-500 mb-6">
                       Gerencie dízimos, ofertas e doações da igreja. As doações serão integradas automaticamente
@@ -135,7 +137,7 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                     <div className="max-w-4xl mx-auto">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                         <div className="bg-blue-50 p-6 rounded-lg">
-                          <div className="text-3xl mb-3">🙏</div>
+                          <div className="text-3xl mb-3"><InterfaceIcon name="handHeart" /></div>
                           <h3 className="font-medium text-blue-900 mb-2">Dízimos</h3>
                           <p className="text-sm text-blue-700">
                             Registre dízimos dos membros com controle automático de 10% da renda.
@@ -143,7 +145,7 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                         </div>
 
                         <div className="bg-green-50 p-6 rounded-lg">
-                          <div className="text-3xl mb-3">💝</div>
+                          <div className="text-3xl mb-3"><InterfaceIcon name="heartHandshake" /></div>
                           <h3 className="font-medium text-green-900 mb-2">Ofertas</h3>
                           <p className="text-sm text-green-700">
                             Gerencie ofertas voluntárias e campanhas especiais da igreja.
@@ -151,7 +153,7 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                         </div>
 
                         <div className="bg-purple-50 p-6 rounded-lg">
-                          <div className="text-3xl mb-3">🌍</div>
+                          <div className="text-3xl mb-3"><InterfaceIcon name="globe" /></div>
                           <h3 className="font-medium text-purple-900 mb-2">Missões</h3>
                           <p className="text-sm text-purple-700">
                             Controle doações destinadas ao apoio missionário.
@@ -159,7 +161,7 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                         </div>
 
                         <div className="bg-orange-50 p-6 rounded-lg">
-                          <div className="text-3xl mb-3">🏗️</div>
+                          <div className="text-3xl mb-3"><InterfaceIcon name="construction" /></div>
                           <h3 className="font-medium text-orange-900 mb-2">Obras</h3>
                           <p className="text-sm text-orange-700">
                             Registre contribuições para construção e reformas.
@@ -168,18 +170,18 @@ export const FinancialDonationsTab: React.FC<FinancialTabProps> = (props) => {
                       </div>
 
                       <div className="space-y-2 text-sm text-gray-600 mb-6">
-                        <p>✓ Registro de dízimos e ofertas com controle por membro</p>
-                        <p>✓ Opção de doações anônimas quando necessário</p>
-                        <p>✓ Geração automática de recibos de doação</p>
-                        <p>✓ Integração total com o sistema financeiro</p>
-                        <p>✓ Relatórios detalhados de contribuições</p>
+                        <p><InterfaceIcon name="check" /> Registro de dízimos e ofertas com controle por membro</p>
+                        <p><InterfaceIcon name="check" /> Opção de doações anônimas quando necessário</p>
+                        <p><InterfaceIcon name="check" /> Geração automática de recibos de doação</p>
+                        <p><InterfaceIcon name="check" /> Integração total com o sistema financeiro</p>
+                        <p><InterfaceIcon name="check" /> Relatórios detalhados de contribuições</p>
                       </div>
 
                       <button
                         onClick={() => setShowDonationModal(true)}
                         className="inline-flex items-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                       >
-                        <span className="mr-2">➕</span>
+                        <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                         Registrar Primeira Doação
                       </button>
                     </div>

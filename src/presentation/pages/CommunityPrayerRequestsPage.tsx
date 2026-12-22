@@ -1,9 +1,11 @@
+import { HandHeart, Heart, Plus } from 'lucide-react';
+import { EmptyState } from '../components/common/EmptyState';
+import { PersonAvatar } from '../components/common/PersonAvatar';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Community Prayer Requests
 // Membros veem pedidos dos últimos 7 dias e marcam "orei" (curtida)
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { format, formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
@@ -31,6 +33,40 @@ const statusClass: Record<PrayerRequestStatus, string> = {
   [PrayerRequestStatus.Answered]: 'bg-purple-100 text-purple-800',
   [PrayerRequestStatus.Rejected]: 'bg-red-100 text-red-800'
 };
+
+function PrayerCard({ request, userKey, busy, onPray }: {
+  request: PrayerRequest;
+  userKey: string;
+  busy: boolean;
+  onPray: () => void;
+}) {
+  const prayedBy = request.prayedBy || [];
+  const iPrayed = Boolean(userKey && prayedBy.includes(userKey));
+  const displayName = request.isAnonymous ? 'Anônimo' : request.name || 'Irmão(ã)';
+  const date = new Date(request.createdAt);
+  const count = prayedBy.length;
+
+  return <article className="prayer-card">
+    <header className="prayer-card-heading">
+      <PersonAvatar name={request.isAnonymous ? '' : displayName} />
+      <div><h2>{displayName}</h2><time dateTime={date.toISOString()}>
+        {date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
+      </time></div>
+      <div className="prayer-badges">
+        {request.isUrgent && <span className="bg-red-100 text-red-800">Urgente</span>}
+        <span className={statusClass[request.status]}>{statusLabel[request.status] || request.status}</span>
+      </div>
+    </header>
+    <p className="whitespace-pre-wrap">{request.request}</p>
+    <footer className="prayer-card-actions">
+      <span>{count === 0 ? 'Ninguém orou ainda' : count === 1 ? '1 pessoa está orando' : `${count} pessoas estão orando`}</span>
+      <button type="button" className="prayer-toggle" aria-pressed={iPrayed} disabled={busy || !userKey}
+        title={iPrayed ? 'Remover seu “orei”' : 'Registrar que você orou'} onClick={onPray}>
+        <Heart size={17} fill={iPrayed ? 'currentColor' : 'none'} aria-hidden="true" /> {iPrayed ? 'Orei' : 'Orar'}
+      </button>
+    </footer>
+  </article>;
+}
 
 export const CommunityPrayerRequestsPage: React.FC = () => {
   const { currentUser } = useAuth();
@@ -79,7 +115,7 @@ export const CommunityPrayerRequestsPage: React.FC = () => {
     try {
       setProcessingId(request.id);
       const nowPraying = await prayerService.togglePrayedBy(request.id, userKey);
-      toast.success(nowPraying ? 'Você está orando por este pedido 🙏' : 'Registro de oração removido');
+      toast.success(nowPraying ? 'Você está orando por este pedido' : 'Registro de oração removido');
     } catch (error) {
       console.error('Error toggling prayer:', error);
       toast.error('Não foi possível registrar a oração');
@@ -90,129 +126,16 @@ export const CommunityPrayerRequestsPage: React.FC = () => {
     }
   };
 
-  return (
-    <PageShell
-      title="Pedidos de Oração"
-      subtitle={`Pedidos dos últimos ${DAYS_WINDOW} dias. Marque que você orou — como uma curtida de intercessão.`}
-      actions={
-        <Link
-          to="/prayer"
-          className="inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
-        >
-          Enviar pedido
-        </Link>
-      }
-    >
-        {loading ? (
-          <div className="bg-white rounded-lg shadow p-10 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" />
-            <p className="mt-3 text-sm text-gray-500">Carregando pedidos...</p>
-          </div>
-        ) : requests.length === 0 ? (
-          <div className="bg-white rounded-lg shadow p-10 text-center">
-            <div className="text-4xl mb-3">🙏</div>
-            <h2 className="text-lg font-medium text-gray-900">Nenhum pedido recente</h2>
-            <p className="mt-2 text-sm text-gray-500">
-              Ainda não há pedidos de oração nos últimos {DAYS_WINDOW} dias.
-            </p>
-            <Link
-              to="/prayer"
-              className="mt-4 inline-flex text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-            >
-              Seja o primeiro a enviar um pedido
-            </Link>
-          </div>
-        ) : (
-          <div className="max-w-3xl space-y-4">
-            {requests.map((request) => {
-              const prayedBy = request.prayedBy || [];
-              const iPrayed = !!userKey && prayedBy.includes(userKey);
-              const count = prayedBy.length;
-              const displayName = request.isAnonymous ? 'Anônimo' : request.name || 'Irmão(ã)';
-
-              return (
-                <div
-                  key={request.id}
-                  className={`bg-white rounded-lg shadow overflow-hidden ${
-                    request.isUrgent ? 'ring-1 ring-red-200' : ''
-                  }`}
-                >
-                  <div className="p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-base font-semibold text-gray-900 truncate">
-                            {displayName}
-                          </h2>
-                          {request.isUrgent && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                              Urgente
-                            </span>
-                          )}
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                              statusClass[request.status] || 'bg-gray-100 text-gray-700'
-                            }`}
-                          >
-                            {statusLabel[request.status] || request.status}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-gray-500">
-                          {format(new Date(request.createdAt), "dd/MM/yyyy 'às' HH:mm", {
-                            locale: ptBR
-                          })}
-                          {' · '}
-                          {formatDistanceToNow(new Date(request.createdAt), {
-                            addSuffix: true,
-                            locale: ptBR
-                          })}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className="mt-4 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                      {request.request}
-                    </p>
-
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
-                      <p className="text-sm text-gray-600">
-                        {count === 0 && 'Ninguém orou ainda — seja o primeiro'}
-                        {count === 1 && '1 pessoa está orando'}
-                        {count > 1 && `${count} pessoas estão orando`}
-                      </p>
-
-                      <button
-                        type="button"
-                        disabled={processingId === request.id || !userKey}
-                        onClick={() => handleTogglePray(request)}
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50 ${
-                          iPrayed
-                            ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                            : 'border border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
-                        }`}
-                        title={iPrayed ? 'Remover seu “orei”' : 'Registrar que você orou'}
-                      >
-                        <span aria-hidden="true">🙏</span>
-                        {iPrayed ? 'Orei' : 'Orar'}
-                        {count > 0 && (
-                          <span
-                            className={`min-w-[1.25rem] text-center text-xs ${
-                              iPrayed ? 'text-indigo-100' : 'text-gray-500'
-                            }`}
-                          >
-                            {count}
-                          </span>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-    </PageShell>
-  );
+  return <PageShell title="Pedidos de Oração" subtitle={`Acompanhe os pedidos dos últimos ${DAYS_WINDOW} dias.`}
+    actions={<Link to="/prayer" className="screen-primary"><Plus size={18} aria-hidden="true" /> Enviar pedido</Link>}>
+    {loading ? <LoadingState label="Carregando pedidos..." /> : requests.length === 0
+      ? <EmptyState icon={HandHeart} title="Nenhum pedido recente"
+          description={`Ainda não há pedidos de oração nos últimos ${DAYS_WINDOW} dias.`}>
+          <Link to="/prayer" className="post-read">Seja o primeiro a enviar um pedido</Link>
+        </EmptyState>
+      : <div className="prayer-feed">{requests.map(request => <PrayerCard key={request.id} request={request}
+          userKey={userKey} busy={processingId === request.id} onPray={() => void handleTogglePray(request)} />)}</div>}
+  </PageShell>;
 };
 
 export default CommunityPrayerRequestsPage;

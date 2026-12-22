@@ -1,3 +1,5 @@
+import { Cake } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Aniversariantes do mês (query indexada via repositório)
 import React, { useEffect, useMemo, useState } from 'react';
 import PageShell from '../components/common/PageShell';
@@ -84,11 +86,7 @@ export const BirthdaysPage: React.FC = () => {
         </select>
       }
     >
-      {loading && (
-        <div className="flex justify-center py-16">
-          <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-indigo-600" />
-        </div>
-      )}
+      {loading && <LoadingState label="Carregando aniversariantes..." />}
 
       {!loading && error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -97,8 +95,8 @@ export const BirthdaysPage: React.FC = () => {
       )}
 
       {!loading && !error && items.length === 0 && (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
-          <p className="text-lg font-medium text-gray-900">Nenhum aniversariante este mês</p>
+        <div className="screen-empty">
+          <Cake size={27} aria-hidden="true" /><h2>Nenhum aniversariante este mês</h2>
           <p className="mt-1 text-sm text-gray-500">
             Cadastre a data de nascimento nos membros para aparecer aqui.
           </p>
@@ -113,7 +111,7 @@ export const BirthdaysPage: React.FC = () => {
               <li
                 key={b.id}
                 className={`flex items-center gap-3 rounded-xl border bg-white p-4 shadow-sm ${
-                  isToday ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-gray-200'
+                  isToday ? 'border-teal-400 ring-2 ring-teal-100' : 'border-gray-200'
                 }`}
               >
                 {b.photoURL ? (
@@ -123,16 +121,16 @@ export const BirthdaysPage: React.FC = () => {
                     className="h-12 w-12 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-100 text-sm font-semibold text-teal-800">
                     {b.name.slice(0, 1).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-gray-900">{b.name}</p>
+                  <p className="break-words font-medium text-gray-900">{b.name}</p>
                   <p className="text-sm text-gray-600">
                     Dia {b.day}
                     {isToday && (
-                      <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                      <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">
                         Hoje
                       </span>
                     )}

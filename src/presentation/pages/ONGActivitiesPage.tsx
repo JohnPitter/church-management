@@ -1,3 +1,4 @@
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { FirebaseONGRepository } from '@modules/ong-management/settings/infrastructure/repositories/FirebaseONGRepository';
@@ -17,10 +18,13 @@ import { useConfirmDialog } from '../components/ConfirmDialog';
 import { usePagination } from '../hooks/usePagination';
 import { Pagination } from '../components/common/Pagination';
 import PageShell from '../components/common/PageShell';
+import { ActivityLinkSelect } from '../components/ActivityLinkSelect';
+import { useActivityLinks } from '../hooks/useActivityLinks';
 
 const ONGActivitiesPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { confirm } = useConfirmDialog();
+  const { programs, projects, error: linksError } = useActivityLinks();
   const [activities, setActivities] = useState<AtividadeONG[]>([]);
   const [volunteers, setVolunteers] = useState<Voluntario[]>([]);
   const [loading, setLoading] = useState(false);
@@ -29,6 +33,7 @@ const ONGActivitiesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusAtividade | 'all'>('all');
   const [typeFilter, setTypeFilter] = useState<TipoAtividade | 'all'>('all');
+  const [linkFilter, setLinkFilter] = useState('');
   const [selectedActivity, setSelectedActivity] = useState<AtividadeONG | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -36,6 +41,8 @@ const ONGActivitiesPage: React.FC = () => {
   const [formData, setFormData] = useState({
     nome: '',
     descricao: '',
+    programId: '',
+    projectId: '',
     tipo: TipoAtividade.Outro,
     dataInicio: '',
     dataFim: '',
@@ -103,6 +110,8 @@ const ONGActivitiesPage: React.FC = () => {
       setFormData({
         nome: activity.nome,
         descricao: activity.descricao,
+        programId: activity.programId || '',
+        projectId: activity.projectId || '',
         tipo: activity.tipo,
         dataInicio: toLocalDateString(activity.dataInicio),
         dataFim: toLocalDateString(activity.dataFim),
@@ -123,6 +132,8 @@ const ONGActivitiesPage: React.FC = () => {
       setFormData({
         nome: '',
         descricao: '',
+        programId: '',
+        projectId: '',
         tipo: TipoAtividade.Outro,
         dataInicio: '',
         dataFim: '',
@@ -207,6 +218,11 @@ const ONGActivitiesPage: React.FC = () => {
     
     if (!formData.responsavel.trim()) {
       toast.error('Responsável pela atividade é obrigatório');
+      return false;
+    }
+    if ((!editingActivity || editingActivity.programId || editingActivity.projectId)
+      && !formData.programId && !formData.projectId) {
+      toast.error('Selecione um programa ou projeto para a atividade');
       return false;
     }
     
@@ -308,8 +324,11 @@ const ONGActivitiesPage: React.FC = () => {
     
     const matchesStatus = statusFilter === 'all' || a.status === statusFilter;
     const matchesType = typeFilter === 'all' || a.tipo === typeFilter;
+    const matchesLink = !linkFilter || (linkFilter.startsWith('program:')
+      ? a.programId === linkFilter.slice(8) || projects.some(project => project.id === a.projectId && project.programId === linkFilter.slice(8))
+      : a.projectId === linkFilter.slice(8));
     
-    return matchesSearch && matchesStatus && matchesType;
+    return matchesSearch && matchesStatus && matchesType && matchesLink;
   });
 
   const { paginatedItems, currentPage, totalPages, totalItems, pageSize, setCurrentPage, setPageSize } = usePagination(filteredActivities);
@@ -341,8 +360,7 @@ const ONGActivitiesPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando atividades...</p>
+          <LoadingState label="Carregando atividades..." />
         </div>
       </div>
     );
@@ -364,6 +382,7 @@ const ONGActivitiesPage: React.FC = () => {
       }
     >
         <div className="bg-white rounded-lg shadow p-6">
+          {linksError && <p role="alert" className="text-red-700 mb-4">Não foi possível carregar programas e projetos.</p>}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -418,6 +437,7 @@ const ONGActivitiesPage: React.FC = () => {
               </select>
             </div>
           </div>
+          <div className="mt-4"><ActivityLinkSelect value={linkFilter} onChange={setLinkFilter} programs={programs} projects={projects} label="Filtrar por programa ou projeto" emptyLabel="Todos os programas e projetos" disabled={linksError} /></div>
         </div>
       
 
@@ -425,36 +445,43 @@ const ONGActivitiesPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8">
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Atividade
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Programa ou projeto
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Data/Horário
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Voluntários
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {paginatedItems.map((activity) => (
-                  <tr key={activity.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                  <tr role="row" key={activity.id} className="hover:bg-gray-50">
+                    <td data-label="Atividade" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div className="text-sm font-medium text-gray-900">{activity.nome}</div>
                         <div className="text-sm text-gray-500">{activity.tipo} • {activity.local}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Programa ou projeto" role="cell" className="px-6 py-4 text-sm text-gray-700">
+                      {activity.programId ? `Programa: ${programs.find(item => item.id === activity.programId)?.name || 'Indisponível'}`
+                        : activity.projectId ? `Projeto: ${projects.find(item => item.id === activity.projectId)?.name || 'Indisponível'}` : 'Sem vínculo'}
+                    </td>
+                    <td data-label="Data/Horário" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div className="text-sm text-gray-900">
                           {activity.dataInicio.toLocaleDateString('pt-BR')}
@@ -464,7 +491,7 @@ const ONGActivitiesPage: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Voluntários" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
                         {activity.voluntariosConfirmados.length}/{activity.voluntariosNecessarios}
                       </div>
@@ -472,12 +499,12 @@ const ONGActivitiesPage: React.FC = () => {
                         {activity.beneficiarios} beneficiários
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(activity.status)}`}>
                         {activity.status.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
                         onClick={() => handleViewDetails(activity)}
                         className="text-indigo-600 hover:text-indigo-900 mr-4"
@@ -526,9 +553,9 @@ const ONGActivitiesPage: React.FC = () => {
       {showModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75" onClick={handleCloseModal}></div>
+            <div className="fixed inset-0 dialog-shade" onClick={handleCloseModal}></div>
             
-            <div className="relative bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="managed-dialog-surface relative bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
               <div className="px-6 py-4 border-b">
                 <h3 className="text-lg font-medium text-gray-900">
                   {editingActivity ? 'Editar Atividade' : 'Nova Atividade'}
@@ -536,6 +563,13 @@ const ONGActivitiesPage: React.FC = () => {
               </div>
               
               <div className="p-6 space-y-6">
+                <ActivityLinkSelect
+                  value={formData.programId ? 'program:' + formData.programId : formData.projectId ? 'project:' + formData.projectId : ''}
+                  onChange={value => setFormData(previous => ({ ...previous,
+                    programId: value.startsWith('program:') ? value.slice(8) : '',
+                    projectId: value.startsWith('project:') ? value.slice(8) : '' }))}
+                  programs={programs} projects={projects} label="Programa ou projeto vinculado" emptyLabel="Selecione um programa ou projeto" disabled={linksError}
+                />
                 {/* Basic Info */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -713,7 +747,7 @@ const ONGActivitiesPage: React.FC = () => {
                   <div className="mb-3">
                     <input
                       type="text"
-                      placeholder="🔍 Pesquisar voluntários por nome, email ou telefone..."
+                      placeholder="Pesquisar voluntários por nome, email ou telefone..."
                       value={volunteerSearchTerm}
                       onChange={(e) => setVolunteerSearchTerm(e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -868,9 +902,9 @@ const ONGActivitiesPage: React.FC = () => {
       {showDetailsModal && selectedActivity && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75" onClick={() => setShowDetailsModal(false)}></div>
+            <div className="fixed inset-0 dialog-shade" onClick={() => setShowDetailsModal(false)}></div>
             
-            <div className="relative bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="managed-dialog-surface relative bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
               <div className="px-6 py-4 border-b">
                 <h3 className="text-lg font-medium text-gray-900">
                   Detalhes da Atividade
@@ -1029,9 +1063,9 @@ const ONGActivitiesPage: React.FC = () => {
       {showReportModal && selectedActivity && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75" onClick={() => setShowReportModal(false)}></div>
+            <div className="fixed inset-0 dialog-shade" onClick={() => setShowReportModal(false)}></div>
             
-            <div className="relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="managed-dialog-surface relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <div className="px-6 py-4 border-b">
                 <h3 className="text-lg font-medium text-gray-900">
                   Relatório da Atividade: {selectedActivity.nome}
@@ -1101,6 +1135,20 @@ const ONGActivitiesPage: React.FC = () => {
                   </div>
                 </div>
 
+                <fieldset className="space-y-2 border rounded p-3">
+                  <legend>Relatório automático para os parceiros do vínculo</legend>
+                  <p>Compartilhe apenas resultados coletivos, sem nomes ou dados pessoais. Os campos abaixo serão disponibilizados ao salvar.</p>
+                  <label className="block">Resumo para parceiros<textarea className="block w-full border" maxLength={4000}
+                    value={reportData.resumoParceiros || ''} onChange={e => setReportData({ ...reportData, resumoParceiros: e.target.value })} /></label>
+                  <label className="block">Avaliação psicossocial coletiva<textarea className="block w-full border" maxLength={2000}
+                    value={reportData.avaliacaoColetiva || ''} onChange={e => setReportData({ ...reportData, avaliacaoColetiva: e.target.value })} /></label>
+                  {(['interesse','envolvimento'] as const).map(key => <label key={key} className="block">
+                    {key === 'interesse' ? 'Interesse' : 'Envolvimento'} da turma (1 mínimo a 5 máximo)
+                    <select className="block border" value={reportData[key] || 0} onChange={e => setReportData({ ...reportData, [key]: Number(e.target.value) })}>
+                      <option value={0}>Não avaliado</option>{[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}
+                    </select>
+                  </label>)}
+                </fieldset>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Resultados Obtidos

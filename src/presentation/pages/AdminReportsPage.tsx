@@ -1,3 +1,6 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Reports
 // System reports and analytics dashboard
 
@@ -121,7 +124,7 @@ export const AdminReportsPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para visualizar relatórios.</p>
         </div>
@@ -135,8 +138,9 @@ export const AdminReportsPage: React.FC = () => {
       subtitle="Análises e relatórios do sistema"
       actions={
         <>
-          <div className="flex space-x-3">
+          <div className="flex flex-wrap gap-3 min-w-0">
                         <select
+                          aria-label="Período do relatório"
                           value={selectedPeriod}
                           onChange={(e) => handlePeriodChange(e.target.value)}
                           disabled={loading}
@@ -155,14 +159,14 @@ export const AdminReportsPage: React.FC = () => {
                               disabled={loading}
                               className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                             >
-                              📄 Exportar PDF
+                              <InterfaceIcon name="fileText" /> Exportar PDF
                             </button>
                             <button
                               onClick={() => handleExportReport('excel')}
                               disabled={loading}
                               className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
                             >
-                              📊 Exportar Excel
+                              <InterfaceIcon name="chartNoAxesCombined" /> Exportar Excel
                             </button>
                           </>
                         )}
@@ -173,22 +177,7 @@ export const AdminReportsPage: React.FC = () => {
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-5">
           {/* Sidebar */}
           <div className="lg:col-span-3">
-            <nav className="space-y-1">
-              {reportTypes.map((report) => (
-                <button
-                  key={report.id}
-                  onClick={() => setSelectedReport(report.id)}
-                  className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                    selectedReport === report.id
-                      ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-400'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                  }`}
-                >
-                  <span className="mr-3 text-lg">{report.icon}</span>
-                  {report.label}
-                </button>
-              ))}
-            </nav>
+            <SectionTabs label="Categorias de relatórios" active={selectedReport} onChange={setSelectedReport} items={reportTypes} sidebar />
           </div>
 
           {/* Main Content */}
@@ -196,8 +185,7 @@ export const AdminReportsPage: React.FC = () => {
             {loading && (
               <div className="bg-white shadow rounded-lg p-12">
                 <div className="text-center">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                  <p className="text-gray-600">Carregando dados dos relatórios...</p>
+                  <LoadingState label="Carregando dados dos relatórios..." />
                 </div>
               </div>
             )}
@@ -205,7 +193,7 @@ export const AdminReportsPage: React.FC = () => {
             {!loading && !reportData && (
               <div className="bg-white shadow rounded-lg p-12">
                 <div className="text-center">
-                  <div className="text-6xl mb-4">⚠️</div>
+                  <div className="text-6xl mb-4"><InterfaceIcon name="triangleAlert" /></div>
                   <h4 className="text-lg font-medium text-gray-900 mb-2">Erro ao Carregar Dados</h4>
                   <p className="text-sm text-gray-500 mb-4">
                     Não foi possível carregar os dados dos relatórios.
@@ -214,7 +202,7 @@ export const AdminReportsPage: React.FC = () => {
                     onClick={loadReportData}
                     className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                   >
-                    🔄 Tentar Novamente
+                    <InterfaceIcon name="refreshCw" /> Tentar Novamente
                   </button>
                 </div>
               </div>
@@ -385,7 +373,7 @@ export const AdminReportsPage: React.FC = () => {
               <div className="bg-white shadow rounded-lg p-6">
                 <h3 className="text-lg font-medium text-gray-900 mb-4">Relatório Financeiro</h3>
                 <div className="text-center p-12">
-                  <div className="text-6xl mb-4">💰</div>
+                  <div className="text-6xl mb-4"><InterfaceIcon name="wallet" /></div>
                   <h4 className="text-lg font-medium text-gray-900 mb-2">Em Desenvolvimento</h4>
                   <p className="text-sm text-gray-500">
                     Relatórios financeiros serão implementados com integração ao sistema de contribuições e despesas.
@@ -406,14 +394,14 @@ export const AdminReportsPage: React.FC = () => {
                   onClick={handleScheduleReport}
                   className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                 >
-                  📅 Agendar Relatório
+                  <InterfaceIcon name="calendarDays" /> Agendar Relatório
                 </button>
                 <button
                   onClick={() => handleExportReport('pdf')}
                   disabled={loading}
                   className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                 >
-                  📧 Enviar por Email
+                  <InterfaceIcon name="mail" /> Enviar por Email
                 </button>
               </>
             )}
@@ -422,7 +410,7 @@ export const AdminReportsPage: React.FC = () => {
               disabled={loading}
               className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
             >
-              🔄 {loading ? 'Atualizando...' : 'Atualizar Dados'}
+              <InterfaceIcon name="refreshCw" /> {loading ? 'Atualizando...' : 'Atualizar Dados'}
             </button>
           </div>
         </div>

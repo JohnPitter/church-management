@@ -1,10 +1,17 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Modal } from '../components/common/Modal';
+import { LoadingState } from '../components/common/LoadingState';
+import { HeartHandshake } from 'lucide-react';
+import { ContentCover } from '../components/common/ContentCover';
 // Presentation Page - Projects
 // Projects listing and management page
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { httpsCallable } from 'firebase/functions';
+import { functions as projectFunctions } from '../../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { useSettings } from '../contexts/SettingsContext';
-import { Project, ProjectStatus, RegistrationStatus } from '@modules/content-management/projects/domain/entities/Project';
+import { Project, ProjectStatus, RegistrationStatus, PROJECT_CATEGORIES } from '@modules/content-management/projects/domain/entities/Project';
 import { FirebaseProjectRepository } from '@modules/content-management/projects/infrastructure/repositories/FirebaseProjectRepository';
 import { loggingService } from '@modules/shared-kernel/logging/infrastructure/services/LoggingService';
 import { format } from 'date-fns';
@@ -17,6 +24,7 @@ import PageShell from '../components/common/PageShell';
 export const ProjectsPage: React.FC = () => {
   const { currentUser, canCreateContent: _canCreateContent } = useAuth();
   const { settings } = useSettings();
+  const [totals, setTotals] = useState<Record<string, number>>({});
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -30,7 +38,7 @@ export const ProjectsPage: React.FC = () => {
   const projectRepository = useMemo(() => new FirebaseProjectRepository(), []);
 
   const statuses = ['all', 'planning', 'active', 'paused', 'completed', 'cancelled'];
-  const categories = ['all', 'Ação Social', 'Infraestrutura', 'Evangelismo', 'Educação', 'Juventude'];
+  const categories = ['all', ...PROJECT_CATEGORIES];
 
   // Load projects from Firebase on component mount
   useEffect(() => {
@@ -74,6 +82,20 @@ export const ProjectsPage: React.FC = () => {
     loadUserRegistrations();
   }, [currentUser, projectRepository]);
 
+  useEffect(() => {
+    let active = true;
+    const read = httpsCallable<object, { totals: Record<string, number> }>(projectFunctions, 'projectExecution');
+    async function loadTotals() {
+      const result = {};
+      for (let i = 0; i < projects.length; i += 100) {
+        const response = await read({ action: 'totals', ids: projects.slice(i, i + 100).map(p => p.id) });
+        Object.assign(result, response.data.totals);
+      }
+      if (active) setTotals(result);
+    }
+    loadTotals().catch(() => { if (active) setTotals({}); });
+    return () => { active = false; };
+  }, [projects, currentUser?.id]);
   const filteredProjects = projects.filter(project => {
     const matchesStatus = selectedStatus === 'all' || project.status === selectedStatus;
     const matchesCategory = selectedCategory === 'all' || project.category === selectedCategory;
@@ -149,7 +171,7 @@ export const ProjectsPage: React.FC = () => {
     setRegistrationLoading(project.id);
     
     try {
-      await projectRepository.createRegistration({
+      const createdRegistration = await projectRepository.createRegistration({
         projectId: project.id,
         userId: currentUser.id,
         userName: currentUser.email,
@@ -163,11 +185,11 @@ export const ProjectsPage: React.FC = () => {
       setUserRegistrations(prev => [...prev, project.id]);
 
       await loggingService.logDatabase('info', 'User registered for project', 
-        `User: ${currentUser.email}, Project: "${project.name}", Status: ${project.requiresApproval ? 'pending' : 'approved'}`, 
+        `User: ${currentUser.email}, Project: "${project.name}", Status: ${createdRegistration.status}`, 
         currentUser
       );
 
-      if (project.requiresApproval) {
+      if (createdRegistration.status === RegistrationStatus.Pending) {
         toast.success('Inscrição realizada com sucesso! Aguarde a aprovação do responsável pelo projeto.');
       } else {
         toast.success('Inscrição realizada e aprovada automaticamente!');
@@ -247,35 +269,17 @@ export const ProjectsPage: React.FC = () => {
         {/* Projects Grid */}
         {loading && projects.length === 0 && (
           <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
-            <p className="mt-2 text-sm text-gray-500">Carregando projetos...</p>
+            <LoadingState label="Carregando projetos..." />
           </div>
         )}
 
         {(!loading || projects.length > 0) && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {paginatedItems.map(project => (
-            <div key={project.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-              {project.imageURL && (
-                <img
-                  src={project.imageURL}
-                  alt={project.name}
-                  className="w-full h-48 object-cover rounded-t-lg"
-                />
-              )}
-              {!project.imageURL && (
-                <div className="w-full h-48 rounded-t-lg flex items-center justify-center theme-gradient">
-                  <div className="text-6xl text-white opacity-50">
-                    {project.category === 'Ação Social' && '🤝'}
-                    {project.category === 'Infraestrutura' && '🏗️'}
-                    {project.category === 'Evangelismo' && '📢'}
-                    {project.category === 'Educação' && '📚'}
-                    {project.category === 'Juventude' && '🎯'}
-                  </div>
-                </div>
-              )}
+            <div key={project.id} className="resource-card post-card">
+              <ContentCover src={project.imageURL} title={project.name} icon={HeartHandshake} />
               
-              <div className="p-6">
+              <div className="resource-content">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <span 
@@ -335,12 +339,12 @@ export const ProjectsPage: React.FC = () => {
                     {format(project.startDate, "dd/MM/yyyy")} - {format(project.endDate, "dd/MM/yyyy")}
                   </div>
 
-                  {project.budget && (
+                  {(totals[project.id] != null || !!project.budget) && (
                     <div className="flex items-center text-sm text-gray-600">
                       <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                       </svg>
-                      Orçamento: R$ {project.budget.toLocaleString('pt-BR')}
+                      {totals[project.id] != null ? 'Valor de execução' : 'Valor histórico'} · R$ {(totals[project.id] != null ? totals[project.id] / 100 : project.budget!).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </div>
                   )}
 
@@ -373,48 +377,47 @@ export const ProjectsPage: React.FC = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="pt-4 border-t border-gray-100 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <button 
-                      onClick={() => handleViewDetails(project)}
-                      className="text-sm font-medium hover:opacity-80"
-                      style={{ color: settings?.primaryColor || '#6366F1' }}
-                    >
-                      Ver detalhes
-                    </button>
-                    
-                    {currentUser && (project.status === ProjectStatus.Active || project.status === ProjectStatus.Planning) && (
-                      <div className="flex gap-2">
-                        {userRegistrations.includes(project.id) ? (
-                          <span className="bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-medium">
-                            ✓ Inscrito
-                          </span>
-                        ) : (
-                          <button 
-                            onClick={() => handleRegisterForProject(project)}
-                            disabled={registrationLoading === project.id}
-                            className="text-white px-4 py-2 rounded text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                            style={{ backgroundColor: settings?.primaryColor || '#6366F1' }}
-                          >
-                            {registrationLoading === project.id ? 'Inscrevendo...' : (
-                              project.requiresApproval ? 'Solicitar Participação' : 'Participar'
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  
-                  {/* Social Share Buttons */}
-                  <SocialShareButtons
-                    url={`${window.location.origin}/projects/${project.id}`}
-                    title={project.name}
-                    description={project.description}
-                    hashtags={['igreja', 'projeto', project.category.toLowerCase().replace(/\s+/g, '')]}
-                    imageUrl={project.imageURL}
-                    showText={false}
-                  />
+                <div className="resource-actions">
+                  <button
+                    onClick={() => handleViewDetails(project)}
+                    className="text-sm font-medium hover:opacity-80"
+                    style={{ color: settings?.primaryColor || '#6366F1' }}
+                  >
+                    Ver detalhes
+                  </button>
+
+                  {currentUser && (project.status === ProjectStatus.Active || project.status === ProjectStatus.Planning) && (
+                    <div className="flex gap-2">
+                      {userRegistrations.includes(project.id) ? (
+                        <span className="bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-medium">
+                          <InterfaceIcon name="check" /> Inscrito
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handleRegisterForProject(project)}
+                          disabled={registrationLoading === project.id}
+                          className="text-white px-4 py-2 rounded text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                          style={{ backgroundColor: settings?.primaryColor || '#6366F1' }}
+                        >
+                          {registrationLoading === project.id ? 'Inscrevendo...' : (
+                            project.requiresApproval ? 'Solicitar Participação' : 'Participar'
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
+
+                {/* Social Share Buttons */}
+                <SocialShareButtons
+                  url={`${window.location.origin}/projects/${project.id}`}
+                  title={project.name}
+                  description={project.description}
+                  hashtags={['igreja', 'projeto', project.category.toLowerCase().replace(/\s+/g, '')]}
+                  imageUrl={project.imageURL}
+                  className="resource-share"
+                  showText={false}
+                />
               </div>
             </div>
             ))}
@@ -460,163 +463,142 @@ export const ProjectsPage: React.FC = () => {
 
       {/* Project Details Modal */}
       {showDetailsModal && selectedProject && (
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              {/* Modal Header */}
-              <div className="flex justify-between items-start mb-6">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                    {selectedProject.name}
-                  </h2>
-                  <div className="flex gap-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                      {selectedProject.category}
-                    </span>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(selectedProject.status)}`}>
-                      {getStatusText(selectedProject.status)}
-                    </span>
+        <Modal title={selectedProject.name} size="xl" onClose={closeDetailsModal}>
+          <div className="project-detail-badges">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+              {selectedProject.category}
+            </span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(selectedProject.status)}`}>
+              {getStatusText(selectedProject.status)}
+            </span>
+          </div>
+          {/* Project Image */}
+          {selectedProject.imageURL && (
+            <img
+              src={selectedProject.imageURL}
+              alt={selectedProject.name}
+              className="w-full h-64 object-cover rounded-lg mb-6"
+            />
+          )}
+
+          {/* Project Description */}
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Descrição</h3>
+            <p className="text-gray-600 whitespace-pre-wrap">{selectedProject.description}</p>
+          </div>
+
+          {/* Project Details */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Detalhes do Projeto</h3>
+              <dl className="space-y-2">
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Data de Início:</dt>
+                  <dd className="text-gray-900 font-medium">
+                    {format(selectedProject.startDate, 'dd/MM/yyyy')}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Data de Término:</dt>
+                  <dd className="text-gray-900 font-medium">
+                    {format(selectedProject.endDate, 'dd/MM/yyyy')}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Responsável:</dt>
+                  <dd className="text-gray-900 font-medium">{selectedProject.responsible}</dd>
+                </div>
+                {(totals[selectedProject.id] != null || !!selectedProject.budget) && (
+                  <div className="flex justify-between">
+                    <dt className="text-gray-600">{totals[selectedProject.id] != null ? 'Valor de execução' : 'Valor histórico'}</dt>
+                    <dd className="text-gray-900 font-medium">
+                      R$ {(totals[selectedProject.id] != null ? totals[selectedProject.id] / 100 : selectedProject.budget!).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </dd>
                   </div>
-                </div>
-                <button
-                  onClick={closeDetailsModal}
-                  className="text-gray-400 hover:text-gray-500"
-                >
-                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Project Image */}
-              {selectedProject.imageURL && (
-                <img
-                  src={selectedProject.imageURL}
-                  alt={selectedProject.name}
-                  className="w-full h-64 object-cover rounded-lg mb-6"
-                />
-              )}
-
-              {/* Project Description */}
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Descrição</h3>
-                <p className="text-gray-600 whitespace-pre-wrap">{selectedProject.description}</p>
-              </div>
-
-              {/* Project Details */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Detalhes do Projeto</h3>
-                  <dl className="space-y-2">
-                    <div className="flex justify-between">
-                      <dt className="text-gray-600">Data de Início:</dt>
-                      <dd className="text-gray-900 font-medium">
-                        {format(selectedProject.startDate, 'dd/MM/yyyy')}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-gray-600">Data de Término:</dt>
-                      <dd className="text-gray-900 font-medium">
-                        {format(selectedProject.endDate, 'dd/MM/yyyy')}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-gray-600">Responsável:</dt>
-                      <dd className="text-gray-900 font-medium">{selectedProject.responsible}</dd>
-                    </div>
-                    {selectedProject.budget && (
-                      <div className="flex justify-between">
-                        <dt className="text-gray-600">Orçamento:</dt>
-                        <dd className="text-gray-900 font-medium">
-                          R$ {selectedProject.budget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                        </dd>
-                      </div>
-                    )}
-                    <div className="flex justify-between">
-                      <dt className="text-gray-600">Inscrição:</dt>
-                      <dd className="text-gray-900 font-medium">
-                        {selectedProject.requiresApproval ? 'Requer aprovação' : 'Livre'}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-
-                {/* Objectives */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Objetivos</h3>
-                  <ul className="space-y-1 text-gray-600">
-                    {selectedProject.objectives.map((objective: string, index: number) => (
-                      <li key={index} className="flex items-start">
-                        <span className="text-indigo-600 mr-2">•</span>
-                        {objective}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Progress Bar (for active projects) */}
-              {selectedProject.status === ProjectStatus.Active && (
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Progresso do Projeto</h3>
-                  <div className="bg-gray-200 rounded-full h-3">
-                    <div
-                      className="bg-indigo-600 h-3 rounded-full transition-all duration-300"
-                      style={{ width: `${getProgressPercentage(selectedProject)}%` }}
-                    ></div>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {getProgressPercentage(selectedProject)}% concluído
-                  </p>
-                </div>
-              )}
-
-              {/* Social Share Buttons in Modal */}
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Compartilhar Projeto</h3>
-                <SocialShareButtons
-                  url={`${window.location.origin}/projects/${selectedProject.id}`}
-                  title={selectedProject.name}
-                  description={selectedProject.description}
-                  hashtags={['igreja', 'projeto', selectedProject.category.toLowerCase().replace(/\s+/g, '')]}
-                  imageUrl={selectedProject.imageURL}
-                  showText={true}
-                />
-              </div>
-
-
-              {/* Action Buttons */}
-              <div className="flex justify-end gap-3">
-                <button
-                  onClick={closeDetailsModal}
-                  className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
-                >
-                  Fechar
-                </button>
-                {currentUser && (selectedProject.status === ProjectStatus.Active || selectedProject.status === ProjectStatus.Planning) && (
-                  <>
-                    {userRegistrations.includes(selectedProject.id) ? (
-                      <span className="px-4 py-2 bg-green-100 text-green-800 rounded-md font-medium">
-                        ✓ Você está inscrito
-                      </span>
-                    ) : (
-                      <button 
-                        onClick={() => handleRegisterForProject(selectedProject)}
-                        disabled={registrationLoading === selectedProject.id}
-                        className="px-4 py-2 text-white rounded-md hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{ backgroundColor: settings?.primaryColor || '#6366F1' }}
-                      >
-                        {registrationLoading === selectedProject.id ? 'Inscrevendo...' : (
-                          selectedProject.requiresApproval ? 'Solicitar Participação' : 'Participar do Projeto'
-                        )}
-                      </button>
-                    )}
-                  </>
                 )}
-              </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Inscrição:</dt>
+                  <dd className="text-gray-900 font-medium">
+                    {selectedProject.requiresApproval ? 'Requer aprovação' : 'Livre'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Objectives */}
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Objetivos</h3>
+              <ul className="space-y-1 text-gray-600">
+                {selectedProject.objectives.map((objective: string, index: number) => (
+                  <li key={index} className="flex items-start">
+                    <span className="text-indigo-600 mr-2">•</span>
+                    {objective}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
+
+          {/* Progress Bar (for active projects) */}
+          {selectedProject.status === ProjectStatus.Active && (
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Progresso do Projeto</h3>
+              <div className="bg-gray-200 rounded-full h-3">
+                <div
+                  className="bg-indigo-600 h-3 rounded-full transition-all duration-300"
+                  style={{ width: `${getProgressPercentage(selectedProject)}%` }}
+                ></div>
+              </div>
+              <p className="text-sm text-gray-600 mt-1">
+                {getProgressPercentage(selectedProject)}% concluído
+              </p>
+            </div>
+          )}
+
+          {/* Social Share Buttons in Modal */}
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Compartilhar Projeto</h3>
+            <SocialShareButtons
+              url={`${window.location.origin}/projects/${selectedProject.id}`}
+              title={selectedProject.name}
+              description={selectedProject.description}
+              hashtags={['igreja', 'projeto', selectedProject.category.toLowerCase().replace(/\s+/g, '')]}
+              imageUrl={selectedProject.imageURL}
+              showText={true}
+            />
+          </div>
+
+
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={closeDetailsModal}
+              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Fechar
+            </button>
+            {currentUser && (selectedProject.status === ProjectStatus.Active || selectedProject.status === ProjectStatus.Planning) && (
+              <>
+                {userRegistrations.includes(selectedProject.id) ? (
+                  <span className="px-4 py-2 bg-green-100 text-green-800 rounded-md font-medium">
+                    <InterfaceIcon name="check" /> Você está inscrito
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => handleRegisterForProject(selectedProject)}
+                    disabled={registrationLoading === selectedProject.id}
+                    className="px-4 py-2 text-white rounded-md hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{ backgroundColor: settings?.primaryColor || '#6366F1' }}
+                  >
+                    {registrationLoading === selectedProject.id ? 'Inscrevendo...' : (
+                      selectedProject.requiresApproval ? 'Solicitar Participação' : 'Participar do Projeto'
+                    )}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </Modal>
       )}
     
     </PageShell>

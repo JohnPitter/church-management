@@ -163,8 +163,7 @@ describe('AboutPage', () => {
     it('should display value icons', () => {
       renderAboutPage();
 
-      // Icons are emojis in the component - checking that icon divs exist
-      const iconDivs = document.querySelectorAll('.text-4xl.mb-4');
+      const iconDivs = document.querySelectorAll('.institutional-symbol svg.lucide');
       expect(iconDivs.length).toBeGreaterThanOrEqual(6);
     });
   });
@@ -278,7 +277,7 @@ describe('AboutPage', () => {
     it('should have gradient hero section', () => {
       renderAboutPage();
 
-      const heroSection = document.querySelector('.bg-gradient-to-br');
+      const heroSection = document.querySelector('.institutional-header');
       expect(heroSection).toBeInTheDocument();
     });
 
@@ -302,7 +301,7 @@ describe('AboutPage', () => {
     it('should have value cards with shadow', () => {
       renderAboutPage();
 
-      const valueCards = document.querySelectorAll('.shadow-md');
+      const valueCards = document.querySelectorAll('.institutional-panel');
       expect(valueCards.length).toBeGreaterThan(0);
     });
   });
@@ -370,7 +369,7 @@ describe('AboutPage', () => {
     it('should have hover effects on value cards', () => {
       renderAboutPage();
 
-      const hoverElements = document.querySelectorAll('.hover\\:shadow-lg');
+      const hoverElements = document.querySelectorAll('.institutional-panel.hover\\:shadow-md');
       expect(hoverElements.length).toBeGreaterThan(0);
     });
 

@@ -506,7 +506,7 @@ describe('AdminEventsManagementPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
         await waitFor(() => {
-          expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+          expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
         });
       });
 
@@ -520,7 +520,7 @@ describe('AdminEventsManagementPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
         await waitFor(() => {
-          expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+          expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
         });
 
         fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
@@ -540,7 +540,7 @@ describe('AdminEventsManagementPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
         await waitFor(() => {
-          expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+          expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
         });
 
         // Try to submit without filling required fields
@@ -580,7 +580,7 @@ describe('AdminEventsManagementPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
         await waitFor(() => {
-          expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+          expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
         });
 
         // Fill in form
@@ -937,7 +937,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       // Fill location but not title
@@ -961,7 +961,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       // Fill title but not location
@@ -1182,7 +1182,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const titleInput = screen.getByPlaceholderText('Ex: Culto Dominical');
@@ -1231,7 +1231,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const titleInput = screen.getByPlaceholderText('Ex: Culto Dominical');
@@ -1282,7 +1282,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const titleInput = screen.getByPlaceholderText('Ex: Culto Dominical');
@@ -1448,7 +1448,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const titleInput = screen.getByPlaceholderText('Ex: Culto Dominical');
@@ -1477,7 +1477,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const categorySelects = screen.getAllByRole('combobox');
@@ -1501,7 +1501,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const maxParticipantsInput = screen.getByPlaceholderText('Deixe vazio para ilimitado');
@@ -1620,7 +1620,7 @@ describe('AdminEventsManagementPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Evento/i }));
 
       await waitFor(() => {
-        expect(screen.getByText('Novo Evento')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Novo Evento' })).toBeInTheDocument();
       });
 
       const titleInput = screen.getByPlaceholderText('Ex: Culto Dominical');

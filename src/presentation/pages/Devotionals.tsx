@@ -1,73 +1,47 @@
+import { ArrowLeft, BookOpen } from 'lucide-react';
+import { EmptyState } from '../components/common/EmptyState';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import PageShell from '../components/common/PageShell';
+import { ContentCover } from '../components/common/ContentCover';
 // Presentation Page - Public Devotionals
 // Public page for viewing and reading devotionals
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useSettings } from '../contexts/SettingsContext';
 import { format as formatDate } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   Devotional,
   DevotionalCategory
 } from '@modules/church-management/devotionals/domain/entities/Devotional';
-import { 
-  devotionalService, 
-  DevotionalFilters
-} from '@modules/church-management/devotionals/application/services/DevotionalService';
+import { devotionalService } from '@modules/church-management/devotionals/application/services/DevotionalService';
 import SocialShareButtons from '../components/SocialShareButtons';
 import toast from 'react-hot-toast';
-import { usePagination } from '../hooks/usePagination';
+import { useDevotionalList } from '../hooks/useDevotionalList';
 import { Pagination } from '../components/common/Pagination';
 
 export const Devotionals: React.FC = () => {
   const { currentUser } = useAuth();
-  const { settings } = useSettings();
-  const [loading, setLoading] = useState(true);
-  const [devotionals, setDevotionals] = useState<Devotional[]>([]);
   const [todaysDevotional, setTodaysDevotional] = useState<Devotional | null>(null);
   const [categories, setCategories] = useState<DevotionalCategory[]>([]);
   const [selectedDevotional, setSelectedDevotional] = useState<Devotional | null>(null);
-  const [filters, setFilters] = useState<DevotionalFilters>({ isPublished: true });
-  const [hasMore, setHasMore] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'reading'>('list');
 
   const {
     currentPage, pageSize, totalItems, totalPages, paginatedItems: paginatedDevotionals,
-    setCurrentPage, setPageSize
-  } = usePagination(devotionals, { initialPageSize: 12 });
+    setCurrentPage, setPageSize, loading, loadingMore, hasMore, error, loadMore, refresh, categoryId, setCategoryId
+  } = useDevotionalList();
 
   useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters]);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      // Load today's devotional
-      const todaysDev = await devotionalService.getTodaysDevotional();
-      setTodaysDevotional(todaysDev);
-
-      // Load devotionals
-      const { devotionals: devotionalsData, hasMore: more } = await devotionalService.getDevotionals(filters, 12);
-      setDevotionals(devotionalsData);
-      setHasMore(more);
-
-      // Load categories
-      const categoriesData = await devotionalService.getCategories();
-      setCategories(categoriesData);
-    } catch (error) {
-      console.error('Error loading data:', error);
-      // If index is building, show empty results instead of error
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      if (errorMessage && errorMessage.includes('index')) {
-        setDevotionals([]);
-        setCategories([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+    let active = true;
+    devotionalService.getCategories()
+      .then(data => { if (active) setCategories(data); })
+      .catch(error => console.error('Erro ao buscar categorias de devocionais', error));
+    devotionalService.getTodaysDevotional()
+      .then(data => { if (active) setTodaysDevotional(data); })
+      .catch(error => console.error('Erro ao buscar devocional de hoje', error));
+    return () => { active = false; };
+  }, []);
 
   const handleReadDevotional = async (devotional: Devotional) => {
     setSelectedDevotional(devotional);
@@ -89,7 +63,7 @@ export const Devotionals: React.FC = () => {
 
     try {
       await devotionalService.toggleLike(devotionalId, currentUser.id);
-      await loadData();
+      await refresh();
     } catch (error) {
       console.error('Error toggling like:', error);
     }
@@ -103,7 +77,7 @@ export const Devotionals: React.FC = () => {
 
     try {
       await devotionalService.toggleBookmark(devotionalId, currentUser.id);
-      await loadData();
+      await refresh();
     } catch (error) {
       console.error('Error toggling bookmark:', error);
     }
@@ -128,15 +102,10 @@ export const Devotionals: React.FC = () => {
     if (!todaysDevotional) return null;
 
     return (
-      <div 
-        className="rounded-lg p-8 text-white mb-8"
-        style={{
-          background: `linear-gradient(to right, ${settings?.primaryColor || '#6366F1'}, ${settings?.secondaryColor || '#8B5CF6'})`
-        }}
-      >
+      <section className="devotional-feature">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-2 mb-4">
-            <span className="text-2xl">✨</span>
+            <span className="modern-icon"><InterfaceIcon name="sparkles" /></span>
             <h2 className="text-xl font-semibold">Devocional de Hoje</h2>
           </div>
           
@@ -144,36 +113,35 @@ export const Devotionals: React.FC = () => {
           
           <div className="mb-6">
             <p className="text-lg font-medium mb-2">
-              📖 {todaysDevotional.bibleReference}
+              <InterfaceIcon name="bookOpen" /> {todaysDevotional.bibleReference}
             </p>
-            <p className="text-white text-opacity-90 italic">
+            <p className="devotional-verse italic">
               "{todaysDevotional.bibleVerse}"
             </p>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 text-sm text-white text-opacity-80">
+          <div className="devotional-actions">
+            <div className="devotional-meta">
               <span>Por {todaysDevotional.author}</span>
-              <span>⏱️ {todaysDevotional.readingTime} min de leitura</span>
+              <span><InterfaceIcon name="timer" /> {todaysDevotional.readingTime} min de leitura</span>
             </div>
             
             <button
               onClick={() => handleReadDevotional(todaysDevotional)}
-              className="px-6 py-3 bg-white text-indigo-600 rounded-lg hover:bg-gray-100 font-medium transition-colors"
+              className="screen-primary"
             >
               Ler Devocional
             </button>
           </div>
         </div>
-      </div>
+      </section>
     );
   };
 
   const renderDevotionalsList = () => {
     if (loading) {
       return (
-        <div className="space-y-8">
-          {/* Grid Skeleton */}
+        <div role="status" aria-label="Carregando devocionais" className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="animate-pulse">
@@ -193,15 +161,19 @@ export const Devotionals: React.FC = () => {
       );
     }
 
-    if (devotionals.length === 0) {
+    if (error) {
       return (
-        <div className="text-center py-12">
-          <div className="text-6xl mb-4">📖</div>
-          <h3 className="text-xl font-medium text-gray-900 mb-2">Nenhum devocional encontrado</h3>
-          <p className="text-gray-600">
-            Não há devocionais disponíveis no momento. Volte em breve para mais conteúdo.
-          </p>
+        <div role="alert" className="text-center py-6">
+          <p className="mb-4">Não foi possível carregar os devocionais.</p>
+          <button className="screen-primary" onClick={refresh}>Tentar novamente</button>
         </div>
+      );
+    }
+
+    if (!totalItems) {
+      return (
+        <EmptyState icon={BookOpen} title="Nenhum devocional encontrado"
+          description={categoryId ? "Não há publicações nesta categoria. Selecione outra ou escolha Todos." : "Não há devocionais disponíveis no momento. Volte em breve para mais conteúdo."} />
       );
     }
 
@@ -213,28 +185,19 @@ export const Devotionals: React.FC = () => {
           const isBookmarked = currentUser && devotional.bookmarks.includes(currentUser.id);
 
           return (
-            <article key={devotional.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-              {devotional.imageUrl && (
-                <img 
-                  src={devotional.imageUrl} 
-                  alt={devotional.title}
-                  className="w-full h-48 object-cover rounded-t-lg"
-                />
-              )}
-              {!devotional.imageUrl && (
-                <div className="w-full h-48 rounded-t-lg theme-gradient"></div>
-              )}
+            <article key={devotional.id} className="resource-card post-card">
+              <ContentCover src={devotional.imageUrl} title={devotional.title} />
               
-              <div className="p-6">
-                <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <span className="text-indigo-600 font-medium flex items-center gap-1">
-                    <span>{devotional.category.icon}</span>
+              <div className="resource-content">
+                <div className="devotional-meta mb-2">
+                  <span className="post-category">
+                    <span><InterfaceIcon name={devotional.category.icon} /></span>
                     {devotional.category.name}
                   </span>
                   <span>•</span>
                   <span>{formatDate(devotional.publishDate, "dd/MM")}</span>
                   <span>•</span>
-                  <span>⏱️ {devotional.readingTime} min</span>
+                  <span><InterfaceIcon name="timer" /> {devotional.readingTime} min</span>
                 </div>
                 
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">
@@ -242,26 +205,28 @@ export const Devotionals: React.FC = () => {
                 </h3>
                 
                 <p className="text-sm text-gray-600 mb-3 font-medium">
-                  📖 {devotional.bibleReference}
+                  <InterfaceIcon name="bookOpen" /> {devotional.bibleReference}
                 </p>
                 
                 <p className="text-gray-600 line-clamp-2 mb-4">
                   {devotional.content}
                 </p>
                 
-                <div className="flex items-center justify-between mb-3">
+                <div className="resource-actions">
                   <span className="text-sm text-gray-500">
                     Por {devotional.author}
                   </span>
-                  <div className="flex items-center gap-3 text-sm">
+                  <div className="devotional-meta">
                     <button
                       onClick={() => handleLike(devotional.id)}
+                      aria-label="Curtir"
+                      aria-pressed={Boolean(isLiked)}
                       className={`flex items-center gap-1 ${
                         isLiked ? 'text-red-600' : 'text-gray-500 hover:text-red-600'
                       } transition-colors`}
                     >
                       <span>
-                        {isLiked ? '❤️' : '🤍'} {devotional.likes.length}
+                        <InterfaceIcon name="heart" filled={Boolean(isLiked)} /> {devotional.likes.length}
                       </span>
                     </button>
                     
@@ -270,14 +235,15 @@ export const Devotionals: React.FC = () => {
                       className={`${
                         isBookmarked ? 'text-indigo-600' : 'text-gray-500 hover:text-indigo-600'
                       } transition-colors`}
+                      aria-pressed={Boolean(isBookmarked)}
                       title={isBookmarked ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                     >
-                      {isBookmarked ? '🔖' : '📖'}
+                      <InterfaceIcon name="bookmark" filled={Boolean(isBookmarked)} />
                     </button>
                     
                     <button
                       onClick={() => handleReadDevotional(devotional)}
-                      className="text-indigo-600 hover:text-indigo-800 font-medium"
+                      className="post-read"
                     >
                       Ler mais
                     </button>
@@ -290,7 +256,7 @@ export const Devotionals: React.FC = () => {
                   description={devotional.content.slice(0, 200)}
                   hashtags={['devocional', 'fé', 'igreja', ...devotional.tags]}
                   imageUrl={devotional.imageUrl}
-                  className="border-t pt-4"
+                  className="resource-share"
                   showText={false}
                 />
               </div>
@@ -300,19 +266,18 @@ export const Devotionals: React.FC = () => {
       </div>
 
       {/* Pagination */}
-      {devotionals.length > 0 && (
-        <div className="mt-8">
+      <div className="mt-8">
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
             totalItems={totalItems}
             pageSize={pageSize}
+            pageSizeOptions={[12, 24, 48]}
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}
-            itemLabel="devocionais"
+            itemLabel={totalItems === 1 ? 'devocional' : 'devocionais'}
           />
-        </div>
-      )}
+      </div>
       </>
     );
   };
@@ -330,36 +295,36 @@ export const Devotionals: React.FC = () => {
             setViewMode('list');
             setSelectedDevotional(null);
           }}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
+          className="post-read mb-5"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ArrowLeft size={18} aria-hidden="true" />
           Voltar para lista
         </button>
 
-        <article className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+        <article className="devotional-reading post-card">
           {/* Header */}
           <header className="mb-8">
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-2xl">{selectedDevotional.category.icon}</span>
+              <span className="text-2xl"><InterfaceIcon name={selectedDevotional.category.icon} /></span>
               <span className="text-gray-600">{selectedDevotional.category.name}</span>
             </div>
             
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">
+            <h1 className="devotional-reading-title">
               {selectedDevotional.title}
             </h1>
             
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <div className="flex items-center gap-4">
+            <div className="devotional-actions">
+              <div className="devotional-meta">
                 <span>Por {selectedDevotional.author}</span>
                 <span>{formatDate(selectedDevotional.publishDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
-                <span>⏱️ {selectedDevotional.readingTime} min</span>
+                <span><InterfaceIcon name="timer" /> {selectedDevotional.readingTime} min</span>
               </div>
               
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => handleLike(selectedDevotional.id)}
+                  aria-label="Curtir"
+                  aria-pressed={Boolean(isLiked)}
                   className={`flex items-center gap-1 ${
                     isLiked ? 'text-red-600' : 'text-gray-500 hover:text-red-600'
                   } transition-colors`}
@@ -375,6 +340,7 @@ export const Devotionals: React.FC = () => {
                   className={`flex items-center gap-1 ${
                     isBookmarked ? 'text-indigo-600' : 'text-gray-500 hover:text-indigo-600'
                   } transition-colors`}
+                  aria-pressed={Boolean(isBookmarked)}
                   title={isBookmarked ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                 >
                   <svg className="w-5 h-5" fill={isBookmarked ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
@@ -386,11 +352,11 @@ export const Devotionals: React.FC = () => {
           </header>
 
           {/* Bible Verse */}
-          <div className="bg-indigo-50 p-6 rounded-lg border border-indigo-200 mb-8">
-            <h2 className="font-semibold text-indigo-900 mb-2">
-              📖 {selectedDevotional.bibleReference}
+          <div className="devotional-panel devotional-quote">
+            <h2 className="font-semibold mb-2">
+              <InterfaceIcon name="bookOpen" /> {selectedDevotional.bibleReference}
             </h2>
-            <p className="text-indigo-800 italic text-lg">
+            <p className="devotional-verse italic">
               "{selectedDevotional.bibleVerse}"
             </p>
           </div>
@@ -401,7 +367,7 @@ export const Devotionals: React.FC = () => {
               <img 
                 src={selectedDevotional.imageUrl} 
                 alt={selectedDevotional.title}
-                className="w-full h-96 object-cover"
+                className="w-full max-h-96 object-cover"
               />
             </div>
           )}
@@ -414,30 +380,30 @@ export const Devotionals: React.FC = () => {
           </div>
 
           {/* Reflection */}
-          <div className="bg-yellow-50 p-6 rounded-lg border border-yellow-200 mb-8">
-            <h3 className="text-xl font-semibold text-yellow-900 mb-3">
-              💭 Reflexão
+          <div className="devotional-panel">
+            <h3 className="text-xl font-semibold mb-3">
+              <InterfaceIcon name="messageCircle" /> Reflexão
             </h3>
-            <p className="text-yellow-800 whitespace-pre-wrap">
+            <p className="whitespace-pre-wrap">
               {selectedDevotional.reflection}
             </p>
           </div>
 
           {/* Prayer */}
-          <div className="bg-purple-50 p-6 rounded-lg border border-purple-200 mb-8">
-            <h3 className="text-xl font-semibold text-purple-900 mb-3">
-              🙏 Oração
+          <div className="devotional-panel">
+            <h3 className="text-xl font-semibold mb-3">
+              <InterfaceIcon name="handHeart" /> Oração
             </h3>
-            <p className="text-purple-800 whitespace-pre-wrap">
+            <p className="whitespace-pre-wrap">
               {selectedDevotional.prayer}
             </p>
           </div>
 
           {/* Audio Player */}
           {selectedDevotional.audioUrl && (
-            <div className="bg-gray-50 p-6 rounded-lg mb-8">
+            <div className="devotional-panel">
               <h3 className="text-lg font-semibold text-gray-700 mb-3">
-                🎧 Ouvir este Devocional
+                <InterfaceIcon name="headphones" /> Ouvir este Devocional
               </h3>
               <audio controls className="w-full">
                 <source src={selectedDevotional.audioUrl} type="audio/mpeg" />
@@ -462,7 +428,7 @@ export const Devotionals: React.FC = () => {
           {/* Social Share Buttons */}
           <div className="mb-8">
             <h3 className="text-lg font-semibold text-gray-700 mb-3">
-              🔄 Compartilhar este Devocional
+              <InterfaceIcon name="refreshCw" /> Compartilhar este Devocional
             </h3>
             <SocialShareButtons
               url={`${window.location.origin}/devotionals/${selectedDevotional.id}`}
@@ -479,9 +445,9 @@ export const Devotionals: React.FC = () => {
             <div className="border-t border-gray-200 pt-6">
               <button
                 onClick={handleMarkAsRead}
-                className="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition-colors"
+                className="screen-primary"
               >
-                ✓ Marcar como Lido
+                <InterfaceIcon name="check" /> Marcar como Lido
               </button>
             </div>
           )}
@@ -491,69 +457,41 @@ export const Devotionals: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Devocionais</h1>
-              <p className="mt-1 text-sm text-gray-600">
-                Fortaleça sua fé com reflexões diárias da Palavra de Deus
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell title="Devocionais" subtitle="Fortaleça sua fé com reflexões diárias da Palavra de Deus">
         {viewMode === 'list' ? (
           <>
 
             {/* Today's Devotional */}
             {renderTodaysDevotional()}
 
-            {/* Category Filter */}
-            <div className="mb-8">
-              <div className="flex flex-wrap gap-2">
+            <div className="category-filters mb-8 text-sm" role="group" aria-label="Categorias de devocionais">
+              <button onClick={() => setCategoryId(undefined)} aria-pressed={!categoryId}>
+                Todos
+              </button>
+              {categories.map(category => (
                 <button
-                  onClick={() => setFilters({ isPublished: true })}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    !filters.categoryId
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-100'
-                  }`}
+                  key={category.id}
+                  onClick={() => setCategoryId(category.id)}
+                  aria-pressed={categoryId === category.id}
                 >
-                  Todos
+                  <InterfaceIcon name={category.icon} />
+                  {category.name}
                 </button>
-                {categories.map(category => (
-                  <button
-                    key={category.id}
-                    onClick={() => setFilters({ ...filters, categoryId: category.id })}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${
-                      filters.categoryId === category.id
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    <span>{category.icon}</span>
-                    {category.name}
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
 
-            {/* Devotionals List */}
             {renderDevotionalsList()}
 
             {/* Load More */}
             {hasMore && (
               <div className="text-center mt-8">
                 <button
-                  onClick={() => {/* Implement load more */}}
-                  className="px-6 py-3 bg-white text-indigo-600 border border-indigo-600 rounded-lg hover:bg-indigo-50 font-medium transition-colors"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  aria-busy={loadingMore}
+                  className="screen-primary"
                 >
-                  Carregar Mais
+                  {loadingMore ? 'Carregando…' : 'Carregar Mais'}
                 </button>
               </div>
             )}
@@ -561,7 +499,6 @@ export const Devotionals: React.FC = () => {
         ) : (
           renderReadingView()
         )}
-      </div>
-    </div>
+    </PageShell>
   );
 };

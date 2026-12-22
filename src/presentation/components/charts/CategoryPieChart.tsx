@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Financial Chart Component - Category Distribution Pie Chart
 // Displays pie chart showing expense/income distribution by categories
 
@@ -157,7 +158,7 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
       <div className={`bg-white rounded-lg shadow p-6 ${className}`}>
         <div className="flex flex-col items-center justify-center h-80">
           <div className="text-4xl mb-4">
-            {type === 'income' ? '💰' : '💸'}
+            {type === 'income' ? <><InterfaceIcon name="wallet" /></> : <><InterfaceIcon name="banknote" /></>}
           </div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">{title}</h3>
           <p className="text-sm text-gray-500 text-center">

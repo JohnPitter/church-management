@@ -124,6 +124,8 @@ export interface AtividadeONG {
   id: string;
   nome: string;
   descricao: string;
+  programId?: string;
+  projectId?: string;
   tipo: TipoAtividade;
   dataInicio: Date;
   dataFim: Date;
@@ -175,6 +177,10 @@ export interface RecursoAtividade {
 }
 
 export interface RelatorioAtividade {
+  resumoParceiros?: string;
+  avaliacaoColetiva?: string;
+  interesse?: number;
+  envolvimento?: number;
   voluntariosPresentes: string[];
   horasRealizadas: number;
   beneficiariosAtendidos: number;

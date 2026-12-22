@@ -1,3 +1,4 @@
+import { LoadingState } from '../common/LoadingState';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { PedagogyOrganization } from '@modules/pedagogy/domain/entities/Pedagogy';
@@ -29,7 +30,7 @@ export default function EvaluationReportPanel({ organization, instrument }: Prop
       <button disabled={loading || !(report?.totalRecords ?? report?.records.length) || exporting || detailsLoading} onClick={() => void exportReport('pdf')} className="rounded bg-sky-600 px-4 py-2 text-sm text-white disabled:opacity-50">Exportar PDF</button>
       <button disabled={loading || !(report?.totalRecords ?? report?.records.length) || exporting || detailsLoading} onClick={() => void exportReport('word')} className="rounded border border-sky-600 px-4 py-2 text-sm text-sky-700 disabled:opacity-50">Exportar Word</button>
     </div>
-    {loading && <p role="status">Carregando avaliações...</p>}
+    {loading && <LoadingState label="Carregando avaliações..." />}
     {error && <div role="alert"><p className="text-red-700">{error}</p><button className="underline" onClick={retry}>Tentar novamente</button></div>}
     {!loading && report && <>
       <EvaluationEvolution report={report} instrument={instrument} />
@@ -37,7 +38,7 @@ export default function EvaluationReportPanel({ organization, instrument }: Prop
         <h3 className="font-semibold">Avaliações e acompanhamento qualitativo</h3>
         {(report.totalRecords ?? report.records.length) ? <>
           <p className="text-sm text-gray-600">O histórico detalhado é carregado somente quando solicitado para manter o relatório rápido.</p>
-          <button disabled={detailsLoading} onClick={() => void loadDetails().catch(cause => toast.error(cause instanceof Error ? cause.message : 'Erro ao carregar o histórico'))} className="rounded border border-sky-600 px-4 py-2 text-sm text-sky-700 disabled:opacity-50">{detailsLoading ? 'Carregando histórico...' : 'Carregar histórico detalhado'}</button>
+          <button disabled={detailsLoading} onClick={() => void loadDetails().catch(cause => toast.error(cause instanceof Error ? cause.message : 'Erro ao carregar o histórico'))} className="rounded border border-sky-600 px-4 py-2 text-sm text-sky-700 disabled:opacity-50">{detailsLoading ? <LoadingState label="Carregando histórico..." variant="inline" /> : 'Carregar histórico detalhado'}</button>
         </> : <p className="text-gray-500">Nenhuma avaliação neste período e ciclo.</p>}
       </section>}
     </>}

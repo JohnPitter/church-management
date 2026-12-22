@@ -56,31 +56,31 @@ describe('Modal', () => {
   describe('Size Prop', () => {
     it('should render with medium size by default', () => {
       render(<Modal {...defaultProps} />);
-      const modalContent = document.querySelector('.bg-white.rounded-lg');
+      const modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-lg');
     });
 
     it('should render with small size when size="sm"', () => {
       render(<Modal {...defaultProps} size="sm" />);
-      const modalContent = document.querySelector('.bg-white.rounded-lg');
+      const modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-md');
     });
 
     it('should render with medium size when size="md"', () => {
       render(<Modal {...defaultProps} size="md" />);
-      const modalContent = document.querySelector('.bg-white.rounded-lg');
+      const modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-lg');
     });
 
     it('should render with large size when size="lg"', () => {
       render(<Modal {...defaultProps} size="lg" />);
-      const modalContent = document.querySelector('.bg-white.rounded-lg');
+      const modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-2xl');
     });
 
     it('should render with extra large size when size="xl"', () => {
       render(<Modal {...defaultProps} size="xl" />);
-      const modalContent = document.querySelector('.bg-white.rounded-lg');
+      const modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-4xl');
     });
   });
@@ -121,7 +121,7 @@ describe('Modal', () => {
       const onClose = jest.fn();
       render(<Modal {...defaultProps} onClose={onClose} />);
 
-      const modalContent = document.querySelector('.bg-white.rounded-lg');
+      const modalContent = screen.getByRole('dialog');
       fireEvent.click(modalContent!);
 
       expect(onClose).not.toHaveBeenCalled();
@@ -211,7 +211,7 @@ describe('Modal', () => {
       expect(document.body.style.overflow).toBe('hidden');
 
       unmount();
-      expect(document.body.style.overflow).toBe('unset');
+      expect(document.body.style.overflow).toBe('');
     });
 
     it('should handle multiple modals correctly', () => {
@@ -226,10 +226,10 @@ describe('Modal', () => {
       expect(document.body.style.overflow).toBe('hidden');
 
       unmount2();
-      expect(document.body.style.overflow).toBe('unset');
+      expect(document.body.style.overflow).toBe('hidden');
 
       unmount1();
-      expect(document.body.style.overflow).toBe('unset');
+      expect(document.body.style.overflow).toBe('');
     });
   });
 
@@ -249,8 +249,7 @@ describe('Modal', () => {
     it('should have semi-transparent background', () => {
       render(<Modal {...defaultProps} />);
       const overlay = document.querySelector('.fixed');
-      expect(overlay).toHaveClass('bg-black');
-      expect(overlay).toHaveClass('bg-opacity-50');
+      expect(overlay).toHaveClass('dialog-shade');
     });
 
     it('should center modal content', () => {
@@ -261,34 +260,9 @@ describe('Modal', () => {
       expect(overlay).toHaveClass('justify-center');
     });
 
-    it('should have white background on modal content', () => {
+    it('identifies the modal by its title', () => {
       render(<Modal {...defaultProps} />);
-      const modalContent = document.querySelector('.bg-white');
-      expect(modalContent).toBeInTheDocument();
-    });
-
-    it('should have rounded corners', () => {
-      render(<Modal {...defaultProps} />);
-      const modalContent = document.querySelector('.rounded-lg');
-      expect(modalContent).toBeInTheDocument();
-    });
-
-    it('should have shadow', () => {
-      render(<Modal {...defaultProps} />);
-      const modalContent = document.querySelector('.shadow-xl');
-      expect(modalContent).toBeInTheDocument();
-    });
-
-    it('should have full width constrained by max-width', () => {
-      render(<Modal {...defaultProps} />);
-      const modalContent = document.querySelector('.w-full');
-      expect(modalContent).toBeInTheDocument();
-    });
-
-    it('should handle overflow with max-height and overflow-y-auto', () => {
-      render(<Modal {...defaultProps} />);
-      const modalContent = document.querySelector('.max-h-screen');
-      expect(modalContent).toHaveClass('overflow-y-auto');
+      expect(screen.getByRole('dialog', { name: 'Test Modal' })).toHaveAttribute('aria-modal', 'true');
     });
 
     it('should have padding on overlay for small screens', () => {
@@ -301,7 +275,7 @@ describe('Modal', () => {
   describe('Header Styling', () => {
     it('should have border between header and content', () => {
       render(<Modal {...defaultProps} />);
-      const header = document.querySelector('.border-b');
+      const header = document.querySelector('.screen-dialog-header');
       expect(header).toBeInTheDocument();
     });
 
@@ -309,14 +283,13 @@ describe('Modal', () => {
       render(<Modal {...defaultProps} />);
       const title = screen.getByText('Test Modal');
       expect(title).toHaveClass('text-xl');
-      expect(title).toHaveClass('font-semibold');
-      expect(title).toHaveClass('text-gray-900');
+      expect(title).toHaveClass('font-bold');
     });
 
     it('should have close button with hover state', () => {
       render(<Modal {...defaultProps} />);
-      const closeButton = document.querySelector('button.text-gray-400');
-      expect(closeButton).toHaveClass('hover:text-gray-600');
+      const closeButton = screen.getByRole('button', { name: 'Fechar' });
+      expect(closeButton).toHaveClass('dialog-close');
     });
   });
 
@@ -324,8 +297,7 @@ describe('Modal', () => {
     it('should have padding in content area', () => {
       render(<Modal {...defaultProps} />);
       // Content area has p-6 class
-      const contentAreas = document.querySelectorAll('.p-6');
-      expect(contentAreas.length).toBeGreaterThanOrEqual(2); // Header and content both have p-6
+      expect(document.querySelector('.screen-dialog-content')).toBeInTheDocument();
     });
 
     it('should render complex children correctly', () => {
@@ -364,24 +336,24 @@ describe('Modal', () => {
   describe('Close Button Icon', () => {
     it('should have SVG icon in close button', () => {
       render(<Modal {...defaultProps} />);
-      const closeButton = document.querySelector('button.text-gray-400');
+      const closeButton = screen.getByRole('button', { name: 'Fechar' });
       const svg = closeButton?.querySelector('svg');
       expect(svg).toBeInTheDocument();
     });
 
     it('should have correct size for close icon', () => {
       render(<Modal {...defaultProps} />);
-      const closeButton = document.querySelector('button.text-gray-400');
+      const closeButton = screen.getByRole('button', { name: 'Fechar' });
       const svg = closeButton?.querySelector('svg');
-      expect(svg).toHaveClass('w-6');
-      expect(svg).toHaveClass('h-6');
+      expect(svg).toHaveAttribute('width', '22');
+      expect(svg).toHaveAttribute('height', '22');
     });
   });
 
   describe('Edge Cases', () => {
     it('should handle empty title', () => {
       render(<Modal {...defaultProps} title="" />);
-      const header = document.querySelector('.flex.items-center.justify-between');
+      const header = document.querySelector('.screen-dialog-header');
       expect(header).toBeInTheDocument();
     });
 
@@ -422,12 +394,12 @@ describe('Modal', () => {
         <Modal {...defaultProps} onClose={onClose} size="sm" />
       );
 
-      let modalContent = document.querySelector('.bg-white.rounded-lg');
+      let modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-md');
 
       rerender(<Modal {...defaultProps} onClose={onClose} size="xl" />);
 
-      modalContent = document.querySelector('.bg-white.rounded-lg');
+      modalContent = screen.getByRole('dialog');
       expect(modalContent).toHaveClass('max-w-4xl');
     });
 
@@ -449,7 +421,7 @@ describe('Modal', () => {
   describe('Accessibility', () => {
     it('should have clickable close button', () => {
       render(<Modal {...defaultProps} />);
-      const closeButton = document.querySelector('button.text-gray-400');
+      const closeButton = screen.getByRole('button', { name: 'Fechar' });
       expect(closeButton).toBeInTheDocument();
       expect(closeButton).not.toBeDisabled();
     });

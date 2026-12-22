@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 // Presentation Component - Department Transaction Modal
 // Modal for creating department deposits and withdrawals
 
@@ -116,8 +117,8 @@ export const DepartmentTransactionModal: React.FC<DepartmentTransactionModalProp
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div>
@@ -128,13 +129,11 @@ export const DepartmentTransactionModal: React.FC<DepartmentTransactionModalProp
                 {department.name} • Saldo atual: {DepartmentEntity.formatCurrency(department.currentBalance)}
               </p>
             </div>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-gray-400 hover:text-gray-500 dialog-close"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>
@@ -229,7 +228,7 @@ export const DepartmentTransactionModal: React.FC<DepartmentTransactionModalProp
               {errors.amount && <p className="text-red-500 text-sm mt-1">{errors.amount}</p>}
               {formData.type === DepartmentTransactionType.WITHDRAWAL && formData.amount > department.currentBalance && (
                 <p className="mt-1 text-sm text-red-600">
-                  ⚠️ Valor maior que o saldo disponível
+                  <InterfaceIcon name="triangleAlert" /> Valor maior que o saldo disponível
                 </p>
               )}
             </div>

@@ -238,13 +238,7 @@ describe('AtendimentoModal', () => {
       // Verify item is added
       expect(screen.getByText('Feijao - 2 kg')).toBeInTheDocument();
 
-      // Find and click remove button
-      const removeButtons = screen.getAllByRole('button').filter(btn =>
-        btn.textContent === '\u2715' || btn.innerHTML.includes('✕')
-      );
-      // The first remove button should be for the item (not the modal close)
-      const itemRemoveButton = removeButtons[removeButtons.length - 1];
-      fireEvent.click(itemRemoveButton);
+      fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
 
       // Item should be removed
       expect(screen.queryByText('Feijao - 2 kg')).not.toBeInTheDocument();
@@ -543,8 +537,7 @@ describe('AtendimentoModal', () => {
     it('should call onClose when clicking close (X) button', () => {
       render(<AtendimentoModal {...defaultProps} />);
 
-      // Find the close button (X button in header) - it has "✕" text
-      const closeButton = screen.getByRole('button', { name: '✕' });
+      const closeButton = screen.getByRole('button', { name: 'Fechar' });
       fireEvent.click(closeButton);
 
       expect(mockOnClose).toHaveBeenCalled();

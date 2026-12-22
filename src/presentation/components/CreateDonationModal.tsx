@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 // Presentation Component - Create Donation Modal
 // Modal for creating new donations (tithes, offerings, etc.)
 
@@ -205,21 +206,19 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-medium text-gray-900">
               Nova Doação
             </h3>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={handleClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
 
@@ -263,7 +262,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
                         ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                         : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                     }`}>
-                      <div className="text-xl mb-1">{type.icon}</div>
+                      <div className="text-xl mb-1"><InterfaceIcon name={type.icon} /></div>
                       <div className="font-medium text-sm">{type.label}</div>
                       <div className="text-xs text-gray-500">{type.description}</div>
                     </div>
@@ -368,7 +367,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
                   <option value="">Selecione uma categoria</option>
                   {categories.map(category => (
                     <option key={category.id} value={category.id}>
-                      {category.icon} {category.name}
+                      {category.name}
                     </option>
                   ))}
                 </select>
