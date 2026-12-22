@@ -6,12 +6,21 @@ import { currency, Option, Scope } from './project-finance/contracts';
 
 type Choice = Scope & Option;
 interface Partner { id: string; email: string; scopes: Scope[] }
+interface Indicator { label: string; value: number | null }
+interface Article {
+  title: string; type: string; description: string; reviewed: boolean; results: string; challenges: string; nextSteps: string;
+  assessment: string; participants: number | null; source: string; hours: number | null; start: string; end: string;
+}
 interface Report {
   retention: number | null;
   comparison: { planned: number; remaining: number; plans: number; projects: number };
   registrations: { total: number; approved: number; pending: number };
-  articles: { day: string; hours: number; source: string; title: string; results: string; assessment: string; participants: number | null }[];
-  pedagogy: { label: string; value: number }[];
+  articles: Article[];
+  pedagogy: Indicator[];
+  absences: { total: number; value: number | null } | null;
+  averages: Indicator[];
+  breakdowns: { title: string; base: string; total: number | null; items: Indicator[] }[];
+  profiles: { label: string; families: number | null; items: (Indicator & { unit: string })[] }[];
   metrics: { label: string; value: number }[];
   months: { month: string; requests: number; retained: number | null; exitRate: number | null; active: number; starts: number; ends: number }[];
   summary: { incomeCents: number; expenseCents: number; balanceCents: number };
@@ -74,6 +83,62 @@ export function PartnerAccess({ programs, projects }: { programs: Option[]; proj
   </details>;
 }
 
+const omitted = 'Grupo pequeno, omitido por privacidade';
+const pending = 'O detalhamento desta atividade aguarda revisão da equipe.';
+const shown = (value: number | null) => value === null ? omitted : value.toLocaleString('pt-BR');
+const absenceText = ({ total, value }: NonNullable<Report['absences']>) => value === null ? omitted : shown(value) + ' de ' + shown(total);
+const day = (value: string) => value.split('-').reverse().join('/');
+const period = ({ start, end }: Article) => !start ? 'Período não informado' : end && end !== start ? day(start) + ' a ' + day(end) : day(start);
+
+function Bar({ label: name, value, max, text = shown(value) }: Indicator & { max: number; text?: string }) {
+  return <label className="block">{name} · {text}
+    {value !== null && <progress className="block w-full" value={value} max={Math.max(1, max)} />}</label>;
+}
+
+function compareProfiles(profiles: Report['profiles']) {
+  const indicators = profiles.find(profile => profile.items.length)?.items || [];
+  return indicators.map(({ label: name, unit }, index) => ({ name, unit, rows: profiles.map(profile => {
+    const value = profile.items[index]?.value ?? null;
+    const share = unit === 'famílias' && value !== null && profile.families ? Math.round(100 * value / profile.families) : null;
+    return { label: profile.label, value: share ?? value, text: value === null ? omitted
+      : unit === 'R$' ? currency(value * 100) : shown(value) + ' ' + unit + (share === null ? '' : ' (' + share + '%)') };
+  }) }));
+}
+
+function exportRows(report: Report): [string, string | number][] {
+  const { summary, months, metrics, absences } = report;
+  const cell = (value: number | null) => value ?? omitted;
+  return [
+    ...[...metrics, ...report.averages].map<[string, string | number]>(m => [m.label, cell(m.value)]),
+    ...report.breakdowns.flatMap<[string, string | number]>(group => group.items.length
+      ? group.items.map<[string, string | number]>(item => [group.title + ' · ' + item.label, cell(item.value)]) : [[group.title, omitted]]),
+    ...report.profiles.map<[string, string | number]>(p => ['Famílias por perfil · ' + p.label, cell(p.families)]),
+    ...compareProfiles(report.profiles).flatMap(item => item.rows.map<[string, string]>(row => [item.name + ' · ' + row.label, row.text])),
+    ...report.pedagogy.map<[string, string | number]>(m => [m.label, cell(m.value)]),
+    ...(absences ? [['Participantes com três faltas consecutivas', absenceText(absences)] as [string, string]] : []),
+    ['Inscrições', report.registrations.total], ['Permanência (%)', report.retention ?? 'Sem dados'],
+    ['Planejado (R$)', report.comparison.planned / 100], ['Entradas (R$)', summary.incomeCents / 100],
+    ['Saídas (R$)', summary.expenseCents / 100], ['Saldo (R$)', summary.balanceCents / 100],
+    ...months.map<[string, string]>(m => [m.month, m.requests + ' inscrições, ' + m.starts + ' matrículas, ' + m.ends + ' desligamentos, permanência ' + (m.retained ?? '—') + '%, saída ' + (m.exitRate ?? '—') + '%']),
+    ...report.articles.flatMap(a => ([['Atividade', a.title], ['Tipo', a.type], ['Descrição planejada', a.description], ['Período', period(a)],
+      ['Horas realizadas', a.hours === null ? '' : String(a.hours)], [a.source, String(a.participants ?? '—')],
+      ['Situação do detalhamento', a.reviewed ? '' : pending], ['Resultados', a.results], ['Desafios', a.challenges],
+      ['Próximos passos', a.nextSteps], ['Síntese coletiva', a.assessment]] as [string, string][]).filter(([, value]) => value))
+  ];
+}
+
+function ArticleReport({ article, max }: { article: Article; max: number }) {
+  return <article className="border rounded p-3 space-y-2">
+    <h3 className="font-bold">{article.title}</h3>
+    <p>{[article.type, period(article), article.hours === null ? '' : article.hours.toLocaleString('pt-BR') + ' h'].filter(Boolean).join(' · ')}</p>
+    {article.participants !== null && <Bar label={article.source} value={article.participants} max={max} />}
+    {!article.reviewed && <p>{pending}</p>}
+    {([['Descrição planejada', article.description], ['Resultados', article.results], ['Desafios', article.challenges],
+      ['Próximos passos', article.nextSteps], ['Avaliação psicossocial coletiva', article.assessment]]).map(([title, text]) => text && <div key={title}>
+      <h4 className="font-semibold">{title}</h4><p className="whitespace-pre-wrap">{text}</p></div>)}
+  </article>;
+}
+
 function Results({ report, name }: { report: Report; name: string }) {
   const { summary, months, metrics } = report;
   return <section className="space-y-4">
@@ -82,20 +147,13 @@ function Results({ report, name }: { report: Report; name: string }) {
       <h2 className="text-2xl font-bold break-words">{name}</h2>
       <p>Impacto social e prestação de contas</p>
     </header>
-    <ReportDownloads title={name} file="indicadores-it" rows={[
-      ...[...metrics, ...report.pedagogy].map<[string, number]>(m => [m.label, m.value]),
-      ['Inscrições', report.registrations.total], ['Permanência (%)', report.retention ?? 'Sem dados'],
-      ['Planejado (R$)', report.comparison.planned / 100], ['Entradas (R$)', summary.incomeCents / 100],
-      ['Saídas (R$)', summary.expenseCents / 100], ['Saldo (R$)', summary.balanceCents / 100],
-      ...months.map<[string, string]>(m => [m.month, m.requests + ' inscrições, ' + m.starts + ' matrículas, ' + m.ends + ' desligamentos, permanência ' + (m.retained ?? '—') + '%, saída ' + (m.exitRate ?? '—') + '%']),
-      ...report.articles.flatMap<[string, string]>(a => [[a.title, a.results], [a.source, String(a.participants ?? '—')], ['Síntese coletiva', a.assessment]])
-    ]} />
+    <ReportDownloads title={name} file="indicadores-it" rows={exportRows(report)} />
     {report.retention !== null && <label className="block">Matrículas que permanecem ativas · {report.retention}%
       <progress className="block w-full" value={report.retention} max={100} /></label>}
     {report.comparison.plans > 0 && <p>Planejado em {report.comparison.plans} de {report.comparison.projects} projetos · {currency(report.comparison.planned)}
       {' '}· Diferença após despesas · {currency(report.comparison.remaining)}</p>}
     <dl className="grid gap-4 sm:grid-cols-3">
-      {metrics.slice(0, 4).map(m => <div key={m.label}><dt>{m.label}</dt><dd className="text-xl font-bold">{m.value.toLocaleString('pt-BR')}</dd></div>)}
+      {metrics.map(m => <div key={m.label}><dt>{m.label}</dt><dd className="text-xl font-bold">{m.value.toLocaleString('pt-BR')}</dd></div>)}
       <div><dt>Entradas</dt><dd>{currency(summary.incomeCents)}</dd></div>
       <div><dt>Saídas</dt><dd>{currency(summary.expenseCents)}</dd></div>
       <div><dt>Saldo</dt><dd>{currency(summary.balanceCents)}</dd></div>
@@ -103,26 +161,32 @@ function Results({ report, name }: { report: Report; name: string }) {
     <p>Inscrições pelo sistema · {report.registrations.total} no total, {report.registrations.approved} aprovadas e {report.registrations.pending} pendentes.
       As matrículas da ficha de assistido são contabilizadas separadamente.</p>
     <h3 className="font-bold">Comparação das famílias e dos participantes</h3>
-    {metrics.length === 4 && <p>Sem dados suficientes para comparar os perfis com privacidade.</p>}
-    {metrics.slice(4).map(metric => <label className="block" key={metric.label}>{metric.label} · {metric.value}
-      {!metric.label.includes('R$') && <progress className="block w-full" value={metric.value}
-        max={Math.max(1, ...metrics.slice(4).filter(m => !m.label.includes('R$')).map(m => m.value))} />}
-    </label>)}
+    {!report.breakdowns.length && <p>Sem dados suficientes para comparar os perfis com privacidade.</p>}
+    {report.averages.map(item => <p key={item.label}>{item.label} · {shown(item.value)}</p>)}
+    <div className="grid gap-4 md:grid-cols-2">
+      {report.breakdowns.map(group => <section key={group.title} className="border rounded p-3">
+        <h4 className="font-semibold">{group.title}</h4>
+        <p className="text-sm">{group.total === null ? omitted : 'Total · ' + shown(group.total) + ' ' + group.base}</p>
+        {group.items.map(item => <Bar key={item.label} {...item} max={group.total || 0} />)}
+      </section>)}
+    </div>
+    {!!report.profiles.length && <><h3 className="font-bold">Comparação entre perfis familiares</h3>
+      <p>{report.profiles.map(p => p.label + ' · ' + (p.families === null ? omitted : p.families + ' famílias')).join(' | ')}</p></>}
+    <div className="grid gap-4 md:grid-cols-2">
+      {compareProfiles(report.profiles).map(item => <section key={item.name} className="border rounded p-3">
+        <h4 className="font-semibold">{item.name}</h4>
+        {item.rows.map(row => <Bar key={row.label} {...row} max={item.unit === 'famílias' ? 100 : Math.max(...item.rows.map(r => r.value || 0))} />)}
+      </section>)}
+    </div>
     <h3 className="font-bold">Frequência e engajamento</h3>
     {!report.pedagogy.length && <p>Sem registros coletivos suficientes nas chamadas vinculadas.</p>}
-    {report.pedagogy.map(m => <label className="block" key={m.label}>{m.label} · {m.value}
-      <progress className="block w-full" max={100} value={m.value} /></label>)}
+    {report.pedagogy.map(m => <Bar key={m.label} {...m} max={100} />)}
+    {report.absences && <Bar label="Participantes com três faltas consecutivas" value={report.absences.value} max={report.absences.total}
+      text={absenceText(report.absences)} />}
     {!!report.articles.length && <h3 className="font-bold">Distribuição por atividade</h3>}
-    {report.articles.map((article, index) => <article className="border rounded p-3" key={index}>
-      <h3 className="font-bold">{article.title}</h3>
-      <p>{article.day} · {article.hours} h</p>
-      {article.participants !== null && <label>{article.source} · {article.participants}
-        <progress className="block w-full" value={article.participants} max={Math.max(1, ...report.articles.map(a => a.participants || 0))} /></label>}
-      <p className="whitespace-pre-wrap">{article.results}</p>
-      {article.assessment && <><h4 className="font-semibold">Avaliação psicossocial coletiva</h4>
-        <p className="whitespace-pre-wrap">{article.assessment}</p></>}
-    </article>)}
-    <p className="text-sm">Dados socioeconômicos de grupos pequenos são omitidos. O histórico conta cada período de matrícula.</p>
+    {report.articles.map((article, index) => <ArticleReport key={index} article={article}
+      max={Math.max(...report.articles.map(a => a.participants || 0))} />)}
+    <p className="text-sm">Contagens e complementos de 1 a 4 são omitidos, com outro recorte quando necessário para impedir a dedução. O histórico conta cada período de matrícula.</p>
     {!!months.length && <h3 className="font-bold">Evolução mensal das matrículas</h3>}
     <p>As taxas consideram as matrículas abertas no início do mês e as iniciadas nele. Desligamentos não indicam necessariamente abandono.</p>
     {months.map(m => <div className="border rounded p-2" key={m.month}>

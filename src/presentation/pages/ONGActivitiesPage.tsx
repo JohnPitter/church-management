@@ -20,11 +20,13 @@ import { Pagination } from '../components/common/Pagination';
 import PageShell from '../components/common/PageShell';
 import { ActivityLinkSelect } from '../components/ActivityLinkSelect';
 import { useActivityLinks } from '../hooks/useActivityLinks';
+import { useOngClassGroups } from '../hooks/useOngClassGroups';
 
 const ONGActivitiesPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { confirm } = useConfirmDialog();
   const { programs, projects, error: linksError } = useActivityLinks();
+  const { groups: classGroups, error: classGroupsError } = useOngClassGroups();
   const [activities, setActivities] = useState<AtividadeONG[]>([]);
   const [volunteers, setVolunteers] = useState<Voluntario[]>([]);
   const [loading, setLoading] = useState(false);
@@ -43,6 +45,7 @@ const ONGActivitiesPage: React.FC = () => {
     descricao: '',
     programId: '',
     projectId: '',
+    turmas: [] as string[],
     tipo: TipoAtividade.Outro,
     dataInicio: '',
     dataFim: '',
@@ -112,6 +115,7 @@ const ONGActivitiesPage: React.FC = () => {
         descricao: activity.descricao,
         programId: activity.programId || '',
         projectId: activity.projectId || '',
+        turmas: activity.turmas || [],
         tipo: activity.tipo,
         dataInicio: toLocalDateString(activity.dataInicio),
         dataFim: toLocalDateString(activity.dataFim),
@@ -134,6 +138,7 @@ const ONGActivitiesPage: React.FC = () => {
         descricao: '',
         programId: '',
         projectId: '',
+        turmas: [],
         tipo: TipoAtividade.Outro,
         dataInicio: '',
         dataFim: '',
@@ -570,6 +575,17 @@ const ONGActivitiesPage: React.FC = () => {
                     projectId: value.startsWith('project:') ? value.slice(8) : '' }))}
                   programs={programs} projects={projects} label="Programa ou projeto vinculado" emptyLabel="Selecione um programa ou projeto" disabled={linksError}
                 />
+                <fieldset>
+                  <legend className="block text-sm font-medium text-gray-700">Turmas da atividade (opcional)</legend>
+                  <p className="text-sm text-gray-500">As chamadas destas turmas no período entram automaticamente na frequência mostrada aos parceiros.</p>
+                  {classGroupsError && <p className="text-sm text-gray-500">Não foi possível consultar as turmas da ONG com o seu perfil.</p>}
+                  <div className="max-h-40 overflow-y-auto">
+                    {[...new Set([...classGroups, ...formData.turmas])].map(group => <label key={group} className="block py-1 text-sm">
+                      <input type="checkbox" checked={formData.turmas.includes(group)} onChange={event => handleInputChange('turmas',
+                        event.target.checked ? [...formData.turmas, group] : formData.turmas.filter(item => item !== group))} /> {group}
+                    </label>)}
+                  </div>
+                </fieldset>
                 {/* Basic Info */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>

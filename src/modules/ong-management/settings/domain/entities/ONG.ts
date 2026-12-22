@@ -126,6 +126,7 @@ export interface AtividadeONG {
   descricao: string;
   programId?: string;
   projectId?: string;
+  turmas?: string[]; // Nomes das turmas da ONG cujas chamadas compõem a frequência
   tipo: TipoAtividade;
   dataInicio: Date;
   dataFim: Date;
