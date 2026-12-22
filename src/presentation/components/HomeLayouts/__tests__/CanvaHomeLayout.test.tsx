@@ -5,6 +5,10 @@ const mockNavigate = jest.fn();
 const mockUseAuth = jest.fn();
 const mockUseSettings = jest.fn();
 
+jest.mock('../../../hooks/useBibleDay', () => ({ useBibleDay: () => null }));
+
+jest.mock('../../../../services/verseVideos', () => ({ getVerseVideos: async () => [] }));
+
 jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
   Link: ({ to, children }: any) => <a href={to}>{children}</a>,
@@ -55,12 +59,11 @@ describe('CanvaHomeLayout', () => {
     render(
       <CanvaHomeLayout
         sections={sections as any}
-        currentTime={new Date('2026-03-10T10:00:00')}
         verseOfDay={{ text: 'Verso', reference: 'Jo 3:16' }}
       />
     );
 
-    expect(screen.getByText(/Seja bem-vindo/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Uma fé que nos conecta.' })).toBeInTheDocument();
     expect(screen.getByText('"Verso"')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Entrar/i })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: /Criar Conta/i })).toHaveAttribute('href', '/register');
@@ -72,7 +75,6 @@ describe('CanvaHomeLayout', () => {
     render(
       <CanvaHomeLayout
         sections={sections as any}
-        currentTime={new Date('2026-03-10T10:00:00')}
         verseOfDay={{ text: 'Verso', reference: 'Jo 3:16' }}
       />
     );

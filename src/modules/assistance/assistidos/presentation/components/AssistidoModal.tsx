@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
+import { SectionTabs } from '../../../../../presentation/components/common/SectionTabs';
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { AssistidoService } from '@modules/assistance/assistidos/application/services/AssistidoService';
@@ -107,9 +109,9 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
     escolaridade: Escolaridade.FundamentalIncompleto,
     necessidades: [] as NecessidadeAssistido[],
     // Novos campos
-    tipoMoradia: TipoMoradia.Alugada,
+    tipoMoradia: undefined as TipoMoradia | undefined,
     quantidadeComodos: '',
-    possuiCadUnico: false,
+    possuiCadUnico: undefined as boolean | undefined,
     qualBeneficio: '',
     observacoes: '',
     responsavelAtendimento: currentUser?.email || ''
@@ -148,9 +150,9 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
           escolaridade: assistido.escolaridade,
           necessidades: assistido.necessidades,
           // Novos campos
-          tipoMoradia: assistido.tipoMoradia || TipoMoradia.Alugada,
+          tipoMoradia: assistido.tipoMoradia,
           quantidadeComodos: assistido.quantidadeComodos?.toString() || '',
-          possuiCadUnico: assistido.possuiCadUnico || false,
+          possuiCadUnico: assistido.possuiCadUnico,
           qualBeneficio: assistido.qualBeneficio || '',
           observacoes: assistido.observacoes || '',
           responsavelAtendimento: assistido.responsavelAtendimento
@@ -180,9 +182,9 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
           escolaridade: Escolaridade.FundamentalIncompleto,
           necessidades: [],
           // Novos campos
-          tipoMoradia: TipoMoradia.Alugada,
+          tipoMoradia: undefined,
           quantidadeComodos: '',
-          possuiCadUnico: false,
+          possuiCadUnico: undefined,
           qualBeneficio: '',
           observacoes: '',
           responsavelAtendimento: currentUser?.email || ''
@@ -467,53 +469,26 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
   const isSaveDisabled = isLoading || pendingFieldCount > 0;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2 sm:p-0">
-      <div className="bg-white rounded-lg max-w-4xl w-full mx-0 sm:mx-4 max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-2 sm:p-0">
+      <div className="managed-dialog-surface bg-white rounded-lg max-w-4xl w-full mx-0 sm:mx-4 max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex justify-between items-center p-4 sm:p-6 border-b flex-shrink-0">
           <h2 className="text-lg sm:text-xl font-bold text-gray-900 truncate">{modalTitle}</h2>
-          <button
+          <button aria-label="Dispensar janela" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl ml-2 flex-shrink-0"
+            className="text-gray-400 hover:text-gray-600 text-2xl ml-2 flex-shrink-0 dialog-close"
           >
-            ✕
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="border-b border-gray-200 flex-shrink-0">
-          <nav className="flex overflow-x-auto px-4 sm:px-6">
-            <button
-              onClick={() => setActiveTab('dados')}
-              className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
-                activeTab === 'dados'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Dados Pessoais
-            </button>
-            <button
-              onClick={() => setActiveTab('familia')}
-              className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
-                activeTab === 'familia'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Família ({familiares.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('atendimentos')}
-              className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
-                activeTab === 'atendimentos'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Atendimentos ({assistido?.atendimentos?.length || 0})
-            </button>
-          </nav>
+        <div className="dialog-tabs">
+          <SectionTabs label="Seções do assistido" active={activeTab} onChange={setActiveTab}
+            items={[
+              { id: 'dados', label: 'Dados Pessoais', icon: 'userRound' },
+              { id: 'familia', label: 'Família (' + familiares.length + ')', icon: 'usersRound' },
+              { id: 'atendimentos', label: 'Atendimentos (' + (assistido?.atendimentos?.length || 0) + ')', icon: 'clipboardList' }
+            ] as const} />
         </div>
 
         {/* Tab Content */}
@@ -842,6 +817,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                   <span className="text-sm text-gray-700">Própria</span>
                 </label>
               </div>
+              {isReadOnly && !formData.tipoMoradia && <p className="text-sm text-gray-600 mt-1">Não informado</p>}
               {errors.tipoMoradia && <p className="text-red-500 text-sm mt-1">{errors.tipoMoradia}</p>}
             </div>
 
@@ -856,7 +832,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                 value={formData.quantidadeComodos}
                 onChange={(e) => handleInputChange('quantidadeComodos', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="Ex: 3"
+                placeholder={isReadOnly ? 'Não informado' : 'Ex: 3'}
                 className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                   errors.quantidadeComodos ? 'border-red-500' : 'border-gray-300'
                 } ${isReadOnly ? 'bg-gray-100' : ''}`}
@@ -894,6 +870,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                   <span className="text-sm text-gray-700">Não</span>
                 </label>
               </div>
+              {isReadOnly && formData.possuiCadUnico === undefined && <p className="text-sm text-gray-600 mt-1">Não informado</p>}
               {errors.possuiCadUnico && <p className="text-red-500 text-sm mt-1">{errors.possuiCadUnico}</p>}
             </div>
 
@@ -906,7 +883,7 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
                 value={formData.qualBeneficio || ''}
                 onChange={(e) => handleInputChange('qualBeneficio', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="Ex: Bolsa Família, Auxílio Brasil, etc."
+                placeholder={isReadOnly ? 'Não informado' : 'Ex: Bolsa Família, Auxílio Brasil, etc.'}
                 className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 border-gray-300 ${
                   isReadOnly ? 'bg-gray-100' : ''
                 }`}
@@ -1047,18 +1024,18 @@ const AssistidoModal: React.FC<AssistidoModalProps> = ({
 
               {/* Modal para Adicionar/Editar Familiar */}
               {showAddFamiliar && !isReadOnly && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
+                <div className="fixed inset-0 dialog-shade flex items-center justify-center z-60">
                   <div className="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
                     <div className="flex justify-between items-center p-4 border-b">
                       <h3 className="text-lg font-semibold text-gray-900">
                         {editingFamiliar ? 'Editar Familiar' : 'Adicionar Familiar'}
                       </h3>
-                      <button
+                      <button aria-label="Dispensar janela"
                         type="button"
                         onClick={() => setShowAddFamiliar(false)}
-                        className="text-gray-400 hover:text-gray-600"
+                        className="text-gray-400 hover:text-gray-600 dialog-close"
                       >
-                        ✕
+                        <InterfaceIcon name="x" />
                       </button>
                     </div>
                     

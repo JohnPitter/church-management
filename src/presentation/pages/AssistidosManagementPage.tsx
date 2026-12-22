@@ -1,3 +1,8 @@
+import { PersonAvatar } from '../components/common/PersonAvatar';
+import { ScreenMetrics } from '../components/common/ScreenMetrics';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { ChartNoAxesCombined, CircleCheck, CircleMinus, ClipboardList, FileText, Plus, Search, Users, UsersRound } from 'lucide-react';
+import { SectionTabs } from '../components/common/SectionTabs';
 import React, { useState, useEffect } from 'react';
 import { AssistidoService } from '@modules/assistance/assistidos/application/services/AssistidoService';
 import { loggingService } from '@modules/shared-kernel/logging/infrastructure/services/LoggingService';
@@ -18,21 +23,9 @@ import {
   TipoAtendimento
 } from '@modules/assistance/assistidos/domain/entities/Assistido';
 import {
-  HiUsers,
   HiClipboardDocumentList,
   HiChartBar,
   HiPlus,
-  HiCheckCircle,
-  HiMinusCircle,
-  HiDocumentText,
-  HiUserGroup,
-  HiXMark,
-  HiArrowPath,
-  HiEye,
-  HiPencil,
-  HiHeart,
-  HiNoSymbol,
-  HiTrash,
   HiPrinter,
   HiCurrencyDollar
 } from 'react-icons/hi2';
@@ -252,6 +245,7 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
 
   return (
     <PageShell
+      wide
       title="Gerenciar Assistidos"
       subtitle="Administre pessoas assistidas pela igreja e suas famílias"
       actions={
@@ -259,125 +253,52 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
           {activeTab === 'assistidos' && (
                         <button
                           onClick={handleCreateAssistido}
-                          className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:opacity-90 transition-opacity w-full sm:w-auto"
-                          style={{ backgroundColor: settings?.primaryColor || '#3B82F6' }}
+                          className="screen-primary"
                         >
-                          <HiPlus className="w-5 h-5 mr-2" />
+                          <Plus size={18} aria-hidden="true" />
                           Cadastrar Assistido
                         </button>
                       )}
         </>
       }
     >
-        {/* Navigation Tabs */}
-        <div className="border-b border-gray-200 mb-6 sm:mb-8">
-          <nav className="-mb-px flex overflow-x-auto space-x-4 sm:space-x-8">
-            <button
-              onClick={() => setActiveTab('assistidos')}
-              className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                activeTab === 'assistidos'
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <HiUsers className="w-5 h-5 mr-1 sm:mr-2" />
-              Assistidos
-            </button>
-            <button
-              onClick={() => setActiveTab('atendimentos')}
-              className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                activeTab === 'atendimentos'
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <HiClipboardDocumentList className="w-5 h-5 mr-1 sm:mr-2" />
-              Atendimentos
-            </button>
-            <button
-              onClick={() => setActiveTab('relatorios')}
-              className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                activeTab === 'relatorios'
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <HiChartBar className="w-5 h-5 mr-1 sm:mr-2" />
-              Relatórios
-            </button>
-          </nav>
-        </div>
+        <SectionTabs label="Seções de Assistidos" active={activeTab} onChange={setActiveTab} items={[
+          { id: 'assistidos', label: 'Assistidos', icon: Users },
+          { id: 'atendimentos', label: 'Atendimentos', icon: ClipboardList },
+          { id: 'relatorios', label: 'Relatórios', icon: ChartNoAxesCombined }
+        ]} />
 
         {/* Tab Content */}
         {activeTab === 'assistidos' && (
           <>
-        {/* Statistics Cards */}
         {statistics && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
-            <div className="bg-white rounded-lg shadow p-3 sm:p-6">
-              <div className="flex items-center">
-                <div className="p-2 sm:p-3 bg-green-100 rounded-lg">
-                  <HiCheckCircle className="w-5 h-5 sm:w-7 sm:h-7 text-green-600" />
-                </div>
-                <div className="ml-2 sm:ml-4 min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">Ativos</p>
-                  <p className="text-xl sm:text-2xl font-semibold text-gray-900">{statistics.totalAtivos}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-lg shadow p-3 sm:p-6">
-              <div className="flex items-center">
-                <div className="p-2 sm:p-3 bg-gray-100 rounded-lg">
-                  <HiMinusCircle className="w-5 h-5 sm:w-7 sm:h-7 text-gray-600" />
-                </div>
-                <div className="ml-2 sm:ml-4 min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">Inativos</p>
-                  <p className="text-xl sm:text-2xl font-semibold text-gray-900">{statistics.totalInativos}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-lg shadow p-3 sm:p-6">
-              <div className="flex items-center">
-                <div className="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                  <HiDocumentText className="w-5 h-5 sm:w-7 sm:h-7 text-blue-600" />
-                </div>
-                <div className="ml-2 sm:ml-4 min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">Atend. (30d)</p>
-                  <p className="text-xl sm:text-2xl font-semibold text-gray-900">{statistics.atendimentosUltimos30Dias}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-lg shadow p-3 sm:p-6">
-              <div className="flex items-center">
-                <div className="p-2 sm:p-3 bg-purple-100 rounded-lg">
-                  <HiUserGroup className="w-5 h-5 sm:w-7 sm:h-7 text-purple-600" />
-                </div>
-                <div className="ml-2 sm:ml-4 min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">Famílias</p>
-                  <p className="text-xl sm:text-2xl font-semibold text-gray-900">{statistics.familiasTotais}</p>
-                </div>
-              </div>
-            </div>
+          <div className="record-metrics">
+            <ScreenMetrics items={[
+              { label: 'Ativos', value: statistics.totalAtivos, icon: CircleCheck, tone: 'positive' },
+              { label: 'Inativos', value: statistics.totalInativos, icon: CircleMinus },
+              { label: 'Atend. (30d)', value: statistics.atendimentosUltimos30Dias, icon: FileText },
+              { label: 'Famílias', value: statistics.familiasTotais, icon: UsersRound }
+            ]} />
           </div>
         )}
 
         {/* Search and Filters */}
-        <div className="mb-8">
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="flex-1">
+        <div className="record-toolbar" role="search" aria-label="Filtros de assistidos">
+          <div className="record-filters">
+            <div className="record-search">
+              <Search size={18} aria-hidden="true" />
               <input
-                type="text"
+                type="search"
+                aria-label="Buscar assistidos"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar por nome, CPF ou telefone..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                className="w-full"
               />
             </div>
-            <div className="w-full lg:w-48">
+            <div className="record-select">
               <select
+                aria-label="Status"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as StatusAssistido | 'all')}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
@@ -389,8 +310,9 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
                 <option value={StatusAssistido.Transferido}>Transferido</option>
               </select>
             </div>
-            <div className="w-full lg:w-64">
+            <div className="record-select">
               <select
+                aria-label="Necessidades"
                 value={filterNecessidade}
                 onChange={(e) => setFilterNecessidade(e.target.value as NecessidadeAssistido | 'all')}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
@@ -403,26 +325,25 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
                 ))}
               </select>
             </div>
-            <div className="flex space-x-2">
+            <div className="record-toolbar-actions">
               <button
                 onClick={() => {
                   setSearchTerm('');
                   setFilterStatus('all');
                   setFilterNecessidade('all');
                 }}
-                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 shadow-sm"
+                className="record-button"
                 title="Limpar filtros"
               >
-                <HiXMark className="w-4 h-4 mr-2" />
+                <InterfaceIcon name="circleX" />
                 Limpar
               </button>
               <button
                 onClick={loadAssistidos}
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md text-white shadow-sm hover:opacity-90"
-                style={{ backgroundColor: settings?.primaryColor || '#3B82F6' }}
+                className="record-button"
                 title="Atualizar lista"
               >
-                <HiArrowPath className="w-4 h-4 mr-2" />
+                <InterfaceIcon name="refreshCw" />
                 Atualizar
               </button>
             </div>
@@ -430,32 +351,32 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
         </div>
 
         {/* Assistidos List */}
-        <div className="bg-white shadow rounded-lg overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">
-              Lista de Assistidos ({filteredAssistidos.length})
+        <div className="record-panel">
+          <div className="record-panel-header">
+            <h3 className="record-panel-title">
+              Lista de Assistidos <span className="record-count">({filteredAssistidos.length})</span>
             </h3>
           </div>
-          <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+          <div className="data-table-region overflow-x-auto" role="region" tabIndex={0} aria-label="Lista de assistidos">
+          <table role="table" className="managed-table managed-table-stacked assistidos-table min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr role="row">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Nome
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Telefone
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Necessidades
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Último Atendimento
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Ações
                 </th>
               </tr>
@@ -465,41 +386,44 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
                 const necessidades = getValidNecessidades(assistido.necessidades);
 
                 return (
-                <tr key={assistido.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div>
-                      <div className="text-sm font-medium text-gray-900">{assistido.nome}</div>
-                      <div className="text-sm text-gray-500">
-                        {AssistidoEntity.calcularIdade(assistido.dataNascimento)} anos • {assistido.endereco.cidade}
-                        {assistido.familiares.length > 0 && (
-                          <span className="ml-2 text-blue-600">
-                            👨‍👩‍👧‍👦 {assistido.familiares.length + 1} pessoas
-                          </span>
+                <tr role="row" key={assistido.id} className="hover:bg-gray-50">
+                  <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap">
+                    <div className="record-person">
+                      <PersonAvatar name={assistido.nome} />
+                      <div>
+                        <div className="record-person-name">{assistido.nome}</div>
+                        <div className="text-sm text-gray-500">
+                          {AssistidoEntity.calcularIdade(assistido.dataNascimento)} anos • {assistido.endereco.cidade}
+                          {assistido.familiares.length > 0 && (
+                            <span className="record-family">
+                              <InterfaceIcon name="usersRound" /> {assistido.familiares.length + 1} pessoas
+                            </span>
+                          )}
+                        </div>
+                        {assistido.cpf && (
+                          <div className="text-xs text-gray-500">CPF: {assistido.cpf}</div>
                         )}
                       </div>
-                      {assistido.cpf && (
-                        <div className="text-xs text-gray-400">CPF: {assistido.cpf}</div>
-                      )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Telefone" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {assistido.telefone}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(assistido.status)}`}>
                       {getStatusLabel(assistido.status)}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Necessidades" role="cell" className="px-6 py-4">
                     {necessidades.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {necessidades.slice(0, 3).map(necessidade => (
-                        <span key={necessidade} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
+                        <span key={necessidade} className="record-tag">
                           {getNecessidadeLabel(necessidade)}
                         </span>
                       ))}
                       {necessidades.length > 3 && (
-                        <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">
+                        <span className="record-tag">
                           +{necessidades.length - 3}
                         </span>
                       )}
@@ -508,46 +432,47 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
                       <span className="text-sm text-gray-400">Nenhuma</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Último Atendimento" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {assistido.dataUltimoAtendimento 
                       ? new Date(assistido.dataUltimoAtendimento).toLocaleDateString('pt-BR')
                       : 'Nenhum'
                     }
                   </td>
-                  <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <div className="flex flex-wrap gap-1 sm:gap-2">
+                  <td data-label="Ações" role="cell" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div className="record-actions">
                       <button
                         onClick={() => handleViewAssistido(assistido)}
                         className="inline-flex items-center text-blue-600 hover:text-blue-900"
                         title="Visualizar dados"
                       >
-                        <HiEye className="w-4 h-4" />
-                        <span className="hidden lg:inline ml-1">Ver</span>
+                        <InterfaceIcon name="eye" />
+                        <span className="record-action-label">Ver</span>
                       </button>
                       <button
                         onClick={() => handleEditAssistido(assistido)}
                         className="inline-flex items-center text-indigo-600 hover:text-indigo-900"
                         title="Editar dados"
                       >
-                        <HiPencil className="w-4 h-4" />
-                        <span className="hidden lg:inline ml-1">Editar</span>
+                        <InterfaceIcon name="pencil" />
+                        <span className="record-action-label">Editar</span>
                       </button>
                       <button
                         onClick={() => handleAddAtendimento(assistido)}
                         className="inline-flex items-center text-green-600 hover:text-green-900"
                         title="Registrar atendimento"
                       >
-                        <HiHeart className="w-4 h-4" />
-                        <span className="hidden lg:inline ml-1">Atender</span>
+                        <InterfaceIcon name="heart" />
+                        <span className="record-action-label">Atender</span>
                       </button>
                       {assistido.status === StatusAssistido.Ativo ? (
                         <button
                           onClick={() => handleStatusChange(assistido, StatusAssistido.Inativo)}
                           className="inline-flex items-center text-red-600 hover:text-red-900"
+                          data-tone="caution"
                           title="Inativar assistido"
                         >
-                          <HiNoSymbol className="w-4 h-4" />
-                          <span className="hidden lg:inline ml-1">Inativar</span>
+                          <InterfaceIcon name="ban" />
+                          <span className="record-action-label">Inativar</span>
                         </button>
                       ) : (
                         <button
@@ -555,17 +480,18 @@ const AssistidosManagementPage: React.FC<AssistidosManagementPageProps> = () => 
                           className="inline-flex items-center text-green-600 hover:text-green-900"
                           title="Ativar assistido"
                         >
-                          <HiCheckCircle className="w-4 h-4" />
-                          <span className="hidden lg:inline ml-1">Ativar</span>
+                          <InterfaceIcon name="circleCheck" />
+                          <span className="record-action-label">Ativar</span>
                         </button>
                       )}
                       <button
                         onClick={() => handleDeleteAssistido(assistido)}
                         className="inline-flex items-center text-red-700 hover:text-red-900 font-medium"
+                        data-tone="danger"
                         title="Excluir permanentemente"
                       >
-                        <HiTrash className="w-4 h-4" />
-                        <span className="hidden lg:inline ml-1">Excluir</span>
+                        <InterfaceIcon name="trash2" />
+                        <span className="record-action-label">Excluir</span>
                       </button>
                     </div>
                   </td>
@@ -871,61 +797,61 @@ const AtendimentosListView: React.FC<{
         </div>
 
         {/* Lista de atendimentos */}
-        <div className="bg-white shadow rounded-lg overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
+        <div className="bg-white shadow rounded-lg data-table-region overflow-x-auto" role="region" tabIndex={0} aria-label="Lista de atendimentos">
+          <table role="table" className="managed-table managed-table-stacked atendimentos-table min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr role="row">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Data
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Assistido
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Tipo
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Descrição
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Responsável
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Doação
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredAtendimentos.map((atendimento, index) => (
-                <tr key={`${atendimento.id}_${index}`} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <tr role="row" key={`${atendimento.id}_${index}`} className="hover:bg-gray-50">
+                  <td data-label="Data" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {new Date(atendimento.data).toLocaleDateString('pt-BR')}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td data-label="Assistido" role="cell" className="px-6 py-4 whitespace-nowrap">
                     <div>
                       <div className="text-sm font-medium text-gray-900">{atendimento.assistidoNome}</div>
                       <div className="text-xs text-gray-500">{atendimento.assistidoTelefone}</div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getTipoColor(atendimento.tipo)}`}>
                       {getTipoLabel(atendimento.tipo)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-900">
-                    <div className="max-w-xs truncate" title={atendimento.descricao}>
+                  <td data-label="Descrição" role="cell" className="px-6 py-4 text-sm text-gray-900">
+                    <div className="min-w-[10rem] max-w-sm whitespace-normal break-words" title={atendimento.descricao}>
                       {atendimento.descricao}
                     </div>
                     {atendimento.itensDoados && atendimento.itensDoados.length > 0 && (
                       <div className="text-xs text-gray-500 mt-1">
-                        📦 {atendimento.itensDoados.map(item => `${item.quantidade} ${item.unidade} de ${item.item}`).join(', ')}
+                        <InterfaceIcon name="package" /> {atendimento.itensDoados.map(item => `${item.quantidade} ${item.unidade} de ${item.item}`).join(', ')}
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Responsável" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {atendimento.responsavel}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Doação" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {atendimento.valorDoacao ? FinancialEntity.formatCurrency(atendimento.valorDoacao) : '-'}
                   </td>
                 </tr>
@@ -1059,7 +985,7 @@ const RelatoriosView: React.FC<{
               className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
               title="Atualizar dados do relatório"
             >
-              <HiArrowPath className="w-4 h-4 mr-2" />
+              <InterfaceIcon name="refreshCw" />
               {isGenerating ? 'Atualizando...' : 'Atualizar Dados'}
             </button>
             <button
@@ -1088,7 +1014,7 @@ const RelatoriosView: React.FC<{
               onClick={() => setReportType('necessidades')}
               className={`inline-flex items-center px-3 sm:px-4 py-2 rounded text-sm ${reportType === 'necessidades' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'}`}
             >
-              <HiHeart className="w-4 h-4 mr-1 sm:mr-2" />
+              <InterfaceIcon name="heart" />
               Necessidades
             </button>
             <button

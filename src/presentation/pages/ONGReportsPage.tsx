@@ -1,3 +1,5 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
 import React, { useState, useEffect } from 'react';
 import { toLocalDateString } from '../../utils/dateUtils';
 import { usePermissions } from '../hooks/usePermissions';
@@ -18,6 +20,7 @@ const ONGReportsPage: React.FC = () => {
 
   // Permission checks
   const canView = hasPermission(SystemModule.ONG, PermissionAction.View);
+  const canViewFinance = hasPermission(SystemModule.OngFinance, PermissionAction.View);
   const canManage = hasPermission(SystemModule.ONG, PermissionAction.Manage);
 
   const [activeTab, setActiveTab] = useState(0);
@@ -40,7 +43,7 @@ const ONGReportsPage: React.FC = () => {
       const [voluntarios, atividades, financeiro] = await Promise.all([
         ongRepository.generateRelatorioVoluntarios(periodo),
         ongRepository.generateRelatorioAtividades(periodo),
-        ongRepository.generateRelatorioFinanceiro(periodo)
+        canViewFinance ? ongRepository.generateRelatorioFinanceiro(periodo) : Promise.resolve(null)
       ]);
 
       setRelatorioVoluntarios(voluntarios);
@@ -55,9 +58,9 @@ const ONGReportsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadReports();
+    if (!permissionsLoading && canView) loadReports();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [periodo]);
+  }, [periodo, permissionsLoading, canView, canViewFinance]);
 
   const handlePeriodChange = (field: keyof PeriodoRelatorio, value: any) => {
     setPeriodo(prev => ({ ...prev, [field]: value }));
@@ -126,9 +129,9 @@ const ONGReportsPage: React.FC = () => {
   };
 
   const tabs = [
-    { id: 'volunteers', label: 'Voluntários', icon: '👥' },
-    { id: 'activities', label: 'Atividades', icon: '🎯' },
-    { id: 'financial', label: 'Financeiro', icon: '💰' }
+    { id: 0, label: 'Voluntários', icon: '👥' },
+    { id: 1, label: 'Atividades', icon: '🎯' },
+    ...(canViewFinance ? [{ id: 2, label: 'Financeiro', icon: '💰' }] : [])
   ];
 
   // Permission loading state
@@ -146,7 +149,7 @@ const ONGReportsPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para visualizar relatórios da ONG.</p>
         </div>
@@ -167,7 +170,7 @@ const ONGReportsPage: React.FC = () => {
 
   return (
     <PageShell
-      title="📊 Relatórios da ONG"
+      title="Relatórios da ONG"
       subtitle={<>Análise de {periodo.dataInicio.toLocaleDateString('pt-BR')} até {periodo.dataFim.toLocaleDateString('pt-BR')}</>}
       actions={
         <>
@@ -175,7 +178,7 @@ const ONGReportsPage: React.FC = () => {
                         onClick={loadReports}
                         className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
                       >
-                        🔄 Atualizar Relatórios
+                        <InterfaceIcon name="refreshCw" /> Atualizar Relatórios
                       </button>
         </>
       }
@@ -240,24 +243,7 @@ const ONGReportsPage: React.FC = () => {
         {/* Reports */}
         <div className="bg-white rounded-lg shadow">
           {/* Tabs */}
-          <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8 px-6">
-              {tabs.map((tab, index) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(index)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                    activeTab === index
-                      ? 'border-blue-500 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  <span className="mr-2">{tab.icon}</span>
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-          </div>
+          <SectionTabs label="Seções dos relatórios da ONG" active={activeTab} onChange={setActiveTab} items={tabs} />
 
           {/* Content */}
           <div className="p-6">
@@ -271,7 +257,7 @@ const ONGReportsPage: React.FC = () => {
                       onClick={exportVoluntariosCSV}
                       className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-sm"
                     >
-                      📊 Exportar CSV
+                      <InterfaceIcon name="chartNoAxesCombined" /> Exportar CSV
                     </button>
                   )}
                 </div>
@@ -300,30 +286,30 @@ const ONGReportsPage: React.FC = () => {
                 <div>
                   <h4 className="text-md font-medium text-gray-900 mb-4">Top 10 Voluntários</h4>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
+                    <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <tr role="row">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Nome
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Horas Trabalhadas
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Atividades
                           </th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {relatorioVoluntarios.topVoluntarios.map((voluntario, index) => (
-                          <tr key={voluntario.voluntarioId}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <tr role="row" key={voluntario.voluntarioId}>
+                            <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                               {index + 1}. {voluntario.nome}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Horas Trabalhadas" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {voluntario.horasTrabalhadas.toFixed(1)}h
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Atividades" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {voluntario.atividadesParticipadas}
                             </td>
                           </tr>
@@ -371,7 +357,7 @@ const ONGReportsPage: React.FC = () => {
                       onClick={exportAtividadesCSV}
                       className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-sm"
                     >
-                      📊 Exportar CSV
+                      <InterfaceIcon name="chartNoAxesCombined" /> Exportar CSV
                     </button>
                   )}
                 </div>
@@ -413,42 +399,42 @@ const ONGReportsPage: React.FC = () => {
                 <div>
                   <h4 className="text-md font-medium text-gray-900 mb-4">Atividades Mais Participadas</h4>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
+                    <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <tr role="row">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Atividade
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Tipo
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Participantes
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Beneficiários
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Horas
                           </th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {relatorioAtividades.atividadesMaisParticipadas.map((atividade, index) => (
-                          <tr key={atividade.atividadeId}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <tr role="row" key={atividade.atividadeId}>
+                            <td data-label="Atividade" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                               {index + 1}. {atividade.nome}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {atividade.tipo}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Participantes" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {atividade.participantes}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Beneficiários" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {atividade.beneficiarios}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Horas" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {atividade.horasRealizadas.toFixed(1)}h
                             </td>
                           </tr>
@@ -470,7 +456,7 @@ const ONGReportsPage: React.FC = () => {
                       onClick={exportFinanceiroCSV}
                       className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-sm"
                     >
-                      📊 Exportar CSV
+                      <InterfaceIcon name="chartNoAxesCombined" /> Exportar CSV
                     </button>
                   )}
                 </div>
@@ -512,24 +498,24 @@ const ONGReportsPage: React.FC = () => {
                 <div>
                   <h4 className="text-md font-medium text-gray-900 mb-4">Maiores Doadores</h4>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
+                    <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <tr role="row">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Doador
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Valor Total
                           </th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {relatorioFinanceiro.maioresDoadores.map((doador, index) => (
-                          <tr key={doador.nome}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <tr role="row" key={doador.nome}>
+                            <td role="cell" data-label="Doador" className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                               {index + 1}. {doador.nome}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td role="cell" data-label="Valor Total" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {ONGEntity.formatarMoeda(doador.valor)}
                             </td>
                           </tr>

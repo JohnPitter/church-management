@@ -1,0 +1,34 @@
+import { expect, login, test, users } from './support/fixtures';
+import { listDocs } from './support/emulator';
+
+test('Cria, edita e vincula programa e impede excluir um programa em uso', async ({ page }) => {
+  await login(page, await users.admin());
+  await page.goto('/admin/projects');
+  const manage = page.getByRole('button', { name: 'Gerenciar Programas' });
+  await manage.click();
+  const modal = page.getByRole('dialog', { name: 'Gerenciar programas' });
+  const name = modal.getByLabel('Nome do programa');
+  await name.fill('Apoio social');
+  await modal.getByRole('button', { name: 'Adicionar' }).click();
+  await modal.getByRole('button', { name: 'Editar' }).click();
+  await name.fill('Transformar 2027');
+  await modal.getByRole('button', { name: 'Salvar' }).click();
+  await expect(modal.getByText('Transformar 2027')).toBeVisible();
+  await modal.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Novo Projeto' }).click();
+  const form = page.locator('form').filter({ has: page.getByPlaceholder('Ex: Cestas Básicas') });
+  await form.getByPlaceholder('Ex: Cestas Básicas').fill('Oficina cultural');
+  await form.getByPlaceholder('Descrição detalhada do projeto...').fill('Projeto de arte');
+  await form.locator('input[type=date]').last().fill('2030-01-01');
+  await form.locator('select').filter({ has: page.locator('option[value="Artes"]') }).selectOption('Artes');
+  await form.getByLabel('Programa Vinculado').selectOption({ label: 'Transformar 2027' });
+  await form.getByRole('button', { name: 'Criar Projeto' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Oficina cultural' })).toContainText('Transformar 2027');
+  await page.reload();
+  await expect(page.getByRole('row').filter({ hasText: 'Oficina cultural' })).toContainText('Transformar 2027');
+  await manage.click();
+  page.once('dialog', dialog => dialog.accept());
+  await modal.getByRole('button', { name: 'Excluir' }).click();
+  await expect(page.getByText('O programa possui projetos vinculados')).toBeVisible();
+  expect(await listDocs('institutionalPrograms')).toHaveLength(1);
+});

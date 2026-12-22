@@ -1,0 +1,24 @@
+.chapter-reader {
+  position: relative;
+  max-height: min(62dvh, 38rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  color: var(--screen-ink);
+  border-radius: .6rem;
+}
+.chapter-reader:focus-visible { outline: 2px solid var(--screen-accent); outline-offset: 3px; }
+.chapter-reader p {
+  padding: .5rem .75rem;
+  border-left: .2rem solid transparent;
+  font: 1.15rem/1.7 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.chapter-reader p[aria-current] {
+  border-color: var(--screen-accent);
+  border-radius: .4rem;
+  background: var(--screen-tint);
+}
+.chapter-reader sup { color: var(--screen-accent); font: 700 .8rem system-ui; }
+.chapter-reader small { display: block; margin: 1rem; color: var(--screen-muted); }
+.chapter-reader [role="alert"] { text-align: center; padding: 1rem; }

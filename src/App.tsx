@@ -1,6 +1,8 @@
+import { LoadingState } from './presentation/components/common/LoadingState';
 // Main Application Component
 // Updated to use Clean Architecture with complete routing
 
+import { indicatorReports } from './presentation/hooks/useReportAccess';
 import React, { Suspense } from 'react';
 import { 
   createBrowserRouter, 
@@ -82,7 +84,9 @@ const WelcomePage = lazyWithRetry(() => import('./presentation/pages/WelcomePage
 const ONGSettingsPage = lazyWithRetry(() => import('./presentation/pages/ONGSettingsPage'));
 const ONGVolunteersPage = lazyWithRetry(() => import('./presentation/pages/ONGVolunteersPage'));
 const ONGActivitiesPage = lazyWithRetry(() => import('./presentation/pages/ONGActivitiesPage'));
+const PartnerReportsPage = lazyWithRetry(() => import('./presentation/pages/PartnerReportsPage'));
 const ONGReportsPage = lazyWithRetry(() => import('./presentation/pages/ONGReportsPage'));
+const ProjectFinancePage = lazyWithRetry(() => import('./presentation/pages/ProjectFinancePage').then(module => ({ default: module.ProjectFinancePage })));
 const ONGFinancialPage = lazyWithRetry(() => import('./presentation/pages/ONGFinancialPage'));
 const AssetsManagementPage = lazyWithRetry(() => import('./presentation/pages/AssetsManagementPage'));
 const LeadershipPage = lazyWithRetry(() => import('./presentation/pages/LeadershipPage').then(module => ({ default: module.LeadershipPage })));
@@ -114,13 +118,6 @@ const routeChunkPrefetchers = [
   () => import('./presentation/pages/LivePage')
 ];
 
-const PageFallback: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-600">
-    Carregando...
-  </div>
-);
-
-// Create router with future flags
 const router = createBrowserRouter([
   {
     path: '/',
@@ -134,7 +131,7 @@ const router = createBrowserRouter([
                 <Toaster position="top-right" toastOptions={{ duration: 4000 }} />
                 <BuildVersionBadge />
                 <AdminSetupGuard>
-                  <Suspense fallback={<PageFallback />}>
+                  <Suspense fallback={<LoadingState variant="page" />}>
                     <Outlet />
                   </Suspense>
                 </AdminSetupGuard>
@@ -185,8 +182,12 @@ const router = createBrowserRouter([
         path: 'painel',
         element: (
           <ProtectedRoute 
-            requireModule={SystemModule.Dashboard} 
-            requireAction={PermissionAction.View}
+            requireAnyPermissions={[
+              { module: SystemModule.Dashboard, action: PermissionAction.View },
+              { module: SystemModule.OngVolunteerRegistration, action: PermissionAction.Create },
+              { module: SystemModule.OngFinance, action: PermissionAction.View },
+              ...indicatorReports.map(({ module }) => ({ module, action: PermissionAction.View }))
+            ]}
           >
             <Layout>
               <PainelPage />
@@ -760,6 +761,18 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: 'indicadores',
+        element: <ProtectedRoute><Layout><PartnerReportsPage /></Layout></ProtectedRoute>
+      },
+      {
+        path: 'ong/voluntarios/cadastro',
+        element: (
+          <ProtectedRoute requireModule={SystemModule.OngVolunteerRegistration} requireAction={PermissionAction.Create}>
+            <Layout><ONGVolunteersPage registrationOnly /></Layout>
+          </ProtectedRoute>
+        )
+      },
+      {
         path: 'admin/ong/reports',
         element: (
           <ProtectedRoute
@@ -775,12 +788,20 @@ const router = createBrowserRouter([
       {
         path: 'admin/ong/financial',
         element: (
-          <ProtectedRoute
-            requireModule={SystemModule.ONG}
-            requireAction={PermissionAction.Manage}
+          <ProtectedRoute requireModule={SystemModule.OngFinance} requireAction={PermissionAction.View}
           >
             <Layout>
               <ONGFinancialPage />
+            </Layout>
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: 'admin/ong/gestor-financeiro',
+        element: (
+          <ProtectedRoute requireModule={SystemModule.OngFinance} requireAction={PermissionAction.View}>
+            <Layout>
+              <ProjectFinancePage />
             </Layout>
           </ProtectedRoute>
         )

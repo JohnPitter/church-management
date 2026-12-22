@@ -1,4 +1,6 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 import React, { useState, useRef, useEffect } from 'react';
+import { Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface SocialShareButtonsProps {
@@ -157,10 +159,12 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
     <div className={`social-share-buttons relative ${className}`} ref={dropdownRef}>
       {/* Share Button */}
       <button
+        type="button"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors duration-200"
+        className="share-trigger"
       >
-        <span>🔄</span>
+        <Share2 size={17} aria-hidden="true" />
         <span>Compartilhar</span>
         <svg
           className={`w-4 h-4 transform transition-transform duration-200 ${
@@ -246,7 +250,7 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
               onClick={handleNativeShare}
               className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3 text-sm text-gray-700"
             >
-              <span className="text-lg">📱</span>
+              <span className="text-lg"><InterfaceIcon name="smartphone" /></span>
               <span>Compartilhar (Nativo)</span>
             </button>
           )}
@@ -258,7 +262,7 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
               onClick={() => handleShare(network.url, network.name)}
               className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3 text-sm text-gray-700"
             >
-              <span className="text-lg">{network.icon}</span>
+              <span className="text-lg"><InterfaceIcon name={network.icon} /></span>
               <span>{network.name}</span>
             </button>
           ))}
@@ -268,7 +272,7 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
             onClick={copyToClipboard}
             className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3 text-sm text-gray-700"
           >
-            <span className="text-lg">🔗</span>
+            <span className="text-lg"><InterfaceIcon name="link2" /></span>
             <span>Copiar Link</span>
           </button>
         </div>

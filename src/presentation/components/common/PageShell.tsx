@@ -14,6 +14,7 @@ interface PageShellProps {
   stickyHeader?: boolean;
   /** Full-bleed content (no max-w-7xl / vertical padding) for tools like home builder */
   fullBleed?: boolean;
+  wide?: boolean;
 }
 
 export const PageShell: React.FC<PageShellProps> = ({
@@ -24,19 +25,20 @@ export const PageShell: React.FC<PageShellProps> = ({
   contentClassName = '',
   stickyHeader = false,
   fullBleed = false,
+  wide = false,
 }) => {
   const headerShell = stickyHeader
-    ? 'bg-white shadow sticky top-0 z-50'
-    : 'bg-white shadow';
+    ? 'page-heading sticky top-0 z-50'
+    : 'page-heading';
   const headerPad = stickyHeader
     ? 'max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8'
     : 'max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8';
   const contentShell = fullBleed
     ? contentClassName
-    : `max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 ${contentClassName}`;
+    : `max-w-7xl mx-auto min-w-0 px-3 py-5 sm:px-6 sm:py-8 lg:px-8 ${contentClassName}`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={`screen-shell${wide ? ' screen-shell-wide' : ''}`}>
       <div className={headerShell}>
         <div className={headerPad}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -47,7 +49,7 @@ export const PageShell: React.FC<PageShellProps> = ({
               )}
             </div>
             {actions && (
-              <div className="flex-shrink-0 flex flex-wrap items-center gap-3">
+              <div className="min-w-0 max-w-full flex flex-wrap items-center gap-2">
                 {actions}
               </div>
             )}
@@ -55,7 +57,7 @@ export const PageShell: React.FC<PageShellProps> = ({
         </div>
       </div>
 
-      <div className={contentShell} role="main">
+      <div className={`screen-content ${contentShell}`} role="main">
         {children}
       </div>
     </div>

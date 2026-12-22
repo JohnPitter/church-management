@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
 import React from 'react';
 import type { FichaTabProps } from './types';
 export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
@@ -59,7 +60,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                   {/* Form baseado no tipo de assistência */}
                   {ficha.tipoAssistencia === 'fisioterapia' && (
                     <div className="space-y-6">
-                      <h4 className="font-semibold text-green-800 mb-3">🏥 Avaliação Fisioterapêutica</h4>
+                      <h4 className="font-semibold text-green-800 mb-3"><InterfaceIcon name="hospital" /> Avaliação Fisioterapêutica</h4>
 
                       {/* Seção 1.0: Avaliação */}
                       <div className="bg-green-50 p-4 rounded-lg">
@@ -439,7 +440,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
 
                   {ficha.tipoAssistencia === 'nutricao' && (
                     <div className="space-y-6">
-                      <h4 className="font-semibold text-orange-800 mb-3">🥗 Avaliação Nutricional</h4>
+                      <h4 className="font-semibold text-orange-800 mb-3"><InterfaceIcon name="salad" /> Avaliação Nutricional</h4>
 
                       {/* Antropometria */}
                       <div className="bg-orange-50 p-4 rounded-lg">
@@ -954,7 +955,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
 
                   {ficha.tipoAssistencia === 'psicologica' && (
                     <div className="space-y-6">
-                      <h4 className="font-semibold text-purple-800 mb-3">🧠 Anamnese Psicológica</h4>
+                      <h4 className="font-semibold text-purple-800 mb-3"><InterfaceIcon name="brain" /> Anamnese Psicológica</h4>
 
                       {/* Seção 1: Identificação */}
                       <div className="bg-purple-50 p-4 rounded-lg">
@@ -1561,10 +1562,10 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                             className="w-full px-3 py-2 border border-gray-300 rounded-md"
                           >
                             <option value="">Selecione...</option>
-                            <option value="VERMELHO">🔴 VERMELHO - Atenção Crítica</option>
-                            <option value="AMARELO">🟡 AMARELO - Estado de Atenção</option>
-                            <option value="ROXO">🟣 ROXO - Baixa Complexidade</option>
-                            <option value="VERDE">🟢 VERDE - Estado de Equilíbrio</option>
+                            <option value="VERMELHO">�VERMELHO - Atenção Crítica</option>
+                            <option value="AMARELO">�AMARELO - Estado de Atenção</option>
+                            <option value="ROXO">�ROXO - Baixa Complexidade</option>
+                            <option value="VERDE">�VERDE - Estado de Equilíbrio</option>
                           </select>
                         </div>
                       </div>
@@ -1607,7 +1608,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                     {!isFormValid && Object.keys(validationErrors).length > 0 && (
                       <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
                         <p className="text-sm font-medium text-red-800 mb-2">
-                          ⚠️ Por favor, preencha os campos obrigatórios:
+                          <InterfaceIcon name="triangleAlert" /> Por favor, preencha os campos obrigatórios:
                         </p>
                         <ul className="list-disc list-inside text-sm text-red-700">
                           {Object.values(validationErrors).map((error, idx) => (
@@ -1639,7 +1640,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                   {/* Fisioterapia */}
                   {ficha.tipoAssistencia === 'fisioterapia' && ficha.dadosEspecializados.fisioterapia && (
                     <div className="bg-green-50 border border-green-200 rounded-lg p-6 space-y-4">
-                      <h4 className="text-lg font-semibold text-green-800 mb-4">🏥 Avaliação Fisioterapêutica</h4>
+                      <h4 className="text-lg font-semibold text-green-800 mb-4"><InterfaceIcon name="hospital" /> Avaliação Fisioterapêutica</h4>
 
                       {/* 1.0 Avaliação */}
                       <div className="space-y-3">
@@ -1786,7 +1787,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                   {/* Nutrição */}
                   {ficha.tipoAssistencia === 'nutricao' && ficha.dadosEspecializados.nutricao && (
                     <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 space-y-4">
-                      <h4 className="text-lg font-semibold text-orange-800 mb-4">🥗 Avaliação Nutricional</h4>
+                      <h4 className="text-lg font-semibold text-orange-800 mb-4"><InterfaceIcon name="salad" /> Avaliação Nutricional</h4>
 
                       {/* Antropometria */}
                       <div className="space-y-3">
@@ -1933,7 +1934,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                   {/* Psicologia */}
                   {ficha.tipoAssistencia === 'psicologica' && ficha.dadosEspecializados.psicologia && (
                     <div className="bg-purple-50 border border-purple-200 rounded-lg p-6 space-y-4">
-                      <h4 className="text-lg font-semibold text-purple-800 mb-4">🧠 Anamnese Psicológica</h4>
+                      <h4 className="text-lg font-semibold text-purple-800 mb-4"><InterfaceIcon name="brain" /> Anamnese Psicológica</h4>
 
                       {/* Queixas e Demandas */}
                       <div className="space-y-3">
@@ -2121,7 +2122,7 @@ export const FichaDadosEspecializadosTab: React.FC<FichaTabProps> = (props) => {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <div className="text-gray-400 text-4xl mb-2">📋</div>
+                  <div className="text-gray-400 text-4xl mb-2"><InterfaceIcon name="clipboardList" /></div>
                   <p className="text-gray-500">Nenhum dado especializado disponível para esta ficha.</p>
                   <p className="text-gray-400 text-sm mt-1">Os dados especializados são coletados durante o agendamento.</p>
                 </div>

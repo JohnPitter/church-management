@@ -424,8 +424,7 @@ describe('VisitorsPage', () => {
       const searchInput = screen.getByPlaceholderText('Buscar visitantes...');
       fireEvent.change(searchInput, { target: { value: 'Joao' } });
 
-      // Click search button (the 🔍 button next to the search input)
-      const searchButton = screen.getByText('🔍');
+      const searchButton = screen.getByRole('button', { name: 'Buscar visitantes' });
       fireEvent.click(searchButton);
 
       await waitFor(() => {

@@ -1,3 +1,6 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { loggingService } from '@modules/shared-kernel/logging/infrastructure/services/LoggingService';
@@ -140,19 +143,19 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
   if (!isOpen || !ficha) return null;
 
   const tabs = [
-    { id: 'detalhes', label: 'Detalhes da Ficha' },
-    { id: 'dados-especializados', label: 'Dados Especializados' },
-    { id: 'sessoes', label: 'Sessões' },
-    { id: 'prontuario', label: 'Prontuário' }
+    { id: 0, label: 'Detalhes da Ficha', icon: 'clipboardList' },
+    { id: 1, label: 'Dados Especializados', icon: 'fileText' },
+    { id: 2, label: 'Sessões', icon: 'calendarDays' },
+    { id: 3, label: 'Prontuário', icon: 'scrollText' }
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="screen-dialog max-w-6xl">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <h2 className="text-xl font-bold text-gray-900">
-            📋 Ficha: {ficha.pacienteNome}
+            <InterfaceIcon name="clipboardList" /> Ficha: {ficha.pacienteNome}
           </h2>
           <div className="flex gap-2 items-center">
             {onDelete && ficha && (
@@ -163,33 +166,17 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                 Excluir Ficha
               </button>
             )}
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors dialog-close"
             >
-              <span className="text-2xl">×</span>
+              <InterfaceIcon name="x" />
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-gray-200">
-          <nav className="-mb-px flex">
-            {tabs.map((tab, index) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(index)}
-                className={`py-3 px-6 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === index
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <div className="px-4 pt-4"><SectionTabs label="Seções da ficha" active={activeTab} onChange={setActiveTab} items={tabs} /></div>
 
         {/* Content */}
         <div className="p-6 max-h-[60vh] overflow-y-auto">
@@ -274,7 +261,7 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                   {/* Fisioterapia */}
                   {ficha.tipoAssistencia === 'fisioterapia' && ficha.dadosEspecializados.fisioterapia && (
                     <div className="bg-green-50 border border-green-200 rounded-lg p-6 space-y-4">
-                      <h4 className="text-lg font-semibold text-green-800 mb-4">🏥 Avaliação Fisioterapêutica</h4>
+                      <h4 className="text-lg font-semibold text-green-800 mb-4"><InterfaceIcon name="hospital" /> Avaliação Fisioterapêutica</h4>
 
                       {/* 1.0 Avaliação */}
                       <div className="space-y-3">
@@ -421,7 +408,7 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                   {/* Nutrição */}
                   {ficha.tipoAssistencia === 'nutricao' && ficha.dadosEspecializados.nutricao && (
                     <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 space-y-4">
-                      <h4 className="text-lg font-semibold text-orange-800 mb-4">🥗 Avaliação Nutricional</h4>
+                      <h4 className="text-lg font-semibold text-orange-800 mb-4"><InterfaceIcon name="salad" /> Avaliação Nutricional</h4>
 
                       {/* Antropometria */}
                       <div className="space-y-3">
@@ -568,7 +555,7 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                   {/* Psicologia */}
                   {ficha.tipoAssistencia === 'psicologica' && ficha.dadosEspecializados.psicologia && (
                     <div className="bg-purple-50 border border-purple-200 rounded-lg p-6 space-y-4">
-                      <h4 className="text-lg font-semibold text-purple-800 mb-4">🧠 Anamnese Psicológica</h4>
+                      <h4 className="text-lg font-semibold text-purple-800 mb-4"><InterfaceIcon name="brain" /> Anamnese Psicológica</h4>
 
                       {/* Queixas e Demandas */}
                       <div className="space-y-3">
@@ -756,7 +743,7 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <div className="text-gray-400 text-4xl mb-2">📋</div>
+                  <div className="text-gray-400 text-4xl mb-2"><InterfaceIcon name="clipboardList" /></div>
                   <p className="text-gray-500">Nenhum dado especializado disponível para esta ficha.</p>
                   <p className="text-gray-400 text-sm mt-1">Os dados especializados são coletados durante o agendamento.</p>
                 </div>
@@ -862,13 +849,13 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                   onClick={() => generateProntuarioPDF(ficha)}
                   className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors flex items-center gap-2"
                 >
-                  <span>📄</span> Baixar PDF
+                  <span><InterfaceIcon name="fileText" /></span> Baixar PDF
                 </button>
                 <button
                   onClick={() => generateProntuarioWord(ficha)}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
                 >
-                  <span>📝</span> Baixar Word
+                  <span><InterfaceIcon name="filePenLine" /></span> Baixar Word
                 </button>
               </div>
 
@@ -880,7 +867,7 @@ const FichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, ficha, onSave,
                   </div>
                 ) : (
                   <div className="bg-gray-50 p-8 rounded text-center">
-                    <span className="text-4xl mb-2 block">📋</span>
+                    <span className="text-4xl mb-2 block"><InterfaceIcon name="clipboardList" /></span>
                     <p className="text-gray-500">Nenhum registro no prontuário ainda.</p>
                   </div>
                 )}
@@ -1075,8 +1062,7 @@ const FichasManagementPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando fichas...</p>
+          <LoadingState label="Carregando fichas..." />
         </div>
       </div>
     );
@@ -1154,7 +1140,7 @@ const FichasManagementPage: React.FC = () => {
           <div className="overflow-hidden">
             {fichasFiltradas.length === 0 ? (
               <div className="text-center py-12">
-                <span className="text-4xl mb-4 block">📋</span>
+                <span className="text-4xl mb-4 block"><InterfaceIcon name="clipboardList" /></span>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">Nenhuma ficha encontrada</h3>
                 <p className="text-gray-500">
                   {searchTerm || statusFilter !== 'todas' || tipoFilter !== 'todos' 
@@ -1164,52 +1150,52 @@ const FichasManagementPage: React.FC = () => {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
+                <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <tr role="row">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Paciente
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Profissional
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Tipo
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Data Início
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Ações
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {paginatedItems.map((ficha) => (
-                      <tr key={ficha.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 whitespace-nowrap">
+                      <tr role="row" key={ficha.id} className="hover:bg-gray-50">
+                        <td data-label="Paciente" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm font-medium text-gray-900">{ficha.pacienteNome}</div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td data-label="Profissional" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {ficha.profissionalNome}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTipoColor(ficha.tipoAssistencia)}`}>
                             {ficha.tipoAssistencia}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td data-label="Data Início" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {new Date(ficha.dataInicio).toLocaleDateString('pt-BR')}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(ficha.status)}`}>
                             {ficha.status}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex gap-3">
                             <button
                               onClick={() => handleViewFicha(ficha)}

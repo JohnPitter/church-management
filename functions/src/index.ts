@@ -1,3 +1,5 @@
+import { builtInRoles, loadAccess } from './access';
+import { FieldValue } from 'firebase-admin/firestore';
 /**
  * Cloud Functions for Church Management System
  *
@@ -10,6 +12,10 @@ import * as admin from 'firebase-admin';
 
 // Initialize Firebase Admin SDK
 admin.initializeApp();
+
+export { getBibleChapter } from './bibleChapter';
+export { getDailyReading } from './dailyReading';
+export { getVerseVideos } from './verseVideos';
 
 export { getDevelopmentEvaluationInstrument, getDevelopmentEvaluationWorkspace, createDevelopmentEvaluation, getDevelopmentEvaluationReport } from './pedagogy/evaluationFunctions';
 
@@ -34,30 +40,33 @@ export { deleteOwnAccount } from './deleteOwnAccount';
 export const createUserAccount = functions
   .region('southamerica-east1')
   .https.onCall(async (data: any, context: functions.https.CallableContext) => {
-    // Verify authentication
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
-        'unauthenticated',
-        'Usuário deve estar autenticado'
-      );
-    }
-
-    // Verify admin role
-    const callerUid = context.auth.uid;
-    const callerDoc = await admin.firestore().collection('users').doc(callerUid).get();
-    const callerRole = callerDoc.data()?.role;
-
+    const access = await loadAccess(context);
+    const callerRole = access.account.role;
     if (callerRole !== 'admin' && callerRole !== 'secretary') {
-      throw new functions.https.HttpsError(
-        'permission-denied',
-        'Apenas administradores e secretários podem criar usuários'
-      );
+      throw new functions.https.HttpsError('permission-denied', 'Apenas administradores e secretários podem criar usuários');
     }
+    access.requireAction('users', 'create', true);
 
     // Validate input
-    const { email, password, displayName, role } = data;
+    const { email, password, displayName, role = 'member' } = data ?? {};
 
-    if (!email || !password || !displayName) {
+    if (callerRole !== 'admin' && role !== 'member') {
+      throw new functions.https.HttpsError('permission-denied', 'A secretaria só pode cadastrar membros');
+    }
+
+    if (typeof role !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(role)) {
+      throw new functions.https.HttpsError('invalid-argument', 'Perfil inválido');
+    }
+
+    if (!builtInRoles.includes(role)) {
+      const custom = await admin.firestore().collection('customRoles').doc(role).get();
+      if (custom.data()?.isActive !== true) {
+        throw new functions.https.HttpsError('invalid-argument', 'Perfil inválido ou inativo');
+      }
+    }
+
+    if (typeof email !== 'string' || typeof password !== 'string' || typeof displayName !== 'string'
+      || !email.trim() || !password || !displayName.trim()) {
       throw new functions.https.HttpsError(
         'invalid-argument',
         'Email, senha e nome são obrigatórios'
@@ -77,18 +86,18 @@ export const createUserAccount = functions
       await admin.firestore().collection('users').doc(userRecord.uid).set({
         email: email.toLowerCase(),
         displayName,
-        role: role || 'member',
+        role,
         status: 'approved',
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        createdBy: context.auth.token.email || 'admin',
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        createdBy: context.auth?.token.email || access.uid,
       });
 
       functions.logger.info('User created successfully', {
         userId: userRecord.uid,
         email,
         role,
-        createdBy: context.auth.token.email
+        createdBy: access.uid
       });
 
       return {
@@ -126,34 +135,16 @@ export const createUserAccount = functions
 export const deleteUserAccount = functions
   .region('southamerica-east1')
   .https.onCall(async (data: any, context: functions.https.CallableContext) => {
-    // Verify authentication
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
-        'unauthenticated',
-        'Usuário deve estar autenticado'
-      );
+    const access = await loadAccess(context);
+    const callerUid = access.uid;
+    if (access.account.role !== 'admin') {
+      throw new functions.https.HttpsError('permission-denied', 'Apenas administradores podem excluir usuários');
     }
+    access.requireAction('users', 'delete', true);
 
-    // Verify admin role
-    const callerUid = context.auth.uid;
-    const callerDoc = await admin.firestore().collection('users').doc(callerUid).get();
-    const callerRole = callerDoc.data()?.role;
-
-    if (callerRole !== 'admin') {
-      throw new functions.https.HttpsError(
-        'permission-denied',
-        'Apenas administradores podem deletar usuários'
-      );
-    }
-
-    // Validate input
-    const { userId } = data;
-
-    if (!userId) {
-      throw new functions.https.HttpsError(
-        'invalid-argument',
-        'ID do usuário é obrigatório'
-      );
+    const { userId } = data ?? {};
+    if (typeof userId !== 'string' || !/^[^/]{1,128}$/.test(userId)) {
+      throw new functions.https.HttpsError('invalid-argument', 'ID do usuário é obrigatório');
     }
 
     // Prevent self-deletion
@@ -187,7 +178,7 @@ export const deleteUserAccount = functions
         email: userData.email,
         displayName: userData.displayName,
         role: userData.role,
-        deletedBy: context.auth.token.email
+        deletedBy: callerUid
       });
 
       return {
@@ -268,7 +259,7 @@ export const bootstrapFirstAdmin = functions
       'Administrador';
     const photoURL = (data?.photoURL as string) || (context.auth.token.picture as string) || null;
 
-    const now = admin.firestore.FieldValue.serverTimestamp();
+    const now = FieldValue.serverTimestamp();
     await admin.firestore().collection('users').doc(uid).set(
       {
         email,
@@ -302,3 +293,15 @@ export const bootstrapFirstAdmin = functions
       message: 'Administrador inicial criado com sucesso',
     };
   });
+export { getPartnerReport, partnerReportUpdates } from './partnerReports';
+export { correctDepartmentTransaction } from './departmentCorrection';
+export { manageInstitutionalProgram } from './institutionalPrograms';
+export { bulkLinks } from './bulkLinks';
+export { projectExecution } from './projectExecution';
+export { deleteProject } from './deleteProject';
+export { projectEnrollments } from './projectEnrollments';
+export { registerProjectUser } from './registerProjectUser';
+export { activityPublication } from './activityPublication';
+export { fundedReports } from './fundedReports';
+export { projectFinance } from './projectFinance';
+export { projectFinanceDocuments, participantDocuments } from './projectFinanceDocuments';

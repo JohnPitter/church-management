@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
 // Component - Events and Birthdays Calendar
 // Interactive calendar showing church events and member birthdays
 
@@ -219,29 +221,27 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
     <div className={`bg-white rounded-lg shadow-sm ${className}`}>
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-2 items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
-            📅 Eventos e Aniversários
+            <InterfaceIcon name="calendarDays" /> Eventos e Aniversários
           </h3>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center justify-between w-full sm:w-auto gap-2">
             <button
               onClick={prevMonth}
-              className="p-1 rounded-full hover:bg-gray-100"
+              aria-label="Mês anterior"
+              className="record-button"
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
+              <ChevronLeft size={19} aria-hidden="true" />
             </button>
-            <h4 className="text-lg font-medium text-gray-900 min-w-[200px] text-center">
+            <h4 className="text-lg font-medium text-gray-900 sm:min-w-[175px] text-center">
               {format(currentDate, 'MMMM yyyy', { locale: ptBR })}
             </h4>
             <button
               onClick={nextMonth}
-              className="p-1 rounded-full hover:bg-gray-100"
+              aria-label="Mês seguinte"
+              className="record-button"
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
+              <ChevronRight size={19} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -252,7 +252,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
         {/* Empty state for no data */}
         {!loading && events.length === 0 && members.length === 0 && (
           <div className="text-center py-8">
-            <div className="text-4xl mb-2">📅</div>
+            <div className="text-4xl mb-2"><InterfaceIcon name="calendarDays" /></div>
             <h4 className="text-lg font-medium text-gray-900 mb-2">Nenhum evento ou aniversário</h4>
             <p className="text-sm text-gray-600">
               Não há eventos ou aniversários cadastrados para este mês ({format(currentDate, 'MMMM yyyy', { locale: ptBR })}).
@@ -276,19 +276,19 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
             <div className="flex justify-center items-center flex-wrap gap-4 mb-4 p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-2">
                 <div className="flex items-center space-x-1">
-                  <span className="text-sm">📅</span>
+                  <span className="text-sm"><InterfaceIcon name="calendarDays" /></span>
                   <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">Eventos</span>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="flex items-center space-x-1">
-                  <span className="text-sm">🎂</span>
+                  <span className="text-sm"><InterfaceIcon name="cake" /></span>
                   <span className="px-2 py-1 bg-pink-100 text-pink-800 text-xs rounded">Aniversários</span>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="flex items-center space-x-1">
-                  <span className="text-sm">🎂</span>
+                  <span className="text-sm"><InterfaceIcon name="cake" /></span>
                   <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded">Voluntários</span>
                 </div>
               </div>
@@ -329,10 +329,10 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                           title={event.type === 'event' && event.event ? `${event.title} - ${event.event.time}` : event.title}
                         >
                           <div className="truncate">
-                            {event.type === 'event' ? '📅' : '🎂'} {event.title.length > 10 ? event.title.substring(0, 10) + '...' : event.title}
+                            {event.type === 'event' ? <><InterfaceIcon name="calendarDays" /></> : <><InterfaceIcon name="cake" /></>} {event.title.length > 10 ? event.title.substring(0, 10) + '...' : event.title}
                           </div>
                           {event.type === 'event' && event.event && (
-                            <div className="text-[10px] font-semibold">⏰ {event.event.time}</div>
+                            <div className="text-[10px] font-semibold"><InterfaceIcon name="alarmClock" /> {event.event.time}</div>
                           )}
                         </div>
                       ))}
@@ -352,19 +352,17 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
 
       {/* Event Details Modal */}
       {selectedEvent && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+          <div className="managed-dialog-surface relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
             <div className="flex justify-between items-start mb-4">
               <h3 className="text-lg font-semibold text-gray-900">
-                {selectedEvent.type === 'event' ? '📅 Evento' : selectedEvent.type === 'volunteer-birthday' ? '🎂 Aniversário (Voluntário)' : '🎂 Aniversário'}
+                {selectedEvent.type === 'event' ? <><InterfaceIcon name="calendarDays" /> Evento</> : <><InterfaceIcon name="cake" /> Aniversário{selectedEvent.type === 'volunteer-birthday' && ' (Voluntário)'}</>}
               </h3>
-              <button
+              <button aria-label="Fechar" type="button"
                 onClick={() => setSelectedEvent(null)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 dialog-close"
               >
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <InterfaceIcon name="x" />
               </button>
             </div>
 
@@ -380,7 +378,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                 <div className="space-y-3">
                   {selectedEvent.event.time && (
                     <p className="text-sm text-gray-600">
-                      <span className="font-medium">⏰ Horário:</span> {selectedEvent.event.time}
+                      <span className="font-medium"><InterfaceIcon name="alarmClock" /> Horário:</span> {selectedEvent.event.time}
                     </p>
                   )}
                   {selectedEvent.event.description && (
@@ -388,7 +386,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                   )}
                   {selectedEvent.event.location && (
                     <p className="text-sm text-gray-600">
-                      <span className="font-medium">📍 Local:</span> {selectedEvent.event.location}
+                      <span className="font-medium"><InterfaceIcon name="mapPin" /> Local:</span> {selectedEvent.event.location}
                     </p>
                   )}
                   <div className="flex justify-center">
@@ -427,7 +425,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                         rel="noopener noreferrer"
                         className="flex-1 bg-green-600 text-white px-3 py-2 rounded-md hover:bg-green-700 text-center text-sm"
                       >
-                        💬 WhatsApp
+                        <InterfaceIcon name="messageCircle" /> WhatsApp
                       </a>
                     )}
                     {selectedEvent.member.email && (
@@ -435,7 +433,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                         href={`mailto:${selectedEvent.member.email}?subject=${formatEmailMessage(selectedEvent.member).subject}&body=${formatEmailMessage(selectedEvent.member).body}`}
                         className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-md hover:bg-blue-700 text-center text-sm"
                       >
-                        📧 Email
+                        <InterfaceIcon name="mail" /> Email
                       </a>
                     )}
                   </div>
@@ -466,7 +464,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                         rel="noopener noreferrer"
                         className="flex-1 bg-green-600 text-white px-3 py-2 rounded-md hover:bg-green-700 text-center text-sm"
                       >
-                        💬 WhatsApp
+                        <InterfaceIcon name="messageCircle" /> WhatsApp
                       </a>
                     )}
                     {selectedEvent.volunteer.email && (
@@ -474,7 +472,7 @@ export const EventsCalendar: React.FC<EventsCalendarProps> = ({ className = '' }
                         href={`mailto:${selectedEvent.volunteer.email}?subject=${encodeURIComponent(`🎉 Feliz Aniversário, ${selectedEvent.volunteer.nome}!`)}&body=${encodeURIComponent(`Querido(a) ${selectedEvent.volunteer.nome},\n\nÉ com grande alegria que celebramos seus ${calculateAge(selectedEvent.volunteer.dataNascimento)} anos de vida!\n\nQue Deus continue abençoando sua caminhada com muita saúde, paz e felicidade. Você é uma pessoa especial em nossa comunidade de fé.\n\nDesejamos que este novo ano de vida seja repleto de conquistas e que o Senhor realize todos os seus sonhos.\n\nParabéns e muitas felicidades!\n\nCom carinho e orações,\nIgreja`)}`}
                         className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-md hover:bg-blue-700 text-center text-sm"
                       >
-                        📧 Email
+                        <InterfaceIcon name="mail" /> Email
                       </a>
                     )}
                   </div>

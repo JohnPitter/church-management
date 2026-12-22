@@ -1,3 +1,4 @@
+import { SectionTabs } from '../components/common/SectionTabs';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   TipoAssistencia,
@@ -11,10 +12,7 @@ import AssistanceReports from '../components/AssistanceReports';
 import {
   HiHeart,
   HiClipboardDocumentList,
-  HiChartBar,
   HiHandRaised,
-  HiPresentationChartLine,
-  HiArrowPath,
   HiSparkles,
   HiScale
 } from 'react-icons/hi2';
@@ -24,10 +22,10 @@ import NovosAtendimentosTab from './assistencia/NovosAtendimentosTab';
 import { getAgendamentoStatusColor } from './assistencia/assistenciaStyles';
 
 const TABS = [
-  { id: 'novos-atendimentos', label: 'Novos Atendimentos', icon: <HiArrowPath className="w-5 h-5" /> },
-  { id: 'pedidos-ajuda', label: 'Pedidos de Ajuda', icon: <HiHandRaised className="w-5 h-5" /> },
-  { id: 'relatorios', label: 'Relatórios', icon: <HiChartBar className="w-5 h-5" /> },
-  { id: 'estatisticas', label: 'Estatísticas', icon: <HiPresentationChartLine className="w-5 h-5" /> }
+  { id: 'novos-atendimentos', label: 'Novos Atendimentos', icon: 'refreshCw' },
+  { id: 'pedidos-ajuda', label: 'Pedidos de Ajuda', icon: 'handHeart' },
+  { id: 'relatorios', label: 'Relatórios', icon: 'fileText' },
+  { id: 'estatisticas', label: 'Estatísticas', icon: 'chartNoAxesCombined' }
 ] as const;
 
 type CoordenacaoTabId = typeof TABS[number]['id'];
@@ -115,10 +113,10 @@ const AssistenciaManagementPage: React.FC = () => {
         <div className="flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={() => window.location.href = '/admin/fichas'}
-            className="bg-green-600 text-white px-3 py-2 sm:px-4 rounded-lg hover:bg-green-700 transition-colors flex items-center text-sm sm:text-base"
+            className="screen-primary"
           >
-            <HiClipboardDocumentList className="w-5 h-5 sm:mr-2" />
-            <span className="hidden sm:inline ml-1">Ver Fichas</span>
+            <HiClipboardDocumentList className="w-5 h-5" aria-hidden="true" />
+            Ver Fichas
           </button>
         </div>
       }
@@ -127,26 +125,7 @@ const AssistenciaManagementPage: React.FC = () => {
 
         {/* Tabs */}
         <div className="bg-white rounded-lg shadow">
-          <div className="border-b border-gray-200 overflow-x-auto">
-            <nav className="-mb-px flex" role="tablist">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`py-3 px-3 sm:py-4 sm:px-6 border-b-2 font-medium text-sm flex items-center justify-center transition-colors whitespace-nowrap ${
-                    activeTab === tab.id
-                      ? 'border-blue-500 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  <span className="sm:mr-2">{tab.icon}</span>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </button>
-              ))}
-            </nav>
-          </div>
+          <SectionTabs label="Seções de assistência" active={activeTab} onChange={setActiveTab} items={TABS} tabList />
 
           <div className="p-6">
             {/* Novos Atendimentos (transferência de ficha) */}

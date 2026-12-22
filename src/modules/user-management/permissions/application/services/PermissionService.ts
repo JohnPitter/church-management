@@ -1,3 +1,4 @@
+import { indexPermissionModules } from '../../domain/entities/PermissionIndex';
 // Application Service - Permission Service (Unified)
 // Manages role permissions, user permission overrides, and real-time permission checking
 // This is the single source of truth for all permission operations
@@ -68,7 +69,6 @@ export interface CustomRoleConfig {
 
 interface UserPermissionData {
   role: string;
-  rolePermissions?: Array<{ module: SystemModule; actions: PermissionAction[] }>;
   customPermissions?: {
     granted: Array<{ module: SystemModule; actions: PermissionAction[] }>;
     revoked: Array<{ module: SystemModule; actions: PermissionAction[] }>;
@@ -101,7 +101,7 @@ export class PermissionService {
 
   // User permission cache (real-time, used by usePermissions hook)
   private userPermissionCache = new Map<string, UserPermissionCacheEntry>();
-  private unsubscribeListeners = new Map<string, Unsubscribe>();
+  private userSubscriptions = new Map<string, { callbacks: Set<() => void>; unsubscribe: Unsubscribe }>();
 
   private constructor() {
     // Singleton
@@ -116,40 +116,44 @@ export class PermissionService {
 
   // ========== REAL-TIME PERMISSION CHECKING (used by usePermissions hook) ==========
 
-  /**
-   * Subscribe to real-time permission updates for a user.
-   * When the user document changes in Firestore, the callback is invoked
-   * so the React hook can re-fetch permissions.
-   */
-  public subscribeToUserPermissions(userId: string, callback: () => void): void {
-    this.unsubscribeFromUser(userId);
+  public subscribeToUserPermissions(userId: string, callback: () => void): Unsubscribe {
+    let subscription = this.userSubscriptions.get(userId);
+    if (!subscription) {
+      subscription = this.watchPermissionSources(userId);
+      this.userSubscriptions.set(userId, subscription);
+    }
 
-    const userDocRef = doc(db, this.usersCollection, userId);
-    let hasReceivedInitialSnapshot = false;
-    const unsubscribe = onSnapshot(userDocRef, (snapshot) => {
-      if (!hasReceivedInitialSnapshot) {
-        hasReceivedInitialSnapshot = true;
-        return;
+    const { callbacks, unsubscribe } = subscription;
+    callbacks.add(callback);
+    return () => {
+      callbacks.delete(callback);
+      if (callbacks.size === 0 && this.userSubscriptions.get(userId) === subscription) {
+        unsubscribe();
+        this.userSubscriptions.delete(userId);
       }
-
-      if (snapshot.exists()) {
-        this.invalidateUserPermissionCache(userId);
-        callback();
-      }
-    });
-
-    this.unsubscribeListeners.set(userId, unsubscribe);
+    };
   }
 
-  /**
-   * Unsubscribe from user permission updates
-   */
-  public unsubscribeFromUser(userId: string): void {
-    const unsubscribe = this.unsubscribeListeners.get(userId);
-    if (unsubscribe) {
-      unsubscribe();
-      this.unsubscribeListeners.delete(userId);
-    }
+  private watchPermissionSources(userId: string) {
+    const callbacks = new Set<() => void>();
+    const refresh = () => {
+      this.invalidateUserPermissionCache(userId);
+      callbacks.forEach(callback => callback());
+    };
+    let previousRole: string | undefined;
+    let stopRole: Unsubscribe | undefined;
+    const stopUser = onSnapshot(doc(db, this.usersCollection, userId), snapshot => {
+      const role = snapshot.data()?.role as string | undefined;
+      if (role !== previousRole) {
+        previousRole = role;
+        stopRole?.();
+        const collection = role && this.getDefaultRoles().includes(role) ? this.rolePermissionsCollection : this.customRolesCollection;
+        stopRole = role ? onSnapshot(doc(db, collection, role), refresh) : undefined;
+      }
+      refresh();
+    });
+
+    return { callbacks, unsubscribe: () => { stopUser(); stopRole?.(); } };
   }
 
   /**
@@ -157,7 +161,7 @@ export class PermissionService {
    * Built-in roles: current role (rolePermissions collection → DEFAULT_ROLE_PERMISSIONS).
    * Stored users/{id}.rolePermissions is ignored for built-in roles so a previous
    * function (ex.: professional) cannot leak Assistance after the role changes.
-   * Custom roles: users/{id}.rolePermissions copy.
+   * Custom roles: active configuration in customRoles.
    * Then applies: customPermissions.granted (adds) and customPermissions.revoked (removes)
    */
   public async getUserPermissionsMap(userId: string): Promise<Map<SystemModule, Set<PermissionAction>>> {
@@ -176,6 +180,21 @@ export class PermissionService {
   }
 
   /**
+   * Permissões reconhecidas pelas Cloud Functions que só liberam admin por padrão:
+   * ignora DEFAULT_ROLE_PERMISSIONS dos demais perfis e usa apenas o que está gravado.
+   */
+  public async getStoredPermissionsMap(userId: string): Promise<Map<SystemModule, Set<PermissionAction>>> {
+    const userData = (await getDoc(doc(db, this.usersCollection, userId))).data() as UserPermissionData | undefined;
+    if (!userData || userData.status !== 'approved') return new Map();
+    if (userData.role === 'admin') return this.getUserPermissionsMap(userId);
+    if (!this.getDefaultRoles().includes(userData.role)) {
+      return this.applyCustomPermissions(await this.loadCustomRolePermissionMap(userData.role), userData);
+    }
+    const stored = (await getDoc(doc(db, this.rolePermissionsCollection, userData.role))).data() as RolePermissionConfig | undefined;
+    return this.applyCustomPermissions(new Map((stored?.modules || []).map(config => [config.module, new Set(config.actions)])), userData);
+  }
+
+  /**
    * Invalidate user permission cache for a specific user or all users
    */
   public invalidateUserPermissionCache(userId?: string): void {
@@ -190,8 +209,8 @@ export class PermissionService {
    * Cleanup all listeners and caches
    */
   public cleanup(): void {
-    this.unsubscribeListeners.forEach(unsubscribe => unsubscribe());
-    this.unsubscribeListeners.clear();
+    this.userSubscriptions.forEach(({ unsubscribe }) => unsubscribe());
+    this.userSubscriptions.clear();
     this.clearAllCache();
   }
 
@@ -210,28 +229,23 @@ export class PermissionService {
       return new Map();
     }
 
-    // Resolve base permissions from the CURRENT role. A denormalized copy on the
-    // user document is only used for custom roles — otherwise leftover modules
-    // from a previous function (Assistance after switching to educator) stay active.
-    let permissions: Map<SystemModule, Set<PermissionAction>>;
-    const isBuiltInRole = this.getDefaultRoles().includes(userData.role);
+    const permissions = this.getDefaultRoles().includes(userData.role)
+      ? await this.getResolvedRolePermissions(userData.role)
+      : await this.loadCustomRolePermissionMap(userData.role);
 
-    if (
-      !isBuiltInRole &&
-      userData.rolePermissions &&
-      Array.isArray(userData.rolePermissions) &&
-      userData.rolePermissions.length > 0
-    ) {
-      permissions = new Map();
-      userData.rolePermissions.forEach(config => {
-        permissions.set(config.module, new Set(config.actions));
-      });
-      this.mergeMissingDefaultModules(userData.role, permissions);
-    } else {
-      permissions = await this.getResolvedRolePermissions(userData.role);
-    }
+    this.applyCustomPermissions(permissions, userData);
 
-    // Apply custom overrides
+    // Cache the result
+    this.userPermissionCache.set(userId, {
+      permissions,
+      timestamp: Date.now(),
+      userId
+    });
+
+    return permissions;
+  }
+
+  private applyCustomPermissions(permissions: Map<SystemModule, Set<PermissionAction>>, userData: UserPermissionData) {
     if (userData.customPermissions) {
       // Grants (add permissions)
       userData.customPermissions.granted?.forEach(grant => {
@@ -252,14 +266,14 @@ export class PermissionService {
       });
     }
 
-    // Cache the result
-    this.userPermissionCache.set(userId, {
-      permissions,
-      timestamp: Date.now(),
-      userId
-    });
-
     return permissions;
+  }
+
+  private async loadCustomRolePermissionMap(role: string): Promise<Map<SystemModule, Set<PermissionAction>>> {
+    const snapshot = await getDoc(doc(db, this.customRolesCollection, role));
+    const data = snapshot.exists() ? snapshot.data() as CustomRoleConfig : undefined;
+    const modules = data?.isActive ? data.modules : [];
+    return new Map(modules.map(config => [config.module, new Set(config.actions)]));
   }
 
   /**
@@ -411,6 +425,7 @@ export class PermissionService {
             if (hadObsolete) {
               await updateDoc(customRoleRef, {
                 modules: cleanedModules,
+                moduleActions: indexPermissionModules(cleanedModules),
                 updatedAt: Timestamp.now(),
                 updatedBy: 'system-migration'
               });
@@ -443,6 +458,7 @@ export class PermissionService {
         if (hadObsolete) {
           await updateDoc(doc(db, this.rolePermissionsCollection, role), {
             modules: cleanedModules,
+            moduleActions: indexPermissionModules(cleanedModules),
             updatedAt: Timestamp.now(),
             updatedBy: 'system-migration'
           });
@@ -490,6 +506,7 @@ export class PermissionService {
       await setDoc(docRef, {
         role,
         modules,
+        moduleActions: indexPermissionModules(modules),
         updatedBy,
         updatedAt: Timestamp.now()
       });
@@ -574,7 +591,9 @@ export class PermissionService {
 
       const customPermissions = {
         granted: grantedModules,
-        revoked: revokedModules
+        revoked: revokedModules,
+        grantedByModule: indexPermissionModules(grantedModules),
+        revokedByModule: indexPermissionModules(revokedModules)
       };
 
       await updateDoc(userRef, {
@@ -690,6 +709,7 @@ export class PermissionService {
 
       await setDoc(docRef, {
         ...customRole,
+        moduleActions: indexPermissionModules(modules),
         createdAt: Timestamp.now(),
       });
 
@@ -746,6 +766,7 @@ export class PermissionService {
         if (hadObsolete) {
           await updateDoc(doc(db, this.customRolesCollection, docSnapshot.id), {
             modules: cleanedModules,
+            moduleActions: indexPermissionModules(cleanedModules),
             updatedAt: Timestamp.now(),
             updatedBy: 'system-migration'
           });
@@ -805,6 +826,7 @@ export class PermissionService {
       if (hadObsolete) {
         await updateDoc(docRef, {
           modules: cleanedModules,
+          moduleActions: indexPermissionModules(cleanedModules),
           updatedAt: Timestamp.now(),
           updatedBy: 'system-migration'
         });
@@ -846,6 +868,7 @@ export class PermissionService {
 
       await updateDoc(docRef, {
         ...updates,
+        ...(updates.modules ? { moduleActions: indexPermissionModules(updates.modules) } : {}),
         updatedBy,
         updatedAt: Timestamp.now()
       });

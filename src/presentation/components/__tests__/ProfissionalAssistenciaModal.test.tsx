@@ -111,7 +111,7 @@ describe('ProfissionalAssistenciaModal', () => {
   it('renders in view mode with prefilled data and no save button', async () => {
     renderModal({ mode: 'view', profissional });
 
-    expect(screen.getByText('👁️ Visualizar Profissional')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Visualizar Profissional' })).toBeInTheDocument();
     expect(screen.getByDisplayValue('Dra. Ana')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Cadastrar|Atualizar/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Fechar' })).toBeInTheDocument();

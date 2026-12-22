@@ -37,7 +37,7 @@ export interface HomeSettings {
 }
 
 export const DEFAULT_HOME_SETTINGS: Omit<HomeSettings, 'id' | 'updatedAt' | 'updatedBy'> = {
-  layoutStyle: HomeLayoutStyle.CANVA,
+  layoutStyle: HomeLayoutStyle.APPLE,
   sections: {
     hero: true,
     verseOfDay: true,
@@ -56,51 +56,24 @@ export const DEFAULT_HOME_SETTINGS: Omit<HomeSettings, 'id' | 'updatedAt' | 'upd
 export const LAYOUT_STYLE_INFO = {
   [HomeLayoutStyle.CANVA]: {
     name: 'Canva Design',
-    description: 'Vibrante, colorido e criativo com gradientes ousados',
+    description: 'Cores expressivas e ilustração em tons de violeta e pêssego.',
     icon: '🎨',
-    colors: {
-      primary: '#ff3366',      // Rosa/vermelho vibrante
-      secondary: '#9333ea',    // Roxo intenso
-      accent: '#f59e0b'        // Laranja/amarelo
-    },
-    characteristics: [
-      'Gradientes vibrantes rosa e roxo',
-      'Tipografia expressiva e ousada',
-      'Cards coloridos e animados',
-      'Energia e criatividade'
-    ]
+    colors: { primary: '#7136ce', secondary: '#f1e8ff', accent: '#ffe7da' },
+    characteristics: ['Ilustração em arco', 'Tipografia expressiva', 'Atalhos com cores suaves']
   },
   [HomeLayoutStyle.APPLE]: {
     name: 'Apple Design',
-    description: 'Minimalista e elegante com muito espaço em branco',
+    description: 'Composição minimalista em verde e tons naturais.',
     icon: '🍎',
-    colors: {
-      primary: '#000000',      // Preto puro
-      secondary: '#f5f5f7',    // Cinza clarissimo
-      accent: '#0071e3'        // Azul Apple
-    },
-    characteristics: [
-      'Minimalismo extremo e sofisticado',
-      'Espaços em branco generosos',
-      'Tipografia gigante e limpa',
-      'Elegância e simplicidade'
-    ]
+    colors: { primary: '#10665e', secondary: '#f4efe5', accent: '#e3f2ed' },
+    characteristics: ['Tipografia com serifa na abertura', 'Ilustração integrada ao texto', 'Superfícies claras']
   },
   [HomeLayoutStyle.ENTERPRISE]: {
     name: 'Enterprise Design',
-    description: 'Profissional e estruturado com foco em credibilidade',
+    description: 'Composição institucional em azul profundo e verde claro.',
     icon: '🏢',
-    colors: {
-      primary: '#1e40af',      // Azul profissional forte
-      secondary: '#0891b2',    // Azul ciano
-      accent: '#059669'        // Verde corporativo
-    },
-    characteristics: [
-      'Layout estruturado e organizado',
-      'Paleta azul profissional',
-      'Ênfase em credibilidade',
-      'Tipografia corporativa clara'
-    ]
+    colors: { primary: '#14518b', secondary: '#0b3154', accent: '#a9eddf' },
+    characteristics: ['Abertura em dois painéis', 'Azul institucional', 'Navegação direta']
   }
 };
 

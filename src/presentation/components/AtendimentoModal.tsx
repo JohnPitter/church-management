@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 // Presentation Component - Atendimento Modal
 // Modal for creating and managing assistance records for assistidos
 
@@ -152,8 +153,8 @@ const AtendimentoModal: React.FC<AtendimentoModalProps> = ({
   if (!isOpen || !assistido) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50">
+      <div className="managed-dialog-surface bg-white p-6 rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Registrar Atendimento</h2>
@@ -161,12 +162,12 @@ const AtendimentoModal: React.FC<AtendimentoModalProps> = ({
               Para: <span className="font-medium">{assistido.nome}</span>
             </p>
           </div>
-          <button
+          <button aria-label="Fechar" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
+            className="text-gray-400 hover:text-gray-600 dialog-close"
             disabled={isLoading}
           >
-            ✕
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
@@ -277,13 +278,13 @@ const AtendimentoModal: React.FC<AtendimentoModalProps> = ({
                     <span className="text-sm">
                       {item.item} - {item.quantidade} {item.unidade}
                     </span>
-                    <button
+                    <button aria-label="Remover"
                       type="button"
                       onClick={() => removerItem(index)}
-                      className="text-red-600 hover:text-red-800"
+                      className="text-red-600 hover:text-red-800 item-remove"
                       disabled={isLoading}
                     >
-                      ✕
+                      <InterfaceIcon name="x" />
                     </button>
                   </div>
                 ))}

@@ -12,18 +12,18 @@ import {
 describe('PermissionManager', () => {
   describe('hasPermission', () => {
     describe('Admin Role', () => {
-      it('should have Manage permission on all modules', () => {
-        const modules = Object.values(SystemModule);
-        modules.forEach(module => {
-          expect(PermissionManager.hasPermission('admin', module, PermissionAction.Manage)).toBe(true);
-        });
-      });
-
-      it('should have View permission on all modules', () => {
-        const modules = Object.values(SystemModule);
-        modules.forEach(module => {
-          expect(PermissionManager.hasPermission('admin', module, PermissionAction.View)).toBe(true);
-        });
+      it('keeps administrative capabilities while limiting reports and registrations to their actions', () => {
+        const scoped = new Map([
+          [SystemModule.OngVolunteerRegistration, PermissionAction.Create],
+          [SystemModule.OngReports, PermissionAction.View],
+          [SystemModule.AssistidosReports, PermissionAction.View],
+          [SystemModule.PedagogyOngReports, PermissionAction.View],
+          [SystemModule.PedagogyChurchReports, PermissionAction.View]
+        ]);
+        for (const module of Object.values(SystemModule)) {
+          expect(PermissionManager.hasPermission('admin', module, scoped.get(module) ?? PermissionAction.Manage)).toBe(true);
+          if (!scoped.has(module)) expect(PermissionManager.hasPermission('admin', module, PermissionAction.View)).toBe(true);
+        }
       });
 
       it('should have CRUD permissions on Users module', () => {

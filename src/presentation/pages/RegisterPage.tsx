@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Register
 // Clean implementation for user registration
 
@@ -102,10 +104,9 @@ export const RegisterPage: React.FC = () => {
   // Show loading while settings are being fetched
   if (settingsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="auth-screen min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando...</p>
+          <LoadingState label="Carregando..." />
         </div>
       </div>
     );
@@ -114,11 +115,11 @@ export const RegisterPage: React.FC = () => {
   // Check if public registration is allowed
   if (settings && settings.allowPublicRegistration === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full">
+      <div className="auth-screen min-h-screen flex items-center justify-center">
+        <div className="auth-card max-w-md w-full">
           <div className="text-center">
             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 mb-4">
-              <span className="text-2xl">🔒</span>
+              <span className="text-2xl"><InterfaceIcon name="lockKeyhole" /></span>
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
               Registro Desabilitado
@@ -140,8 +141,8 @@ export const RegisterPage: React.FC = () => {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full">
+      <div className="auth-screen min-h-screen flex items-center justify-center">
+        <div className="auth-card max-w-md w-full">
           <div className="text-center">
             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
               <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -163,9 +164,9 @@ export const RegisterPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4">
+    <div className="auth-screen min-h-screen flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full space-y-8">
-        <div className="bg-white rounded-lg shadow-xl p-8">
+        <div className="auth-card">
           <div className="text-center">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               Conectados pela fé
@@ -299,7 +300,7 @@ export const RegisterPage: React.FC = () => {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
               <div className="flex">
                 <div className="flex-shrink-0">
-                  <span className="text-blue-400 text-xl">ℹ️</span>
+                  <span className="text-blue-400 text-xl"><InterfaceIcon name="info" /></span>
                 </div>
                 <div className="ml-3">
                   <h3 className="text-sm font-medium text-blue-800">

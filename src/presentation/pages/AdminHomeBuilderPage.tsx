@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Trash2, Plus } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Home Builder (Professional Version)
 // Modern drag-and-drop page builder with real-time preview
 
@@ -485,8 +488,8 @@ export const AdminHomeBuilderPage: React.FC = () => {
   const _getPreviewContainerStyle = () => {
     const styles: Record<typeof previewDevice, string> = {
       desktop: 'w-full',
-      tablet: 'w-[768px] mx-auto',
-      mobile: 'w-[375px] mx-auto'
+      tablet: 'w-full max-w-[768px] mx-auto',
+      mobile: 'w-full max-w-[375px] mx-auto'
     };
     return styles[previewDevice];
   };
@@ -495,8 +498,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando construtor...</p>
+          <LoadingState label="Carregando construtor..." />
         </div>
       </div>
     );
@@ -616,11 +618,11 @@ export const AdminHomeBuilderPage: React.FC = () => {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-gray-900">Componentes</h2>
-                <button
+                <button aria-label="Dispensar janela" type="button"
                   onClick={() => setShowComponentPalette(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-400 hover:text-gray-600 dialog-close"
                 >
-                  ✕
+                  <InterfaceIcon name="x" />
                 </button>
               </div>
 
@@ -647,7 +649,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                         className="w-full p-4 text-left bg-gray-50 hover:bg-indigo-50 rounded-lg border border-gray-200 hover:border-indigo-300 transition-all group"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="text-2xl">{template.icon}</span>
+                          <span className="text-2xl"><InterfaceIcon name={template.icon} /></span>
                           <div className="flex-1">
                             <h4 className="font-medium text-gray-900 group-hover:text-indigo-600">
                               {template.name}
@@ -678,7 +680,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
             {!currentLayout ? (
               <div className="flex flex-col items-center justify-center h-full">
                 <div className="text-center max-w-md">
-                  <div className="text-6xl mb-4">🏗️</div>
+                  <div className="text-6xl mb-4"><InterfaceIcon name="construction" /></div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">
                     Nenhum Layout Selecionado
                   </h2>
@@ -689,7 +691,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                     onClick={handleCreateNewLayout}
                     className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
                   >
-                    ➕ Criar Novo Layout
+                    <Plus size={17} className="inline-block align-middle" aria-hidden="true" /> Criar Novo Layout
                   </button>
                 </div>
               </div>
@@ -707,14 +709,14 @@ export const AdminHomeBuilderPage: React.FC = () => {
                           onClick={() => setShowComponentPalette(true)}
                           className="px-4 py-2 text-indigo-600 hover:text-indigo-700 font-medium"
                         >
-                          ➕ Adicionar Componente
+                          <Plus size={17} className="inline-block align-middle" aria-hidden="true" /> Adicionar Componente
                         </button>
                       )}
                     </div>
 
                     {currentLayout.components.length === 0 ? (
                       <div className="text-center py-12 text-gray-500">
-                        <div className="text-4xl mb-4">📦</div>
+                        <div className="text-4xl mb-4"><InterfaceIcon name="package" /></div>
                         <p>Nenhum componente adicionado ainda.</p>
                         <p className="text-sm mt-2">
                           Use a barra lateral para adicionar componentes.
@@ -759,7 +761,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                                             <div className="flex-1">
                                               <div className="flex items-center gap-3">
                                                 <span className="text-xl">
-                                                  {componentTemplates.find(t => t.type === component.type)?.icon || '📦'}
+                                                  <InterfaceIcon name={componentTemplates.find(t => t.type === component.type)?.icon || '📦'} />
                                                 </span>
                                                 <div>
                                                   <h4 className="font-medium text-gray-900">
@@ -782,7 +784,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                                                     : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
                                                 }`}
                                               >
-                                                {component.enabled ? '👁️ Visível' : '👁️‍🗨️ Oculto'}
+                                                {component.enabled ? <><InterfaceIcon name="eye" /> Visível</> : <><InterfaceIcon name="eyeOff" /> Oculto</>}
                                               </button>
 
                                               {/* Edit Settings */}
@@ -790,7 +792,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                                                 onClick={() => handleEditComponent(component)}
                                                 className="px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-md hover:bg-indigo-200 transition-colors text-sm font-medium"
                                               >
-                                                ⚙️ Configurar
+                                                <InterfaceIcon name="settings" /> Configurar
                                               </button>
 
                                               {/* Delete */}
@@ -798,7 +800,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                                                 onClick={() => handleDeleteComponent(component.id)}
                                                 className="px-3 py-1.5 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors text-sm font-medium"
                                               >
-                                                🗑️
+                                                <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" />
                                               </button>
                                             </div>
                                           </div>
@@ -861,7 +863,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
 
       {/* Component Settings Modal */}
       {showComponentSettings && editingComponent && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
           <ComponentSettings
             component={editingComponent}
             onSave={handleSaveComponentSettings}
@@ -875,15 +877,15 @@ export const AdminHomeBuilderPage: React.FC = () => {
 
       {/* Page Settings Modal */}
       {showPageSettings && currentLayout && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">🎨 Configurações da Página</h2>
-              <button
+        <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+          <div className="managed-dialog-surface bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+            <div className="screen-dialog-header">
+              <h2 className="text-xl font-bold"><InterfaceIcon name="palette" /> Configurações da Página</h2>
+              <button aria-label="Dispensar janela" type="button"
                 onClick={() => setShowPageSettings(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2 transition-colors"
+                className="rounded-lg p-2 transition-colors dialog-close"
               >
-                ✕
+                <InterfaceIcon name="x" />
               </button>
             </div>
 
@@ -1066,15 +1068,15 @@ export const AdminHomeBuilderPage: React.FC = () => {
 
       {/* Layout Manager Modal */}
       {showLayoutManager && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+        <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+          <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-gray-900">Gerenciar Layouts</h2>
-              <button
+              <button aria-label="Dispensar janela" type="button"
                 onClick={() => setShowLayoutManager(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 dialog-close"
               >
-                ✕
+                <InterfaceIcon name="x" />
               </button>
             </div>
 
@@ -1087,7 +1089,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                   }}
                   className="p-4 border-2 border-dashed border-indigo-300 rounded-lg text-indigo-600 hover:bg-indigo-50 transition-colors font-medium"
                 >
-                  🎨 Criar de Template
+                  <InterfaceIcon name="palette" /> Criar de Template
                 </button>
                 <button
                   onClick={() => {
@@ -1096,7 +1098,7 @@ export const AdminHomeBuilderPage: React.FC = () => {
                   }}
                   className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors font-medium"
                 >
-                  ➕ Layout Vazio
+                  <Plus size={17} className="inline-block align-middle" aria-hidden="true" /> Layout Vazio
                 </button>
               </div>
 
@@ -1124,12 +1126,12 @@ export const AdminHomeBuilderPage: React.FC = () => {
                         </p>
                         {layout.isActive && (
                           <span className="inline-block mt-2 px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">
-                            ✓ Ativo
+                            <InterfaceIcon name="check" /> Ativo
                           </span>
                         )}
                         {layout.isDefault && (
                           <span className="inline-block mt-2 ml-2 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">
-                            📌 Padrão
+                            <InterfaceIcon name="pin" /> Padrão
                           </span>
                         )}
                       </div>

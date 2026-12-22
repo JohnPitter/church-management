@@ -14,6 +14,10 @@ import { User, UserRole, UserStatus } from '@/domain/entities/User';
 import { SystemModule, PermissionAction } from '@/domain/entities/Permission';
 
 // Mock Firebase config
+jest.mock('@modules/shared-kernel/logging/infrastructure/services/LoggingService', () => ({
+  loggingService: { logDatabase: jest.fn().mockResolvedValue(undefined) }
+}));
+
 jest.mock('../../components/ConfirmDialog', () => ({
   useConfirmDialog: () => ({
     confirm: jest.fn(async (options?: any) => global.confirm(options?.message ?? '')),
@@ -515,27 +519,19 @@ describe('AdminVisitorsPage', () => {
         expect(screen.getByText('Joao Visitante')).toBeInTheDocument();
       });
 
-      // Find and click table view toggle
-      const toggleButtons = screen.getAllByRole('button');
-      const tableToggle = toggleButtons.filter(btn => {
-        const svg = btn.querySelector('svg');
-        // The table view button should be the second one in the toggle
-        return svg && btn.className.includes('rounded-r-md');
-      }).pop();
+      const tableToggle = screen.getByRole('button', { name: 'Exibir em tabela' });
+      fireEvent.click(tableToggle);
+      expect(tableToggle).toHaveAttribute('aria-pressed', 'true');
 
-      if (tableToggle) {
-        fireEvent.click(tableToggle);
-
-        await waitFor(() => {
-          // Table view should have table headers
-          expect(screen.getByText('Visitante')).toBeInTheDocument();
-          expect(screen.getAllByText('Contato').length).toBeGreaterThan(0);
-          expect(screen.getByText('Status')).toBeInTheDocument();
-          expect(screen.getByText('Follow-up')).toBeInTheDocument();
-          expect(screen.getByText('Visitas')).toBeInTheDocument();
-          expect(screen.getByText('Ações')).toBeInTheDocument();
-        });
-      }
+      await waitFor(() => {
+        // Table view should have table headers
+        expect(screen.getByText('Visitante')).toBeInTheDocument();
+        expect(screen.getAllByText('Contato').length).toBeGreaterThan(0);
+        expect(screen.getByText('Status')).toBeInTheDocument();
+        expect(screen.getByText('Follow-up')).toBeInTheDocument();
+        expect(screen.getByText('Visitas')).toBeInTheDocument();
+        expect(screen.getByText('Ações')).toBeInTheDocument();
+      });
     });
 
     it('should display visitor data in table format', async () => {
@@ -551,17 +547,14 @@ describe('AdminVisitorsPage', () => {
         expect(screen.getByText('Joao Visitante')).toBeInTheDocument();
       });
 
-      // Switch to table view
-      const toggleButtons = screen.getAllByRole('button');
-      const tableToggle = toggleButtons.find(btn => btn.className.includes('rounded-r-md'));
-      if (tableToggle) {
-        fireEvent.click(tableToggle);
+      const tableToggle = screen.getByRole('button', { name: 'Exibir em tabela' });
+      fireEvent.click(tableToggle);
+      expect(tableToggle).toHaveAttribute('aria-pressed', 'true');
 
-        await waitFor(() => {
-          expect(screen.getByText('test@test.com')).toBeInTheDocument();
-          expect(screen.getByText('Joao Visitante')).toBeInTheDocument();
-        });
-      }
+      await waitFor(() => {
+        expect(screen.getByText('test@test.com')).toBeInTheDocument();
+        expect(screen.getByText('Joao Visitante')).toBeInTheDocument();
+      });
     });
   });
 
@@ -626,12 +619,7 @@ describe('AdminVisitorsPage', () => {
       const searchInput = screen.getByPlaceholderText('Buscar por nome, email ou telefone...');
       fireEvent.change(searchInput, { target: { value: 'Joao' } });
 
-      // Click search button
-      const searchButtons = screen.getAllByRole('button');
-      const searchButton = searchButtons.find(btn => btn.className.includes('rounded-r-md'));
-      if (searchButton) {
-        fireEvent.click(searchButton);
-      }
+      fireEvent.click(screen.getByRole('button', { name: 'Buscar visitantes' }));
 
       await waitFor(() => {
         expect(mockGetVisitors).toHaveBeenCalledWith(

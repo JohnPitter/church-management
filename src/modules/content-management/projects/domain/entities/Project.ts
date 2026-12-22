@@ -1,6 +1,12 @@
 // Domain Entity - Project
 // Represents church projects with business rules
 
+export const PROJECT_CATEGORIES = [
+  'Ação Social', 'Infraestrutura', 'Evangelismo', 'Educação', 'Juventude',
+  'Família', 'Música', 'Tecnologia', 'Manutenção', 'Artes', 'Saúde',
+  'Geração de Renda', 'Defesa de Direitos', 'Esportes'
+] as const;
+
 export interface Project {
   id: string;
   name: string;
@@ -11,6 +17,7 @@ export interface Project {
   responsible: string;
   status: ProjectStatus;
   category: string;
+  programId?: string;
   budget?: number;
   maxParticipants?: number;
   requiresApproval: boolean;

@@ -126,14 +126,14 @@ describe('CreateDepartmentModal', () => {
       fireEvent.click(iconButton);
 
       // The icon should now be selected
-      expect(iconButton).toHaveClass('border-indigo-500');
+      expect(iconButton).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should have default icon selected', () => {
       render(<CreateDepartmentModal {...defaultProps} />);
 
       const defaultIconButton = screen.getByRole('button', { name: '🏦' });
-      expect(defaultIconButton).toHaveClass('border-indigo-500');
+      expect(defaultIconButton).toHaveAttribute('aria-pressed', 'true');
     });
   });
 
@@ -142,23 +142,17 @@ describe('CreateDepartmentModal', () => {
       render(<CreateDepartmentModal {...defaultProps} />);
 
       // There should be multiple color buttons
-      const colorButtons = screen.getAllByRole('button').filter(
-        btn => btn.style.backgroundColor !== ''
-      );
+      const colorButtons = screen.getAllByRole('button', { name: /^Cor #/ });
       expect(colorButtons.length).toBe(8); // 8 predefined colors
     });
 
     it('should allow selecting a color', async () => {
       render(<CreateDepartmentModal {...defaultProps} />);
 
-      const colorButtons = screen.getAllByRole('button').filter(
-        btn => btn.style.backgroundColor !== ''
-      );
+      const colorButtons = screen.getAllByRole('button', { name: /^Cor #/ });
 
-      if (colorButtons.length > 1) {
-        fireEvent.click(colorButtons[1]); // Click second color
-        expect(colorButtons[1]).toHaveClass('border-gray-900');
-      }
+      fireEvent.click(colorButtons[1]);
+      expect(colorButtons[1]).toHaveAttribute('aria-pressed', 'true');
     });
   });
 

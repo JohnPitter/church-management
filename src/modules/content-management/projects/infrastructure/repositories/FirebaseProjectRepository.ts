@@ -15,7 +15,8 @@ import {
   limit as firestoreLimit,
   Timestamp
 } from 'firebase/firestore';
-import { db } from '@/config/firebase';
+import { db, functions } from '@/config/firebase';
+import { httpsCallable } from 'firebase/functions';
 import { IProjectRepository } from '@modules/content-management/projects/domain/repositories/IProjectRepository';
 import { Project, ProjectStatus, ProjectRegistration, RegistrationStatus } from '@modules/content-management/projects/domain/entities/Project';
 
@@ -254,10 +255,10 @@ export class FirebaseProjectRepository implements IProjectRepository {
 
   async delete(id: string): Promise<void> {
     try {
-      await deleteDoc(doc(db, this.projectsCollection, id));
+      await httpsCallable(functions, 'deleteProject')({ projectId: id });
     } catch (error) {
       console.error('Error deleting project:', error);
-      throw new Error('Erro ao deletar projeto');
+      throw error;
     }
   }
 
@@ -358,38 +359,12 @@ export class FirebaseProjectRepository implements IProjectRepository {
 
   async createRegistration(registration: Omit<ProjectRegistration, 'id' | 'registrationDate'>): Promise<ProjectRegistration> {
     try {
-      const registrationData: any = {
-        projectId: registration.projectId,
-        userId: registration.userId,
-        userName: registration.userName,
-        status: registration.status,
-        registrationDate: Timestamp.now()
-      };
-
-      // Only add optional fields if they are not undefined
-      if (registration.approvedBy !== undefined) {
-        registrationData.approvedBy = registration.approvedBy;
-      }
-      if (registration.approvedAt !== undefined) {
-        registrationData.approvedAt = Timestamp.fromDate(registration.approvedAt);
-      }
-      if (registration.notes !== undefined) {
-        registrationData.notes = registration.notes;
-      }
-
-      const docRef = await addDoc(collection(db, this.registrationsCollection), registrationData);
-      
-      return {
-        id: docRef.id,
-        projectId: registration.projectId,
-        userId: registration.userId,
-        userName: registration.userName,
-        status: registration.status,
-        registrationDate: new Date(),
-        ...(registration.approvedBy && { approvedBy: registration.approvedBy }),
-        ...(registration.approvedAt && { approvedAt: registration.approvedAt }),
-        ...(registration.notes && { notes: registration.notes })
-      };
+      type Result = Omit<ProjectRegistration, 'registrationDate' | 'approvedAt'> & { registrationDate: string; approvedAt?: string };
+      const call = httpsCallable<{ projectId: string; userId: string }, { registration: Result }>(functions, 'registerProjectUser');
+      const { data } = await call({ projectId: registration.projectId, userId: registration.userId });
+      const { registrationDate, approvedAt, ...rest } = data.registration;
+      return { ...rest, registrationDate: new Date(registrationDate),
+        ...(approvedAt ? { approvedAt: new Date(approvedAt) } : {}) };
     } catch (error) {
       console.error('Error registering user for project:', error);
       throw new Error('Erro ao inscrever usuário no projeto');
@@ -488,6 +463,7 @@ export class FirebaseProjectRepository implements IProjectRepository {
       responsible: data.responsible,
       status: data.status as ProjectStatus,
       category: data.category,
+      programId: data.programId,
       budget: data.budget,
       maxParticipants: data.maxParticipants,
       requiresApproval: data.requiresApproval || false,

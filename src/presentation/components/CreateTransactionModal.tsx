@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 // Presentation Component - Create Transaction Modal
 // Modal for creating new financial transactions
 
@@ -230,21 +231,19 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-medium text-gray-900">
               {isEditing ? 'Editar Transação' : 'Nova Transação Financeira'}
             </h3>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={handleClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
 
@@ -276,7 +275,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
                       ? 'border-green-500 bg-green-50 text-green-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}>
-                    <div className="text-2xl mb-2">⬆️</div>
+                    <div className="text-2xl mb-2"><InterfaceIcon name="arrowUp" /></div>
                     <div className="font-medium">Receita</div>
                     <div className="text-sm">Entrada de dinheiro</div>
                   </div>
@@ -296,7 +295,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
                       ? 'border-red-500 bg-red-50 text-red-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}>
-                    <div className="text-2xl mb-2">⬇️</div>
+                    <div className="text-2xl mb-2"><InterfaceIcon name="arrowDown" /></div>
                     <div className="font-medium">Despesa</div>
                     <div className="text-sm">Saída de dinheiro</div>
                   </div>
@@ -320,7 +319,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
                 <option value="">Selecione uma categoria</option>
                 {categories.map(category => (
                   <option key={category.id} value={category.id}>
-                    {category.icon} {category.name}
+                    {category.name}
                   </option>
                 ))}
               </select>

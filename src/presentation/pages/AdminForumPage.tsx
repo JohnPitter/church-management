@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { MessagesSquare, Tags, ShieldCheck, ChartNoAxesCombined, Eye, Trash2 } from 'lucide-react';
+import { SectionTabs } from '../components/common/SectionTabs';
 // Presentation Page - Admin Forum
 // Forum management dashboard for administrators
 
@@ -151,10 +154,10 @@ export const AdminForumPage: React.FC = () => {
   };
 
   const tabs = [
-    { id: 'topics', label: 'Tópicos', icon: '💬' },
-    { id: 'categories', label: 'Categorias', icon: '🏷️' },
-    { id: 'moderation', label: 'Moderação', icon: '🛡️' },
-    { id: 'stats', label: 'Estatísticas', icon: '📊' }
+    { id: 'topics', label: 'Tópicos', icon: MessagesSquare },
+    { id: 'categories', label: 'Categorias', icon: Tags },
+    { id: 'moderation', label: 'Moderação', icon: ShieldCheck },
+    { id: 'stats', label: 'Estatísticas', icon: ChartNoAxesCombined }
   ];
 
   const renderStatsCards = () => {
@@ -168,7 +171,7 @@ export const AdminForumPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-600">Total de Tópicos</p>
               <p className="text-2xl font-bold text-gray-900">{stats.totalTopics}</p>
             </div>
-            <div className="text-3xl">💬</div>
+            <div className="text-3xl"><InterfaceIcon name="messageCircle" /></div>
           </div>
         </div>
 
@@ -178,7 +181,7 @@ export const AdminForumPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-600">Total de Respostas</p>
               <p className="text-2xl font-bold text-blue-600">{stats.totalReplies}</p>
             </div>
-            <div className="text-3xl">💭</div>
+            <div className="text-3xl"><InterfaceIcon name="messageCircle" /></div>
           </div>
         </div>
 
@@ -188,7 +191,7 @@ export const AdminForumPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-600">Total de Usuários</p>
               <p className="text-2xl font-bold text-green-600">{stats.totalUsers}</p>
             </div>
-            <div className="text-3xl">👥</div>
+            <div className="text-3xl"><InterfaceIcon name="usersRound" /></div>
           </div>
         </div>
 
@@ -198,7 +201,7 @@ export const AdminForumPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-600">Total de Visualizações</p>
               <p className="text-2xl font-bold text-purple-600">{stats.totalViews}</p>
             </div>
-            <div className="text-3xl">👁️</div>
+            <div className="text-3xl"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></div>
           </div>
         </div>
       </div>
@@ -247,12 +250,12 @@ export const AdminForumPage: React.FC = () => {
     if (topics.length === 0) {
       return (
         <div className="text-center py-12">
-          <div className="text-5xl mb-4">💬</div>
+          <div className="text-5xl mb-4"><InterfaceIcon name="messageCircle" /></div>
           <p className="text-gray-600 mb-4">Nenhum tópico encontrado</p>
           {canCreate && (
             <button
               onClick={() => setShowCreateTopicModal(true)}
-              className="px-4 py-2 text-white rounded-lg transition-colors theme-primary hover:opacity-90"
+              className="screen-primary text-sm"
             >
               Criar Primeiro Tópico
             </button>
@@ -274,8 +277,8 @@ export const AdminForumPage: React.FC = () => {
             <div className="flex justify-between items-start">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  {topic.isPinned && <span className="text-yellow-500">📌</span>}
-                  {topic.isLocked && <span className="text-red-500">🔒</span>}
+                  {topic.isPinned && <span className="text-yellow-500"><InterfaceIcon name="pin" /></span>}
+                  {topic.isLocked && <span className="text-red-500"><InterfaceIcon name="lockKeyhole" /></span>}
                   <h3 className="text-lg font-semibold text-gray-900">{topic.title}</h3>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(topic.status)}`}>
                     {getStatusLabel(topic.status)}
@@ -284,19 +287,19 @@ export const AdminForumPage: React.FC = () => {
                 
                 <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
                   <span className="flex items-center gap-1">
-                    <span>{topic.category.icon}</span>
+                    <span><InterfaceIcon name={topic.category.icon} /></span>
                     {topic.category.name}
                   </span>
                   <span>Por {topic.authorName}</span>
                   <span>{safeFormatDate(topic.createdAt, "d 'de' MMM")}</span>
                   <span className="flex items-center gap-1">
-                    👁️ {topic.viewCount}
+                    <Eye size={17} className="inline-block align-middle" aria-hidden="true" /> {topic.viewCount}
                   </span>
                   <span className="flex items-center gap-1">
-                    💭 {topic.replyCount}
+                    <InterfaceIcon name="messageCircle" /> {topic.replyCount}
                   </span>
                   <span className="flex items-center gap-1">
-                    ❤️ {topic.likes.length}
+                    <InterfaceIcon name="heart" /> {topic.likes.length}
                   </span>
                 </div>
 
@@ -324,7 +327,7 @@ export const AdminForumPage: React.FC = () => {
                     }`}
                     title={topic.isPinned ? 'Desfixar' : 'Fixar'}
                   >
-                    📌
+                    <InterfaceIcon name="pin" />
                   </button>
                 )}
                 {canManage && (
@@ -335,7 +338,7 @@ export const AdminForumPage: React.FC = () => {
                     }`}
                     title={topic.isLocked ? 'Desbloquear' : 'Bloquear'}
                   >
-                    🔒
+                    <InterfaceIcon name="lockKeyhole" />
                   </button>
                 )}
 
@@ -348,7 +351,7 @@ export const AdminForumPage: React.FC = () => {
                       }`}
                       title="Ações"
                     >
-                      ⚙️
+                      <InterfaceIcon name="settings" />
                     </button>
                     {openMenuId === topic.id && (
                       <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-20">
@@ -359,19 +362,19 @@ export const AdminForumPage: React.FC = () => {
                                 onClick={() => { setOpenMenuId(null); handleUpdateTopicStatus(topic.id, TopicStatus.PUBLISHED); }}
                                 className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                               >
-                                ✅ Aprovar
+                                <InterfaceIcon name="circleCheck" /> Aprovar
                               </button>
                               <button
                                 onClick={() => { setOpenMenuId(null); handleUpdateTopicStatus(topic.id, TopicStatus.REJECTED); }}
                                 className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                               >
-                                ❌ Rejeitar
+                                <InterfaceIcon name="circleX" /> Rejeitar
                               </button>
                               <button
                                 onClick={() => { setOpenMenuId(null); handleUpdateTopicStatus(topic.id, TopicStatus.ARCHIVED); }}
                                 className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                               >
-                                📦 Arquivar
+                                <InterfaceIcon name="package" /> Arquivar
                               </button>
                             </>
                           )}
@@ -382,7 +385,7 @@ export const AdminForumPage: React.FC = () => {
                                 onClick={() => { setOpenMenuId(null); handleDeleteTopic(topic.id); }}
                                 className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                               >
-                                🗑️ Excluir
+                                <Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /> Excluir
                               </button>
                             </>
                           )}
@@ -414,12 +417,12 @@ export const AdminForumPage: React.FC = () => {
     if (categories.length === 0) {
       return (
         <div className="text-center py-12">
-          <div className="text-5xl mb-4">🏷️</div>
+          <div className="text-5xl mb-4"><InterfaceIcon name="tags" /></div>
           <p className="text-gray-600 mb-4">Nenhuma categoria encontrada</p>
           {canCreate && (
             <button
               onClick={() => setShowCreateCategoryModal(true)}
-              className="px-4 py-2 text-white rounded-lg transition-colors theme-primary hover:opacity-90"
+              className="screen-primary text-sm"
             >
               Criar Primeira Categoria
             </button>
@@ -437,7 +440,7 @@ export const AdminForumPage: React.FC = () => {
                 className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
                 style={{ backgroundColor: category.color + '20', color: category.color }}
               >
-                {category.icon}
+                <InterfaceIcon name={category.icon} />
               </div>
               <div className="flex-1">
                 <h3 className="font-semibold text-gray-900">{category.name}</h3>
@@ -531,9 +534,9 @@ export const AdminForumPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-500">
-                  <span>👁️ {topic.viewCount}</span>
-                  <span>💭 {topic.replyCount}</span>
-                  <span>❤️ {topic.likes.length}</span>
+                  <span><Eye size={17} className="inline-block align-middle" aria-hidden="true" /> {topic.viewCount}</span>
+                  <span><InterfaceIcon name="messageCircle" /> {topic.replyCount}</span>
+                  <span><InterfaceIcon name="heart" /> {topic.likes.length}</span>
                 </div>
               </div>
             ))}
@@ -547,7 +550,7 @@ export const AdminForumPage: React.FC = () => {
             {stats.recentActivity.map(activity => (
               <div key={activity.id} className="flex items-center gap-3 p-2">
                 <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-                  👤
+                  <InterfaceIcon name="userRound" />
                 </div>
                 <div>
                   <p className="text-sm text-gray-900">
@@ -580,7 +583,7 @@ export const AdminForumPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para visualizar o fórum.</p>
         </div>
@@ -600,15 +603,15 @@ export const AdminForumPage: React.FC = () => {
                             onClick={() => setShowCreateCategoryModal(true)}
                             className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                           >
-                            🏷️ Nova Categoria
+                            <InterfaceIcon name="tags" /> Nova Categoria
                           </button>
                         )}
                         {canCreate && (
                           <button
                             onClick={() => setShowCreateTopicModal(true)}
-                            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white transition-colors theme-primary hover:opacity-90"
+                            className="screen-primary text-sm"
                           >
-                            💬 Novo Tópico
+                            <MessagesSquare size={17} aria-hidden="true" /> Novo Tópico
                           </button>
                         )}
                       </div>
@@ -623,24 +626,7 @@ export const AdminForumPage: React.FC = () => {
         {/* Content Tabs */}
         <div className="bg-white shadow rounded-lg overflow-hidden">
           <div className="border-b border-gray-200">
-            <nav className="flex -mb-px">
-              {tabs.map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setSelectedTab(tab.id)}
-                  className={`py-3 px-6 text-sm font-medium border-b-2 transition-colors ${
-                    selectedTab === tab.id
-                      ? 'border-indigo-500 text-indigo-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <span>{tab.icon}</span>
-                    {tab.label}
-                  </span>
-                </button>
-              ))}
-            </nav>
+            <SectionTabs label="Seções da administração do fórum" active={selectedTab} onChange={setSelectedTab} items={tabs} />
           </div>
 
           <div className="p-6">

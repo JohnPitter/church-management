@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
+import { Plus } from 'lucide-react';
 import React from 'react';
 import { DepartmentEntity } from '@modules/church-management/departments/domain/entities/Department';
 import { DepartmentActionsMenu } from '../../../components/DepartmentActionsMenu';
@@ -88,7 +90,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <div className="flex">
                 <div className="flex-shrink-0">
-                  <span className="text-xl">ℹ️</span>
+                  <span className="text-xl"><InterfaceIcon name="info" /></span>
                 </div>
                 <div className="ml-3">
                   <h3 className="text-sm font-medium text-blue-800">
@@ -111,7 +113,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                 <div className="p-5">
                   <div className="flex items-center">
                     <div className="flex-shrink-0">
-                      <div className="text-3xl">🏦</div>
+                      <div className="text-3xl"><InterfaceIcon name="landmark" /></div>
                     </div>
                     <div className="ml-5 w-0 flex-1">
                       <dl>
@@ -129,7 +131,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                 <div className="p-5">
                   <div className="flex items-center">
                     <div className="flex-shrink-0">
-                      <div className="text-3xl">💰</div>
+                      <div className="text-3xl"><InterfaceIcon name="wallet" /></div>
                     </div>
                     <div className="ml-5 w-0 flex-1">
                       <dl>
@@ -147,7 +149,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                 <div className="p-5">
                   <div className="flex items-center">
                     <div className="flex-shrink-0">
-                      <div className="text-3xl">📊</div>
+                      <div className="text-3xl"><InterfaceIcon name="chartNoAxesCombined" /></div>
                     </div>
                     <div className="ml-5 w-0 flex-1">
                       <dl>
@@ -165,7 +167,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                 <div className="p-5">
                   <div className="flex items-center">
                     <div className="flex-shrink-0">
-                      <div className="text-3xl">💳</div>
+                      <div className="text-3xl"><InterfaceIcon name="creditCard" /></div>
                     </div>
                     <div className="ml-5 w-0 flex-1">
                       <dl>
@@ -195,7 +197,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                       onClick={() => setShowCreateDepartmentModal(true)}
                       className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                     >
-                      <span className="mr-2">➕</span>
+                      <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                       Novo Departamento
                     </button>
                   )}
@@ -203,7 +205,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
               </div>
               <div className="p-6">
                 <div className="text-center py-12">
-                  <div className="text-6xl mb-4">🏦</div>
+                  <div className="text-6xl mb-4"><InterfaceIcon name="landmark" /></div>
                   <h4 className="text-lg font-medium text-gray-900 mb-2">Sistema de Caixinhas Departamentais</h4>
                   <p className="text-sm text-gray-500 mb-6 max-w-2xl mx-auto">
                     Crie caixinhas independentes para cada departamento da igreja. Cada departamento pode
@@ -213,7 +215,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                   <div className="max-w-4xl mx-auto">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                       <div className="bg-blue-50 p-6 rounded-lg">
-                        <div className="text-3xl mb-3">💰</div>
+                        <div className="text-3xl mb-3"><InterfaceIcon name="wallet" /></div>
                         <h3 className="font-medium text-blue-900 mb-2">Controle Independente</h3>
                         <p className="text-sm text-blue-700">
                           Cada departamento tem seu próprio saldo e histórico de transações completamente isolado do caixa geral.
@@ -221,7 +223,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                       </div>
 
                       <div className="bg-green-50 p-6 rounded-lg">
-                        <div className="text-3xl mb-3">📊</div>
+                        <div className="text-3xl mb-3"><InterfaceIcon name="chartNoAxesCombined" /></div>
                         <h3 className="font-medium text-green-900 mb-2">Relatórios Mensais</h3>
                         <p className="text-sm text-green-700">
                           Visualize o saldo mensal de cada departamento sem misturar com as finanças gerais da igreja.
@@ -229,7 +231,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                       </div>
 
                       <div className="bg-purple-50 p-6 rounded-lg">
-                        <div className="text-3xl mb-3">🔄</div>
+                        <div className="text-3xl mb-3"><InterfaceIcon name="refreshCw" /></div>
                         <h3 className="font-medium text-purple-900 mb-2">Transferências Entre Caixinhas</h3>
                         <p className="text-sm text-purple-700">
                           Transfira recursos entre departamentos com controle total e histórico completo.
@@ -237,7 +239,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                       </div>
 
                       <div className="bg-orange-50 p-6 rounded-lg">
-                        <div className="text-3xl mb-3">👤</div>
+                        <div className="text-3xl mb-3"><InterfaceIcon name="userRound" /></div>
                         <h3 className="font-medium text-orange-900 mb-2">Responsável Definido</h3>
                         <p className="text-sm text-orange-700">
                           Atribua um responsável para cada departamento gerenciar sua caixinha.
@@ -246,11 +248,11 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                     </div>
 
                     <div className="space-y-2 text-sm text-gray-600 mb-6">
-                      <p>✓ Cada departamento tem saldo e transações independentes</p>
-                      <p>✓ Não afeta o caixa geral mensal da igreja</p>
-                      <p>✓ Registro de depósitos, retiradas e transferências</p>
-                      <p>✓ Visualização de saldo mensal por departamento</p>
-                      <p>✓ Aprovação de transações para controle</p>
+                      <p><InterfaceIcon name="check" /> Cada departamento tem saldo e transações independentes</p>
+                      <p><InterfaceIcon name="check" /> Não afeta o caixa geral mensal da igreja</p>
+                      <p><InterfaceIcon name="check" /> Registro de depósitos, retiradas e transferências</p>
+                      <p><InterfaceIcon name="check" /> Visualização de saldo mensal por departamento</p>
+                      <p><InterfaceIcon name="check" /> Aprovação de transações para controle</p>
                     </div>
 
                     {canCreate && (
@@ -258,7 +260,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                         onClick={() => setShowCreateDepartmentModal(true)}
                         className="inline-flex items-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                       >
-                        <span className="mr-2">➕</span>
+                        <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                         Criar Primeiro Departamento
                       </button>
                     )}
@@ -278,7 +280,7 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                         onClick={() => setShowCreateDepartmentModal(true)}
                         className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                       >
-                        <span className="mr-2">➕</span>
+                        <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                         Novo Departamento
                       </button>
                     )}
@@ -298,12 +300,12 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                             className="w-12 h-12 rounded-full flex items-center justify-center text-2xl"
                             style={{ backgroundColor: department.color ? `${department.color}20` : '#E5E7EB' }}
                           >
-                            {department.icon || '🏦'}
+                            <InterfaceIcon name={department.icon || '🏦'} />
                           </div>
                           <div className="ml-3">
                             <h4 className="text-lg font-semibold text-gray-900">{department.name}</h4>
                             {department.responsibleName && (
-                              <p className="text-xs text-gray-500">👤 {department.responsibleName}</p>
+                              <p className="text-xs text-gray-500"><InterfaceIcon name="userRound" /> {department.responsibleName}</p>
                             )}
                           </div>
                         </div>
@@ -346,13 +348,13 @@ export const FinancialDepartmentsTab: React.FC<FinancialTabProps> = (props) => {
                           onClick={() => handleOpenTransactionModal(department)}
                           className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                         >
-                          💰 Transação
+                          <InterfaceIcon name="wallet" /> Transação
                         </button>
                         <button
                           onClick={() => handleOpenReportModal(department)}
                           className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                         >
-                          📊 Relatório
+                          <InterfaceIcon name="chartNoAxesCombined" /> Relatório
                         </button>
                         <DepartmentActionsMenu
                           department={department}

@@ -1,3 +1,4 @@
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Assets Management
 // Church asset and property inventory management
 
@@ -289,8 +290,7 @@ const AssetsManagementPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando patrimônios...</p>
+          <LoadingState label="Carregando patrimônios..." />
         </div>
       </div>
     );
@@ -384,33 +384,33 @@ const AssetsManagementPage: React.FC = () => {
         {/* Assets Table */}
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Patrimônio
                   </th>
-                  <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Categoria
                   </th>
-                  <th className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Valor
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Condição
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {paginatedAssets.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                  <tr role="row">
+                    <td role="cell" colSpan={6} className="px-6 py-12 text-center text-gray-500">
                       {searchTerm || filterCategory !== 'all' || filterStatus !== 'all'
                         ? 'Nenhum patrimônio encontrado com os filtros aplicados'
                         : 'Nenhum patrimônio cadastrado'}
@@ -418,20 +418,20 @@ const AssetsManagementPage: React.FC = () => {
                   </tr>
                 ) : (
                   paginatedAssets.map((asset) => (
-                    <tr key={asset.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
+                    <tr role="row" key={asset.id} className="hover:bg-gray-50">
+                      <td data-label="Patrimônio" role="cell" className="px-6 py-4">
                         <div className="text-sm font-medium text-gray-900">{asset.name}</div>
                         <div className="text-sm text-gray-500 truncate max-w-xs">{asset.description}</div>
                         <div className="md:hidden text-xs text-gray-500 mt-1">
                           {AssetEntity.getCategoryLabel(asset.category)}
                         </div>
                       </td>
-                      <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap">
+                      <td data-label="Categoria" role="cell" className="hidden md:table-cell px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">
                           {AssetEntity.getCategoryLabel(asset.category)}
                         </div>
                       </td>
-                      <td className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
+                      <td data-label="Valor" role="cell" className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900">
                           {AssetEntity.formatCurrency(asset.currentValue || asset.acquisitionValue)}
                         </div>
@@ -441,17 +441,17 @@ const AssetsManagementPage: React.FC = () => {
                           </div>
                         )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Condição" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${AssetEntity.getConditionColor(asset.condition)}`}>
                           {AssetEntity.getConditionLabel(asset.condition)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${AssetEntity.getStatusColor(asset.status)}`}>
                           {AssetEntity.getStatusLabel(asset.status)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleEdit(asset)}
@@ -509,8 +509,8 @@ const AssetsManagementPage: React.FC = () => {
 
       {/* Create/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full my-8">
+        <div className="fixed inset-0 dialog-shade flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="managed-dialog-surface bg-white rounded-lg shadow-xl max-w-4xl w-full my-8">
             <div className="px-6 py-4 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900">
                 {editingAsset ? 'Editar Patrimônio' : 'Adicionar Novo Patrimônio'}

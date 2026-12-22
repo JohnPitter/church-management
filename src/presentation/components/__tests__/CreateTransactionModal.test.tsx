@@ -5,6 +5,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CreateTransactionModal } from '../CreateTransactionModal';
+import { todayLocalString } from '../../../utils/dateUtils';
 import {
   TransactionType,
   PaymentMethod,
@@ -280,7 +281,7 @@ describe('CreateTransactionModal', () => {
       await userEvent.type(amountInput, '100');
 
       // Clear the date field
-      const dateInput = screen.getByDisplayValue(new Date().toISOString().split('T')[0]);
+      const dateInput = screen.getByDisplayValue(todayLocalString());
       await userEvent.clear(dateInput);
 
       const submitButton = screen.getByRole('button', { name: /Criar Transação/i });
@@ -601,7 +602,7 @@ describe('CreateTransactionModal', () => {
     it('should have today as default date', () => {
       render(<CreateTransactionModal {...defaultProps} />);
 
-      const today = new Date().toISOString().split('T')[0];
+      const today = todayLocalString();
       const dateInput = screen.getByDisplayValue(today);
       expect(dateInput).toBeInTheDocument();
     });
@@ -609,7 +610,7 @@ describe('CreateTransactionModal', () => {
     it('should allow changing the date', async () => {
       render(<CreateTransactionModal {...defaultProps} />);
 
-      const dateInput = screen.getByDisplayValue(new Date().toISOString().split('T')[0]);
+      const dateInput = screen.getByDisplayValue(todayLocalString());
       await userEvent.clear(dateInput);
       await userEvent.type(dateInput, '2024-06-15');
 

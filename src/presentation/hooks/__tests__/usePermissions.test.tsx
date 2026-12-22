@@ -25,7 +25,6 @@ jest.mock('@modules/user-management/permissions/application/services/PermissionS
   permissionService: {
     getUserPermissionsMap: (...args: any) => mockGetUserPermissionsMap(...args),
     subscribeToUserPermissions: (...args: any) => mockSubscribeToUserPermissions(...args),
-    unsubscribeFromUser: (...args: any) => mockUnsubscribeFromUser(...args),
     invalidateUserPermissionCache: (...args: any) => mockInvalidateUserPermissionCache(...args)
   }
 }));
@@ -67,7 +66,7 @@ describe('usePermissions Hook', () => {
     jest.clearAllMocks();
     mockUser = null;
     mockGetUserPermissionsMap.mockResolvedValue(new Map());
-    mockSubscribeToUserPermissions.mockImplementation(() => {});
+    mockSubscribeToUserPermissions.mockImplementation(userId => () => mockUnsubscribeFromUser(userId));
   });
 
   describe('Initial State', () => {

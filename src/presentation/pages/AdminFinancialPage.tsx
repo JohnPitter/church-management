@@ -1,3 +1,7 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LayoutDashboard, CreditCard, Tags, HandHeart, Landmark, ChartNoAxesCombined, Plus } from 'lucide-react';
+import { SectionTabs } from '../components/common/SectionTabs';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Financial
 // Main financial management dashboard for church administrators
 
@@ -112,12 +116,12 @@ export const AdminFinancialPage: React.FC = () => {
   ];
 
   const tabs = [
-    { id: 'overview', label: 'Visão Geral', icon: '📊' },
-    { id: 'transactions', label: 'Transações', icon: '💳' },
-    { id: 'categories', label: 'Categorias', icon: '🏷️' },
-    { id: 'donations', label: 'Doações', icon: '🎁' },
-    { id: 'departments', label: 'Caixinhas', icon: '🏦' },
-    { id: 'reports', label: 'Relatórios', icon: '📈' }
+    { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
+    { id: 'transactions', label: 'Transações', icon: CreditCard },
+    { id: 'categories', label: 'Categorias', icon: Tags },
+    { id: 'donations', label: 'Doações', icon: HandHeart },
+    { id: 'departments', label: 'Caixinhas', icon: Landmark },
+    { id: 'reports', label: 'Relatórios', icon: ChartNoAxesCombined }
   ];
 
   useEffect(() => {
@@ -514,7 +518,7 @@ export const AdminFinancialPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🔒</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="lockKeyhole" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para acessar o sistema financeiro.</p>
         </div>
@@ -618,11 +622,12 @@ export const AdminFinancialPage: React.FC = () => {
           )}
           {canManage && (
             <button
+              aria-label="Exportar Excel"
               onClick={() => handleExportData('xlsx')}
               disabled={loading}
               className="inline-flex items-center px-3 py-2 sm:px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
             >
-              📊 <span className="hidden sm:inline ml-1">Exportar Excel</span>
+              <InterfaceIcon name="chartNoAxesCombined" /> <span className="hidden sm:inline ml-1">Exportar Excel</span>
             </button>
           )}
           {canCreate && (
@@ -630,7 +635,7 @@ export const AdminFinancialPage: React.FC = () => {
               onClick={() => setShowCreateModal(true)}
               className="inline-flex items-center px-3 py-2 sm:px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
             >
-              <span className="sm:mr-2">➕</span>
+              <span className="sm:mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
               <span className="hidden sm:inline">Nova Transação</span>
               <span className="sm:hidden ml-1">Nova</span>
             </button>
@@ -640,30 +645,14 @@ export const AdminFinancialPage: React.FC = () => {
     >
         {/* Navigation Tabs */}
         <div className="border-b border-gray-200 mb-8">
-          <nav className="-mb-px flex space-x-8">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedTab(tab.id)}
-                className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                  selectedTab === tab.id
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                <span className="mr-2 text-lg">{tab.icon}</span>
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+          <SectionTabs label="Seções do financeiro" active={selectedTab} onChange={setSelectedTab} items={tabs} />
         </div>
 
         {/* Loading State */}
         {loading && (
           <div className="bg-white shadow rounded-lg p-12">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-              <p className="text-gray-600">Carregando dados financeiros...</p>
+              <LoadingState label="Carregando dados financeiros..." />
             </div>
           </div>
         )}
@@ -745,19 +734,22 @@ export const AdminFinancialPage: React.FC = () => {
             setShowDepartmentReportModal(false);
             setSelectedDepartment(null);
           }}
-          department={selectedDepartment}
+          department={departments.find(item => item.id === selectedDepartment.id) ?? selectedDepartment}
         />
       )}
 
       {/* Department History Modal */}
       {selectedDepartment && (
         <DepartmentHistoryModal
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          onCorrected={loadDepartmentData}
           isOpen={showDepartmentHistoryModal}
           onClose={() => {
             setShowDepartmentHistoryModal(false);
             setSelectedDepartment(null);
           }}
-          department={selectedDepartment}
+          department={departments.find(item => item.id === selectedDepartment.id) ?? selectedDepartment}
         />
       )}
     </PageShell>

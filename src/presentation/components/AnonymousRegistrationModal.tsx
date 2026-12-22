@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 // Presentation Component - Anonymous Registration Modal
 // Modal for non-logged users to register for public events
 
@@ -115,19 +116,19 @@ export const AnonymousRegistrationModal: React.FC<AnonymousRegistrationModalProp
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-20 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white">
         <div className="mt-3">
           {/* Modal Header */}
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-gray-900">
               Inscrever-se no Evento
             </h3>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
+              className="text-gray-400 hover:text-gray-600 text-2xl font-bold dialog-close"
             >
-              ×
+              <InterfaceIcon name="x" />
             </button>
           </div>
 
@@ -136,15 +137,15 @@ export const AnonymousRegistrationModal: React.FC<AnonymousRegistrationModalProp
             <h4 className="font-semibold text-gray-900 mb-2">{event.title}</h4>
             <div className="text-sm text-gray-600 space-y-1">
               <div className="flex items-center">
-                <span className="mr-2">📅</span>
+                <span className="mr-2"><InterfaceIcon name="calendarDays" /></span>
                 {event.date.toLocaleDateString('pt-BR')}
               </div>
               <div className="flex items-center">
-                <span className="mr-2">🕒</span>
+                <span className="mr-2"><InterfaceIcon name="clock" /></span>
                 {event.date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
               </div>
               <div className="flex items-center">
-                <span className="mr-2">📍</span>
+                <span className="mr-2"><InterfaceIcon name="mapPin" /></span>
                 {event.location}
               </div>
             </div>

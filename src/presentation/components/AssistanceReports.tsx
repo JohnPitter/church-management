@@ -1,3 +1,6 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { SectionTabs } from './common/SectionTabs';
+import { LoadingState } from './common/LoadingState';
 // Presentation Component - Assistance Reports
 // Relatórios de atendimento para o painel administrativo
 
@@ -229,43 +232,11 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
     return { relatorioGeral: geral, relatoriosProfissionais: porProfissional, agendamentosFiltrados: agendamentosF };
   }, [agendamentos, fichas, profissionais, sessoesPorFicha, tipoFiltro]);
 
-
-  const tabs = [
-    {
-      id: 'geral',
-      label: 'Visão Geral',
-      icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      )
-    },
-    {
-      id: 'profissionais',
-      label: 'Por Profissional',
-      icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-      )
-    },
-    {
-      id: 'graficos',
-      label: 'Gráficos',
-      icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-        </svg>
-      )
-    }
-  ];
-
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando relatórios...</p>
+          <LoadingState label="Carregando relatórios..." />
         </div>
       </div>
     );
@@ -273,30 +244,17 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
 
   return (
     <div className="space-y-6">
-      {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8">
-          {tabs.map((tab, index) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(index)}
-              className={`py-3 px-1 border-b-2 font-medium text-sm whitespace-nowrap flex items-center space-x-2 transition-colors ${
-                activeTab === index
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </nav>
-      </div>
+      <SectionTabs label="Relatórios de assistência" active={activeTab} onChange={setActiveTab}
+          items={[
+            { id: 0, label: 'Visão Geral', icon: 'clipboardList' },
+            { id: 1, label: 'Por Profissional', icon: 'usersRound' },
+            { id: 2, label: 'Gráficos', icon: 'chartNoAxesCombined' }
+          ] as const} />
 
       {/* Filtros */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap gap-3 justify-between items-center">
         <h2 className="text-2xl font-bold text-gray-900">Relatórios de Assistências</h2>
-        <div className="flex items-center space-x-4">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
           <select
             value={tipoFiltro}
             onChange={(e) => setTipoFiltro(e.target.value as TipoAssistencia | 'all')}
@@ -330,7 +288,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-lg">👨‍⚕️</span>
+                    <span className="text-white text-lg"><InterfaceIcon name="stethoscope" /></span>
                   </div>
                 </div>
                 <div className="ml-5">
@@ -344,7 +302,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-green-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-lg">📅</span>
+                    <span className="text-white text-lg"><InterfaceIcon name="calendarDays" /></span>
                   </div>
                 </div>
                 <div className="ml-5">
@@ -358,7 +316,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-purple-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-lg">📋</span>
+                    <span className="text-white text-lg"><InterfaceIcon name="clipboardList" /></span>
                   </div>
                 </div>
                 <div className="ml-5">
@@ -372,7 +330,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-orange-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-lg">✅</span>
+                    <span className="text-white text-lg"><InterfaceIcon name="circleCheck" /></span>
                   </div>
                 </div>
                 <div className="ml-5">
@@ -555,7 +513,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <h3 className="text-lg font-medium text-gray-900 mb-4">Resumo Estatístico</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+              <div className="text-center p-4 surface-soft rounded-lg">
                 <div className="text-3xl font-bold text-blue-600 mb-2">
                   {relatorioGeral.totalAgendamentos}
                 </div>
@@ -565,7 +523,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
                 </div>
               </div>
 
-              <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+              <div className="text-center p-4 surface-soft rounded-lg">
                 <div className="text-3xl font-bold text-green-600 mb-2">
                   {relatorioGeral.fichasAtivas}
                 </div>
@@ -575,7 +533,7 @@ const AssistanceReports: React.FC<AssistanceReportsProps> = () => {
                 </div>
               </div>
 
-              <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg">
+              <div className="text-center p-4 surface-soft rounded-lg">
                 <div className="text-3xl font-bold text-purple-600 mb-2">
                   {relatorioGeral.totalProfissionais}
                 </div>

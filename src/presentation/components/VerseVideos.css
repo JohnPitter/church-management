@@ -1,0 +1,76 @@
+.dashboard-verse:has(.verse-videos), .home-verse:has(.verse-videos) {
+  display: grid;
+  gap: 1.25rem 2rem;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-verse:has(.verse-videos) { background: linear-gradient(115deg, #f8f4ec, #e5f2eb); }
+.dashboard-verse:has(.verse-videos) blockquote { max-width: 44rem; }
+.dashboard-verse-copy { width: 100%; min-width: 0; }
+.verse-videos {
+  width: min(100%, 20rem);
+  min-width: 0;
+  align-self: center;
+  text-align: left;
+  background: var(--screen-paper);
+  border: 1px solid var(--screen-border);
+  border-radius: 1rem;
+  padding: .5rem;
+  box-shadow: 0 3px 12px #173d3010;
+}
+.verse-video-link {
+  display: grid;
+  border-radius: .7rem;
+  color: var(--screen-ink);
+  padding-bottom: .25rem;
+}
+.verse-video-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: .7rem;
+  background: #183438;
+}
+.verse-video-cover img { display: block; width: 100%; aspect-ratio: 16/9; height: auto; object-fit: cover; }
+.verse-video-play, .verse-video-time {
+  position: absolute;
+  background: #081e23e6;
+  color: white;
+  bottom: .55rem;
+}
+.verse-video-play {
+  display: grid;
+  place-items: center;
+  left: .55rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+}
+.verse-video-link:is(:hover, :focus-visible) .verse-video-play { background: var(--screen-accent); }
+.verse-video-time { right: .55rem; font: 700 .8rem/1.4 system-ui; padding: .08rem .4rem; border-radius: .4rem; }
+.verse-video-link strong { margin: .6rem .4rem 0; font-size: .94rem; line-height: 1.35; overflow-wrap: anywhere; }
+.verse-video-publisher { margin: .15rem .4rem 0; color: var(--screen-muted); font-size: .8rem; }
+.verse-video-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--screen-muted);
+  font-size: .85rem;
+  margin-top: .25rem;
+}
+.verse-video-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--screen-tint);
+  color: var(--screen-accent);
+  border-radius: .7rem;
+}
+.verse-video-controls button:hover { background: var(--screen-accent); color: white; }
+.verse-videos :is(a, button):focus-visible { outline: 3px solid var(--screen-accent); outline-offset: 2px; }
+@media (min-width: 800px) {
+  .dashboard-verse:has(.verse-videos), .home-verse:has(.verse-videos) {
+    grid-template-columns: minmax(0, 1fr) clamp(14rem, 24vw, 18rem);
+  }
+}

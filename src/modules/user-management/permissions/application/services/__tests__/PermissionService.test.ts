@@ -18,7 +18,8 @@ import {
   doc,
   collection,
   query,
-  where
+  where,
+  onSnapshot
 } from 'firebase/firestore';
 
 jest.mock('firebase/firestore', () => ({
@@ -69,6 +70,57 @@ describe('PermissionService', () => {
     mockCollection.mockReturnValue({ id: 'mock-collection-ref' });
     mockQuery.mockReturnValue({ id: 'mock-query-ref' });
     mockWhere.mockReturnValue({ id: 'mock-where-ref' });
+  });
+
+  describe('getStoredPermissionsMap', () => {
+    const answer = (data?: object) => ({ exists: () => Boolean(data), data: () => data });
+
+    it('ignora os padrões do secretário que as Cloud Functions não aplicam', async () => {
+      mockGetDoc.mockResolvedValueOnce(answer({ role: 'secretary', status: 'approved' })).mockResolvedValueOnce(answer());
+      expect((await service.getStoredPermissionsMap('u1')).size).toBe(0);
+    });
+
+    it('respeita o que foi gravado para o perfil e para o usuário', async () => {
+      mockGetDoc.mockResolvedValueOnce(answer({ role: 'secretary', status: 'approved', customPermissions: {
+        granted: [{ module: SystemModule.Assistidos, actions: [PermissionAction.View] }],
+        revoked: [{ module: SystemModule.Projects, actions: [PermissionAction.Delete] }]
+      } })).mockResolvedValueOnce(answer({ modules: [{ module: SystemModule.Projects, actions: [PermissionAction.Update, PermissionAction.Delete] }] }));
+      const permissions = await service.getStoredPermissionsMap('u1');
+      expect([...permissions.get(SystemModule.Projects)!]).toEqual([PermissionAction.Update]);
+      expect(permissions.get(SystemModule.Assistidos)?.has(PermissionAction.View)).toBe(true);
+    });
+
+    it('mantém o acesso padrão do admin e nega conta não aprovada', async () => {
+      const admin = answer({ role: 'admin', status: 'approved' });
+      mockGetDoc.mockResolvedValueOnce(admin).mockResolvedValueOnce(admin).mockResolvedValueOnce(answer());
+      expect((await service.getStoredPermissionsMap('u1')).get(SystemModule.Projects)?.has(PermissionAction.Update)).toBe(true);
+      mockGetDoc.mockResolvedValueOnce(answer({ role: 'admin', status: 'pending' }));
+      expect((await service.getStoredPermissionsMap('u2')).size).toBe(0);
+    });
+  });
+
+  it('keeps remaining subscribers active when one permission consumer unmounts', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    const stopUser = jest.fn();
+    const stopRole = jest.fn();
+    const watch = onSnapshot as jest.Mock;
+    watch.mockReturnValueOnce(stopUser).mockReturnValueOnce(stopRole);
+    const unsubscribeFirst = service.subscribeToUserPermissions('user', first);
+    const unsubscribeSecond = service.subscribeToUserPermissions('user', second);
+    expect(watch).toHaveBeenCalledTimes(1);
+    const notify = watch.mock.calls[0][1];
+    notify({ data: () => ({ role: 'parceiros' }) });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+
+    unsubscribeFirst();
+    notify({ data: () => ({ role: 'parceiros' }) });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(2);
+    unsubscribeSecond();
+    expect(stopUser).toHaveBeenCalledTimes(1);
+    expect(stopRole).toHaveBeenCalledTimes(1);
   });
 
   // ========== ROLE PERMISSIONS TESTS ==========
@@ -427,7 +479,9 @@ describe('PermissionService', () => {
         expect.objectContaining({
           customPermissions: {
             granted: grantedModules,
-            revoked: revokedModules
+            revoked: revokedModules,
+            grantedByModule: { finance: [PermissionAction.View, PermissionAction.Create] },
+            revokedByModule: { settings: [PermissionAction.Manage] }
           },
           customPermissionsUpdatedBy: 'admin-user'
         })

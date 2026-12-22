@@ -35,6 +35,10 @@ const mockAuthContext = {
   getSignInMethods: jest.fn().mockResolvedValue(["password"])
 };
 
+jest.mock('@modules/shared-kernel/logging/infrastructure/services/LoggingService', () => ({
+  loggingService: { logDatabase: jest.fn().mockResolvedValue(undefined) }
+}));
+
 jest.mock('../../components/ConfirmDialog', () => ({
   useConfirmDialog: () => ({
     confirm: jest.fn(async (options?: any) => global.confirm(options?.message ?? '')),

@@ -491,19 +491,17 @@ describe('DonatePage', () => {
   });
 
   describe('UI Elements', () => {
-    it('should display emoji icons for visual appeal', () => {
+    it('should display a donation icon in the header', () => {
       (useSettings as jest.Mock).mockReturnValue({ settings: mockSettings });
 
       renderDonatePage();
 
-      // Check that emoji content is present (rendered as text)
-      const content = document.body.textContent;
-      expect(content).toContain('💝');
-      expect(content).toContain('📱');
-      expect(content).toContain('🏦');
-      expect(content).toContain('⛪');
-      expect(content).toContain('🤝');
-      expect(content).toContain('🌍');
+      expect(screen.getByRole('heading', { name: 'Fazer Doação' }).closest('header')?.querySelector('.lucide-heart-handshake')).toBeInTheDocument();
+      expect(document.querySelector('.lucide-smartphone')).toBeInTheDocument();
+      expect(document.querySelector('.lucide-landmark')).toBeInTheDocument();
+      expect(document.querySelector('.lucide-church')).toBeInTheDocument();
+      expect(document.querySelector('.lucide-handshake')).toBeInTheDocument();
+      expect(document.querySelector('.lucide-globe')).toBeInTheDocument();
     });
 
     it('should render PIX key in monospace font', () => {

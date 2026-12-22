@@ -1,6 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
+import './modern.css';
+import './screens.css';
+import './managed-tables.css';
+import './actions.css';
+import './motion.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 

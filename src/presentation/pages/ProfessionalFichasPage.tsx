@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AgendamentoAssistenciaService, ProfissionalAssistenciaService } from '@modules/assistance/assistencia/application/services/AssistenciaService';
@@ -192,8 +194,7 @@ const ProfessionalFichasPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando fichas...</p>
+          <LoadingState label="Carregando fichas..." />
         </div>
       </div>
     );
@@ -249,7 +250,7 @@ const ProfessionalFichasPage: React.FC = () => {
             </p>
             <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md">
               <p className="text-sm text-blue-800">
-                ℹ️ As fichas de acompanhamento são criadas automaticamente quando um agendamento é confirmado
+                <InterfaceIcon name="info" /> As fichas de acompanhamento são criadas automaticamente quando um agendamento é confirmado
               </p>
             </div>
           </div>
@@ -296,47 +297,47 @@ const ProfessionalFichasPage: React.FC = () => {
                         })()}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-gray-600 mb-3">
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">📅 Início:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="calendarDays" /> Início:</span>
                             {formatDate(ficha.dataInicio)}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">🏥 Tipo:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="hospital" /> Tipo:</span>
                             {ficha.tipoAssistencia === 'psicologica' ? 'Psicológica' :
                              ficha.tipoAssistencia === 'social' ? 'Social' :
                              ficha.tipoAssistencia === 'juridica' ? 'Jurídica' : 'Médica'}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">👤 Paciente ID:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="userRound" /> Paciente ID:</span>
                             {ficha.pacienteId}
                           </div>
                         </div>
                         
                         {ficha.objetivo && (
                           <div className="mb-2">
-                            <span className="font-medium text-gray-700">🎯 Objetivo: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="target" /> Objetivo: </span>
                             <span className="text-gray-600">{ficha.objetivo}</span>
                           </div>
                         )}
                         
                         {ficha.diagnosticoInicial && (
                           <div className="mb-2">
-                            <span className="font-medium text-gray-700">🩺 Diagnóstico Inicial: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="stethoscope" /> Diagnóstico Inicial: </span>
                             <span className="text-gray-600">{ficha.diagnosticoInicial}</span>
                           </div>
                         )}
                         
                         {ficha.observacoes && (
                           <div className="mb-2">
-                            <span className="font-medium text-gray-700">📝 Observações: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="filePenLine" /> Observações: </span>
                             <span className="text-gray-600">{ficha.observacoes}</span>
                           </div>
                         )}
                         
                         {ficha.contatoEmergencia && (
                           <div className="mb-2">
-                            <span className="font-medium text-gray-700">🚨 Contato de Emergência: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="siren" /> Contato de Emergência: </span>
                             <span className="text-gray-600">
                               {ficha.contatoEmergencia.nome} ({ficha.contatoEmergencia.parentesco}) - {ficha.contatoEmergencia.telefone}
                             </span>

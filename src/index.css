@@ -23,10 +23,6 @@
 }
 
 /* ========== CLASSES DE TEMA SEMPRE DISPONÍVEIS ========== */
-.theme-gradient {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)) !important;
-}
-
 .theme-primary {
   background-color: var(--color-primary) !important;
   color: white !important;
@@ -58,13 +54,13 @@ html, body {
 }
 
 /* Forçar botões do navbar a terem cor correta */
-nav button, .navbar button, nav .text-white, .navbar .text-white {
+.navbar button, .navbar .text-white {
   background-color: transparent !important;
   color: #ffffff !important;
   border: none !important;
 }
 
-nav button:hover, .navbar button:hover {
+.navbar button:hover {
   background-color: rgba(255, 255, 255, 0.1) !important;
   color: #ffffff !important;
 }
@@ -132,13 +128,13 @@ button {
 }
 
 /* Botões com borda */
-.border-gray-300, button[class*="border"] {
+.border-gray-300 {
   background-color: #ffffff !important;
   color: #374151 !important;
   border: 1px solid #d1d5db !important;
 }
 
-.border-gray-300:hover, button[class*="border"]:hover {
+.border-gray-300:hover {
   background-color: #f9fafb !important;
   color: #374151 !important;
   border: 1px solid #9ca3af !important;
@@ -276,11 +272,11 @@ div.rounded-lg[style*="linear-gradient"] {
 }
 
 /* Forçar links com cores do tema */
-a[style*="color"], .text-indigo-600, .text-blue-600 {
+.text-indigo-600, .text-blue-600 {
   color: var(--color-primary, #2563eb) !important;
 }
 
-a[style*="color"]:hover, .text-indigo-600:hover, .text-blue-600:hover {
+.text-indigo-600:hover, .text-blue-600:hover {
   color: var(--color-secondary, #7c3aed) !important;
 }
 
@@ -403,12 +399,6 @@ a[style*="color"]:hover, .text-indigo-600:hover, .text-blue-600:hover {
   color: #0d9488 !important;
 }
 
-/* Garantir que cards e containers sejam visíveis */
-.shadow, .shadow-lg, .shadow-md {
-  background-color: #ffffff !important;
-  color: #1e293b !important;
-}
-
 /* Garantir que hover states funcionem corretamente */
 .hover\:bg-gray-100:hover {
   background-color: #f3f4f6 !important;
@@ -459,20 +449,21 @@ svg {
 
 /* Garantir que placeholders sejam visíveis */
 input::placeholder, textarea::placeholder {
-  color: #9ca3af !important;
+  color: #637084 !important;
   opacity: 1 !important;
 }
 
 /* Garantir que elementos disabled sejam visíveis */
 input:disabled, button:disabled, select:disabled, textarea:disabled {
   background-color: #f3f4f6 !important;
-  color: #6b7280 !important;
-  opacity: 0.5 !important;
+  color: #4b5563 !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
 }
 
 /* Garantir que elementos de foco sejam visíveis */
 *:focus {
-  outline-color: #2563eb !important;
+  outline-color: var(--screen-accent, #10665e);
 }
 
 /* Garantir que elementos com background transparente tenham cor */
@@ -618,7 +609,7 @@ input:disabled, button:disabled, select:disabled, textarea:disabled {
     color: #ffffff !important;
   }
   
-  nav button, .navbar button {
+  .navbar button {
     background-color: transparent !important;
     color: #ffffff !important;
   }
@@ -635,11 +626,11 @@ input:disabled, button:disabled, select:disabled, textarea:disabled {
   }
   
   /* Links com cores do tema no modo escuro */
-  a[style*="color"], .text-indigo-600, .text-blue-600 {
+  .text-indigo-600, .text-blue-600 {
     color: var(--color-primary, #2563eb) !important;
   }
   
-  a[style*="color"]:hover, .text-indigo-600:hover, .text-blue-600:hover {
+  .text-indigo-600:hover, .text-blue-600:hover {
     color: var(--color-secondary, #7c3aed) !important;
   }
   

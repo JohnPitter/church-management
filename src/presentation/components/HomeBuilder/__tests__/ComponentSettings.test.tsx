@@ -29,7 +29,7 @@ describe('ComponentSettings', () => {
     );
 
     fireEvent.change(screen.getByDisplayValue('Titulo'), { target: { value: 'Novo titulo' } });
-    fireEvent.click(screen.getByText('💾 Salvar Alterações'));
+    fireEvent.click(screen.getByText('Salvar Alterações'));
 
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({

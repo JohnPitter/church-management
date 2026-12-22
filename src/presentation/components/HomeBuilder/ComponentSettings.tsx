@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Presentation Component - Component Settings
 // Settings panel for configuring home page components
 
@@ -135,10 +136,10 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
               <option value="to left">Direita → Esquerda</option>
               <option value="to bottom">Cima → Baixo</option>
               <option value="to top">Baixo → Cima</option>
-              <option value="to bottom right">Diagonal ↘</option>
-              <option value="to bottom left">Diagonal ↙</option>
-              <option value="to top right">Diagonal ↗</option>
-              <option value="to top left">Diagonal ↖</option>
+              <option value="to bottom right">Diagonal para baixo e à direita</option>
+              <option value="to bottom left">Diagonal para baixo e à esquerda</option>
+              <option value="to top right">Diagonal para cima e à direita</option>
+              <option value="to top left">Diagonal para cima e à esquerda</option>
             </select>
           </div>
 
@@ -825,13 +826,13 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+    <div className="managed-dialog-surface builder-dialog max-w-3xl w-full max-h-[90vh] overflow-hidden">
       {/* Header with gradient */}
-      <div className="relative bg-gradient-to-r from-indigo-600 to-purple-600 p-6">
+      <div className="relative surface-strong p-6">
         <div className="flex justify-between items-start">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-4xl">{getComponentIcon()}</span>
+              <span className="text-4xl"><InterfaceIcon name={getComponentIcon()} /></span>
               <div>
                 <h3 className="text-2xl font-bold text-white">
                   Configurações
@@ -842,24 +843,22 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
               </div>
             </div>
           </div>
-          <button
+          <button aria-label="Fechar" type="button"
             onClick={onCancel}
-            className="text-white/80 hover:text-white hover:bg-white/10 p-2 rounded-lg transition-all"
+            className="text-white/80 hover:text-white hover:bg-white/10 p-2 rounded-lg transition-all dialog-close"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <InterfaceIcon name="x" />
           </button>
         </div>
       </div>
 
-      <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)] bg-gray-50">
+      <div className="p-6 overflow-y-auto builder-scroll bg-gray-50">
         <div className="space-y-6">
           {/* Configurações Básicas */}
           <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
             <div className="flex items-center gap-2 mb-5">
               <div className="w-1 h-6 bg-indigo-500 rounded-full"></div>
-              <h4 className="text-lg font-semibold text-gray-900">📝 Conteúdo</h4>
+              <h4 className="text-lg font-semibold text-gray-900"><InterfaceIcon name="filePenLine" /> Conteúdo</h4>
             </div>
             {renderBasicSettings()}
           </div>
@@ -869,7 +868,7 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
             <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
               <div className="flex items-center gap-2 mb-5">
                 <div className="w-1 h-6 bg-purple-500 rounded-full"></div>
-                <h4 className="text-lg font-semibold text-gray-900">✨ Configurações Específicas</h4>
+                <h4 className="text-lg font-semibold text-gray-900"><InterfaceIcon name="sparkles" /> Configurações Específicas</h4>
               </div>
               {renderSpecificSettings()}
             </div>
@@ -879,7 +878,7 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
           <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
             <div className="flex items-center gap-2 mb-5">
               <div className="w-1 h-6 bg-pink-500 rounded-full"></div>
-              <h4 className="text-lg font-semibold text-gray-900">🎨 Estilo Visual</h4>
+              <h4 className="text-lg font-semibold text-gray-900"><InterfaceIcon name="palette" /> Estilo Visual</h4>
             </div>
             {renderStyleSettings()}
           </div>
@@ -889,7 +888,7 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
       {/* Footer with actions */}
       <div className="flex justify-between items-center gap-4 p-6 border-t border-gray-200 bg-white">
         <div className="text-sm text-gray-500">
-          💡 As alterações serão aplicadas imediatamente
+          <InterfaceIcon name="lightbulb" /> As alterações serão aplicadas imediatamente
         </div>
         <div className="flex gap-3">
           <button
@@ -900,9 +899,9 @@ export const ComponentSettings: React.FC<ComponentSettingsProps> = ({
           </button>
           <button
             onClick={handleSave}
-            className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-lg text-white font-semibold shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
+            className="px-6 py-2.5 surface-strong rounded-lg text-white font-semibold shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
           >
-            💾 Salvar Alterações
+            <InterfaceIcon name="save" /> Salvar Alterações
           </button>
         </div>
       </div>

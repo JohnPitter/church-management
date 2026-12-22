@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
 // Presentation Page - Prayer Request
 // Formulário para enviar pedidos de oração (layout padrão do painel)
 
@@ -114,7 +115,7 @@ export const PrayerPage: React.FC = () => {
         subtitle="Compartilhe seu pedido conosco. Cremos no poder da oração!"
       >
         <div className="max-w-xl mx-auto bg-white rounded-lg shadow p-8 text-center">
-          <div className="text-5xl mb-4">🙏</div>
+          <div className="text-5xl mb-4"><InterfaceIcon name="handHeart" /></div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Pedido enviado!</h2>
           <p className="text-sm text-gray-600 mb-6">
             Recebemos seu pedido de oração. Nossa equipe estará orando por você.
@@ -208,7 +209,7 @@ export const PrayerPage: React.FC = () => {
                       : 'border-gray-200 hover:border-indigo-300 text-gray-700'
                   }`}
                 >
-                  <div className="text-xl mb-1">{cat.icon}</div>
+                  <div className="text-xl mb-1"><InterfaceIcon name={cat.icon} /></div>
                   <div className="text-xs font-medium">{cat.label}</div>
                 </button>
               ))}

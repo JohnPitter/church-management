@@ -1,3 +1,7 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Check, HandHeart, Plus, Trash2, X } from 'lucide-react';
+import PageShell from '../components/common/PageShell';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Prayer Requests Management
 // Administrative page for managing prayer requests
 
@@ -154,37 +158,16 @@ const PrayerRequests: React.FC = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="text-lg">Carregando pedidos de oração...</div>
+        <LoadingState label="Carregando pedidos de oração..." />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Pedidos de Oração</h1>
-              <p className="mt-1 text-sm text-gray-600">
-                Gerencie os pedidos de oração recebidos pela igreja
-              </p>
-            </div>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-              </svg>
-              Novo Pedido
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell wide title="Pedidos de Oração" subtitle="Gerencie os pedidos de oração recebidos pela igreja"
+      actions={<button type="button" className="screen-primary" onClick={() => setShowCreateModal(true)}>
+        <Plus size={18} aria-hidden="true" /> Novo Pedido
+      </button>}>
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-white overflow-hidden shadow rounded-lg">
@@ -192,7 +175,7 @@ const PrayerRequests: React.FC = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-sm font-medium">📊</span>
+                    <span className="text-white text-sm font-medium"><InterfaceIcon name="chartNoAxesCombined" /></span>
                   </div>
                 </div>
                 <div className="ml-5 w-0 flex-1">
@@ -209,7 +192,7 @@ const PrayerRequests: React.FC = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-yellow-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-sm font-medium">⏳</span>
+                    <span className="text-white text-sm font-medium"><InterfaceIcon name="hourglass" /></span>
                   </div>
                 </div>
                 <div className="ml-5 w-0 flex-1">
@@ -226,7 +209,7 @@ const PrayerRequests: React.FC = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-green-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-sm font-medium">✅</span>
+                    <span className="text-white text-sm font-medium"><InterfaceIcon name="circleCheck" /></span>
                   </div>
                 </div>
                 <div className="ml-5 w-0 flex-1">
@@ -243,7 +226,7 @@ const PrayerRequests: React.FC = () => {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="w-8 h-8 bg-purple-500 rounded-md flex items-center justify-center">
-                    <span className="text-white text-sm font-medium">🙏</span>
+                    <HandHeart size={20} aria-hidden="true" />
                   </div>
                 </div>
                 <div className="ml-5 w-0 flex-1">
@@ -292,37 +275,37 @@ const PrayerRequests: React.FC = () => {
         {prayerRequests.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-gray-500 mb-4">
-              <div className="text-6xl mb-4">🙏</div>
+              <HandHeart size={38} className="mx-auto mb-4" aria-hidden="true" />
               <h3 className="text-lg font-medium">Nenhum pedido encontrado</h3>
               <p>Não há pedidos de oração para o filtro selecionado.</p>
             </div>
           </div>
         ) : (
-          <div className="overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
+          <div className="data-table-region overflow-x-auto" role="region" tabIndex={0} aria-label="Pedidos de oração">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Nome
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Pedido
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Data
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {paginatedRequests.map((request) => (
-                  <tr key={request.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                  <tr role="row" key={request.id} className="hover:bg-gray-50">
+                    <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div className="flex flex-col">
                         <div className="text-sm font-medium text-gray-900">
                           {request.name}
@@ -335,8 +318,8 @@ const PrayerRequests: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900 max-w-xs truncate">
+                    <td data-label="Pedido" role="cell" className="px-6 py-4">
+                      <div className="text-sm text-gray-900 min-w-[12rem] max-w-lg whitespace-pre-wrap break-words">
                         {request.request}
                       </div>
                       {request.isUrgent && (
@@ -345,31 +328,31 @@ const PrayerRequests: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       {getStatusBadge(request.status)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Data" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {formatDate(request.createdAt)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex space-x-2">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <div className="table-actions">
                         {request.status === PrayerRequestStatus.Pending && (
                           <>
                             <button
                               onClick={() => handleStatusChange(request.id, PrayerRequestStatus.Approved)}
                               disabled={isProcessing === request.id}
                               className="text-green-600 hover:text-green-900 disabled:opacity-50"
-                              title="Aprovar"
+                              aria-label="Aprovar" title="Aprovar"
                             >
-                              ✓
+                              <Check size={18} aria-hidden="true" />
                             </button>
                             <button
                               onClick={() => handleStatusChange(request.id, PrayerRequestStatus.Rejected)}
                               disabled={isProcessing === request.id}
                               className="text-red-600 hover:text-red-900 disabled:opacity-50"
-                              title="Rejeitar"
+                              aria-label="Rejeitar" title="Rejeitar"
                             >
-                              ✗
+                              <X size={18} aria-hidden="true" />
                             </button>
                           </>
                         )}
@@ -378,18 +361,18 @@ const PrayerRequests: React.FC = () => {
                             onClick={() => handleStatusChange(request.id, PrayerRequestStatus.Answered)}
                             disabled={isProcessing === request.id}
                             className="text-purple-600 hover:text-purple-900 disabled:opacity-50"
-                            title="Marcar como respondido"
+                            aria-label="Marcar como respondido" title="Marcar como respondido"
                           >
-                            🙏
+                            <HandHeart size={18} aria-hidden="true" />
                           </button>
                         )}
                         <button
                           onClick={() => handleDelete(request.id)}
                           disabled={isProcessing === request.id}
                           className="text-red-600 hover:text-red-900 disabled:opacity-50"
-                          title="Excluir"
+                          aria-label="Excluir" title="Excluir"
                         >
-                          🗑️
+                          <Trash2 size={18} aria-hidden="true" />
                         </button>
                       </div>
                     </td>
@@ -415,7 +398,6 @@ const PrayerRequests: React.FC = () => {
             />
           </div>
         )}
-      </div>
 
       {/* Create Prayer Request Modal */}
       <CreatePrayerRequestModal
@@ -427,7 +409,7 @@ const PrayerRequests: React.FC = () => {
           setTimeout(() => setMessage(''), 3000);
         }}
       />
-    </div>
+    </PageShell>
   );
 };
 

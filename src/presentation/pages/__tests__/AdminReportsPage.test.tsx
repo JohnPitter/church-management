@@ -61,6 +61,9 @@ jest.mock('../../hooks/usePermissions', () => ({
   })
 }));
 
+const mockTotals = jest.fn();
+jest.mock('firebase/functions', () => ({ httpsCallable: () => mockTotals }));
+
 // Mock ReportsService
 const mockReportData = {
   userGrowth: [
@@ -86,7 +89,7 @@ const mockReportData = {
     totalProjects: 15,
     activeProjects: 5,
     completedProjects: 10,
-    totalBudget: 50000,
+    historicalBudget: 50000,
     totalParticipants: 45
   },
   engagementStats: {
@@ -141,6 +144,31 @@ describe('AdminReportsPage', () => {
     });
     return result;
   };
+
+  describe('Valor de Execução', () => {
+    const openProjects = async () => {
+      await renderComponent();
+      await act(async () => { userEvent.click(screen.getByRole('button', { name: /Projetos/ })); });
+    };
+
+    it('soma os totais de execução e mantém o orçamento antigo só como histórico', async () => {
+      mockHasPermission.mockReturnValue(true);
+      mockTotals.mockResolvedValue({ data: { totals: { p1: 10001, p2: 20000 } } });
+      await openProjects();
+      expect(mockTotals).toHaveBeenCalledWith({ action: 'totals' });
+      expect(screen.getByText('Valor de Execução').parentElement).toHaveTextContent(/R\$\s300,01/);
+      expect(screen.getByText('2 de 15 projetos com valor informado')).toBeInTheDocument();
+      expect(screen.getByText(/Histórico, não somado ao Valor de Execução: R\$ 50\.000/)).toBeInTheDocument();
+      expect(screen.queryByText(/Orçamento Total/)).not.toBeInTheDocument();
+    });
+
+    it('não consulta nem apresenta como zero quando falta acesso financeiro', async () => {
+      await openProjects();
+      expect(mockTotals).not.toHaveBeenCalled();
+      expect(screen.getByText('Valor de Execução').parentElement).toHaveTextContent('—');
+      expect(screen.getByText('Disponível para perfis com acesso financeiro')).toBeInTheDocument();
+    });
+  });
 
   describe('Permission Checks', () => {
     it('should show loading spinner while checking permissions', async () => {
@@ -640,7 +668,7 @@ describe('AdminReportsPage', () => {
 
       await waitFor(() => {
         const overviewButton = screen.getByText(/Vis.*o Geral/i).closest('button');
-        expect(overviewButton).toHaveClass('bg-indigo-50');
+        expect(overviewButton).toHaveAttribute('aria-pressed', 'true');
       });
     });
 
@@ -657,7 +685,7 @@ describe('AdminReportsPage', () => {
 
       await waitFor(() => {
         const eventsButton = screen.getAllByText(/Eventos/)[0].closest('button');
-        expect(eventsButton).toHaveClass('bg-indigo-50');
+        expect(eventsButton).toHaveAttribute('aria-pressed', 'true');
       });
     });
   });

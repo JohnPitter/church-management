@@ -1,3 +1,4 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 
 interface DialogOptions {
@@ -70,7 +71,7 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const variantStyles = {
     danger: 'bg-red-600 hover:bg-red-700 focus:ring-red-500',
-    warning: 'bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-500',
+    warning: 'bg-amber-700 hover:bg-amber-800 focus:ring-yellow-500',
     info: 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500',
   };
 
@@ -82,22 +83,26 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
       {dialog && (
         <div className="fixed inset-0 z-[9999] overflow-y-auto">
           <div className="flex min-h-full items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onClick={handleCancel} />
-            <div className="relative w-full max-w-md transform rounded-lg bg-white p-6 shadow-xl transition-all">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <div className="fixed inset-0 dialog-shade" onClick={handleCancel} />
+            <div role="dialog" aria-modal="true" aria-labelledby="confirmation-title" aria-describedby="confirmation-message"
+              className="relative screen-dialog max-w-md screen-dialog-content confirmation" data-variant={variant}
+              onKeyDown={event => { if (event.key === 'Escape') handleCancel(); }}>
+              <div className="confirmation-icon"><InterfaceIcon name={variant === 'info' ? 'info' : 'triangleAlert'} /></div>
+              <h3 id="confirmation-title" className="text-lg font-semibold text-gray-900 mb-2">
                 {dialog.options.title}
               </h3>
-              <p className="text-sm text-gray-600 whitespace-pre-line mb-4">
+              <p id="confirmation-message" className="text-sm text-gray-600 whitespace-pre-line mb-4">
                 {dialog.options.message}
               </p>
               {dialog.type === 'prompt' && (
                 <div className="mb-4">
                   {dialog.options.inputLabel && (
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="confirmation-value" className="block text-sm font-medium text-gray-700 mb-1">
                       {dialog.options.inputLabel}
                     </label>
                   )}
                   <input
+                    id="confirmation-value"
                     ref={inputRef}
                     type="text"
                     value={inputValue}
@@ -106,13 +111,13 @@ export const ConfirmDialogProvider: React.FC<{ children: React.ReactNode }> = ({
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleConfirm();
-                      if (e.key === 'Escape') handleCancel();
                     }}
                   />
                 </div>
               )}
-              <div className="flex justify-end gap-3">
+              <div className="confirmation-actions">
                 <button
+                  autoFocus={dialog.type === 'confirm'}
                   onClick={handleCancel}
                   className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                 >

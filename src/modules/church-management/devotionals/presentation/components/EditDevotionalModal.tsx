@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
 // Presentation Component - Edit Devotional Modal
 // Modal for editing existing devotionals
 
@@ -170,21 +171,19 @@ export const EditDevotionalModal: React.FC<EditDevotionalModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-medium text-gray-900">
               Editar Devocional
             </h3>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
 
@@ -256,7 +255,7 @@ export const EditDevotionalModal: React.FC<EditDevotionalModalProps> = ({
                   <option value="">Selecione uma categoria</option>
                   {categories.map(category => (
                     <option key={category.id} value={category.id}>
-                      {category.icon} {category.name}
+                      {category.name}
                     </option>
                   ))}
                 </select>

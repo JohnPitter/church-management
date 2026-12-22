@@ -1,3 +1,6 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Settings
 // System configuration and general settings
 
@@ -304,22 +307,7 @@ export const AdminSettingsPage: React.FC = () => {
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-5">
           {/* Sidebar */}
           <div className="lg:col-span-3">
-            <nav className="space-y-1">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                    activeTab === tab.id
-                      ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-400'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                  }`}
-                >
-                  <span className="mr-3 text-lg">{tab.icon}</span>
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
+            <SectionTabs label="Seções das configurações do sistema" active={activeTab} onChange={setActiveTab} items={tabs} sidebar />
           </div>
 
           {/* Main Content */}
@@ -334,8 +322,7 @@ export const AdminSettingsPage: React.FC = () => {
               <div className="p-6">
                 {contextLoading ? (
                   <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-                    <span className="ml-2 text-gray-600">Carregando configurações...</span>
+                    <LoadingState label="Carregando configurações..." />
                   </div>
                 ) : !settings ? (
                   <div className="text-center py-8">
@@ -677,7 +664,7 @@ export const AdminSettingsPage: React.FC = () => {
                         ))}
                       </div>
                       <p className="mt-2 text-xs text-gray-500">
-                        Dica: Use emojis como ícones (📅, 👥, ⛪, ❤️, 🙏, etc.)
+                        Dica: Use emojis como ícones (<InterfaceIcon name="calendarDays" />, <InterfaceIcon name="usersRound" />, <InterfaceIcon name="church" />, <InterfaceIcon name="heart" />, <InterfaceIcon name="handHeart" />, etc.)
                       </p>
                     </div>
                   </div>
@@ -688,7 +675,7 @@ export const AdminSettingsPage: React.FC = () => {
                   <div className="space-y-6">
                     <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6">
                       <div className="flex">
-                        <span className="text-xl text-blue-400">💳</span>
+                        <span className="text-xl text-blue-400"><InterfaceIcon name="creditCard" /></span>
                         <div className="ml-3">
                           <h3 className="text-sm font-medium text-blue-800">
                             Configurações de Pagamento
@@ -961,7 +948,7 @@ export const AdminSettingsPage: React.FC = () => {
                     {settings?.maintenanceMode && (
                       <div className="bg-red-50 border border-red-200 rounded-md p-4">
                         <div className="flex">
-                          <span className="text-xl text-red-400">⚠️</span>
+                          <span className="text-xl text-red-400"><InterfaceIcon name="triangleAlert" /></span>
                           <div className="ml-3">
                             <h3 className="text-sm font-medium text-red-800">
                               Modo de Manutenção Ativo

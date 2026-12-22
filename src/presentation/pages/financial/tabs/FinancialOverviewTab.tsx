@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
+import { FinanceQuickActions } from '../../../components/FinanceQuickActions';
+import { FinanceSummaryCards } from '../../../components/FinanceSummaryCards';
 import React from 'react';
 import {
   FinancialEntity
@@ -75,7 +78,6 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
     getPeriodDates,
     handleExportData,
     formatDate,
-    settings,
     loading,
     getTypeIcon,
     getTypeColor,
@@ -90,7 +92,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <div className="flex">
                   <div className="flex-shrink-0">
-                    <span className="text-xl">ℹ️</span>
+                    <span className="text-xl"><InterfaceIcon name="info" /></span>
                   </div>
                   <div className="ml-3">
                     <h3 className="text-sm font-medium text-blue-800">
@@ -106,126 +108,16 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                 </div>
               </div>
             )}
-            {/* Financial Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">💰</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Receitas</dt>
-                        <dd className="text-lg font-medium text-green-600">
-                          {FinancialEntity.formatCurrency(summary.totalIncome)}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">💸</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Despesas</dt>
-                        <dd className="text-lg font-medium text-red-600">
-                          {FinancialEntity.formatCurrency(summary.totalExpenses)}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">📈</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Saldo Líquido</dt>
-                        <dd className={`text-lg font-medium ${summary.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                          {FinancialEntity.formatCurrency(summary.netIncome)}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white overflow-hidden shadow rounded-lg">
-                <div className="p-5">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="text-3xl">⏳</div>
-                    </div>
-                    <div className="ml-5 w-0 flex-1">
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 truncate">Pendentes</dt>
-                        <dd className="text-lg font-medium text-yellow-600">
-                          {summary.pendingTransactions}
-                        </dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <FinanceSummaryCards summary={summary} />
 
             {/* Executive Dashboard */}
             <div className="space-y-6">
-              {/* Quick Actions */}
-              <div 
-                className="rounded-lg p-6 text-white"
-                style={{
-                  background: `linear-gradient(to right, ${settings?.primaryColor || '#3B82F6'}, ${settings?.secondaryColor || '#8B5CF6'})`
-                }}
-              >
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className="text-lg font-semibold mb-2">Ações Rápidas</h3>
-                    <p className="text-white text-opacity-80">Gerencie as finanças da igreja de forma eficiente</p>
-                  </div>
-                  <div className="flex space-x-3">
-                    {canCreate && (
-                      <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center text-sm font-medium transition-colors"
-                      >
-                        <span className="mr-2">➕</span>
-                        Nova Transação
-                      </button>
-                    )}
-                    {canCreate && (
-                      <button
-                        onClick={() => setShowDonationModal(true)}
-                        className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center text-sm font-medium transition-colors"
-                      >
-                        <span className="mr-2">➕</span>
-                        Nova Doação
-                      </button>
-                    )}
-                    {canManage && (
-                      <button
-                        onClick={() => setShowCategoryModal(true)}
-                        className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center text-sm font-medium transition-colors"
-                      >
-                        <span className="mr-2">➕</span>
-                        Nova Categoria
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <FinanceQuickActions
+                organization="igreja"
+                onTransaction={canCreate ? () => setShowCreateModal(true) : undefined}
+                onDonation={canCreate ? () => setShowDonationModal(true) : undefined}
+                onCategory={canManage ? () => setShowCategoryModal(true) : undefined}
+              />
 
               {/* Key Performance Indicators */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -244,11 +136,11 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                             ? 'bg-green-100 text-green-800' 
                             : 'bg-red-100 text-red-800'
                         }`}>
-                          {summary && summary.netIncome >= 0 ? '📈 Positivo' : '📉 Negativo'}
+                          {summary && summary.netIncome >= 0 ? <><InterfaceIcon name="trendingUp" /> Positivo</> : <><InterfaceIcon name="trendingDown" /> Negativo</>}
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">💰</div>
+                    <div className="text-3xl"><InterfaceIcon name="wallet" /></div>
                   </div>
                 </div>
 
@@ -265,7 +157,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">📈</div>
+                    <div className="text-3xl"><InterfaceIcon name="trendingUp" /></div>
                   </div>
                 </div>
 
@@ -282,7 +174,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">📉</div>
+                    <div className="text-3xl"><InterfaceIcon name="trendingDown" /></div>
                   </div>
                 </div>
 
@@ -301,7 +193,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                         </span>
                       </div>
                     </div>
-                    <div className="text-3xl">🎁</div>
+                    <div className="text-3xl"><InterfaceIcon name="gift" /></div>
                   </div>
                 </div>
               </div>
@@ -351,7 +243,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                       </div>
                     ) : (
                       <div className="text-center py-4">
-                        <div className="text-gray-400 text-4xl mb-2">💳</div>
+                        <div className="text-gray-400 text-4xl mb-2"><InterfaceIcon name="creditCard" /></div>
                         <p className="text-sm text-gray-500">Nenhuma transação encontrada</p>
                       </div>
                     )}
@@ -368,7 +260,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                     <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
                       <div className="flex items-center">
                         <div className="flex-shrink-0">
-                          <div className="text-2xl">✅</div>
+                          <div className="text-2xl"><InterfaceIcon name="circleCheck" /></div>
                         </div>
                         <div className="ml-3">
                           <h4 className="text-sm font-medium text-green-800">
@@ -389,7 +281,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                       <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                         <div className="flex items-center">
                           <div className="flex-shrink-0">
-                            <div className="text-2xl">⏳</div>
+                            <div className="text-2xl"><InterfaceIcon name="hourglass" /></div>
                           </div>
                           <div className="ml-3">
                             <h4 className="text-sm font-medium text-yellow-800">
@@ -408,7 +300,7 @@ export const FinancialOverviewTab: React.FC<FinancialTabProps> = (props) => {
                       <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
                         <div className="flex items-center">
                           <div className="flex-shrink-0">
-                            <div className="text-2xl">📊</div>
+                            <div className="text-2xl"><InterfaceIcon name="chartNoAxesCombined" /></div>
                           </div>
                           <div className="ml-3">
                             <h4 className="text-sm font-medium text-blue-800">

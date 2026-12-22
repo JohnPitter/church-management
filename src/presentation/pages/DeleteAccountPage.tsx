@@ -1,3 +1,4 @@
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Delete Account
 // Public page: explains account deletion to visitors (and app-store reviewers) and lets a
 // logged-in user permanently delete their own account. Data policy mirrors docs/exclusao-de-conta.md.
@@ -69,10 +70,10 @@ const PolicySummary: React.FC = () => (
 );
 
 const PageFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="min-h-screen bg-gray-50 py-10 px-4">
+  <div className="auth-screen min-h-screen py-10 px-4">
     <div className="max-w-2xl mx-auto">
       <Link to="/" className="text-sm text-gray-600 hover:text-gray-900">← Voltar ao início</Link>
-      <div className="mt-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+      <div className="mt-4 auth-card">
         {children}
       </div>
       <p className="mt-6 text-center text-sm text-gray-500">
@@ -135,7 +136,7 @@ export const DeleteAccountPage: React.FC = () => {
   if (loading) {
     return (
       <PageFrame>
-        <p className="text-center text-gray-600 py-10">Carregando...</p>
+        <LoadingState label="Carregando..." />
       </PageFrame>
     );
   }

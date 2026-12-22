@@ -20,7 +20,7 @@ export function EvaluationEvolution({ report, instrument }: { report: Evaluation
     <div className="h-[520px]"><Bar data={{ labels: instrument.dimensions.map(item => item.label), datasets: evaluationDimensionSeries(report, instrument)
       .map((item, index) => ({ label: item.label, data: item.values, backgroundColor: evolutionColors[index] })) }}
       options={{ indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100, ticks: { callback: value => `${value}%` } } } }} /></div>
-    <div className="overflow-x-auto"><table className="w-full text-sm text-left">
+    <div className="overflow-x-auto data-table-region" role="region" tabIndex={0} aria-label="Evolução dos índices por momento"><table className="managed-table w-full text-sm text-left">
       <caption className="text-left font-medium mb-2">IDG, IDE e IDD por momento</caption>
       <thead><tr><th className="p-2">Índice</th>{labels.map(label => <th className="p-2" key={label}>{label}</th>)}</tr></thead>
       <tbody>

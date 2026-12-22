@@ -157,8 +157,10 @@ describe('CreateCategoryModal', () => {
       const iconButton = screen.getByRole('button', { name: '🙏' });
       fireEvent.click(iconButton);
 
-      // The icon should now be selected (has selected styling)
-      expect(iconButton).toHaveClass('border-indigo-500');
+      expect(iconButton).toHaveAttribute('aria-pressed', 'true');
+      expect(iconButton.querySelector('svg.lucide-hand-heart')).toBeInTheDocument();
+      const choices = Array.from(document.querySelectorAll('.icon-choices button'));
+      expect(choices.every(choice => choice.querySelector('svg.lucide'))).toBe(true);
     });
 
     it('should allow typing a custom emoji', async () => {
@@ -176,25 +178,15 @@ describe('CreateCategoryModal', () => {
     it('should display predefined color options', () => {
       render(<CreateCategoryModal {...defaultProps} />);
 
-      // There should be multiple color buttons with different background colors
-      const colorButtons = screen.getAllByRole('button').filter(
-        btn => btn.style.backgroundColor !== ''
-      );
-      expect(colorButtons.length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('button', { name: /^Cor #/ }).length).toBeGreaterThan(1);
     });
 
     it('should allow selecting a predefined color', async () => {
       render(<CreateCategoryModal {...defaultProps} />);
 
-      // Get a color button and click it
-      const colorButtons = screen.getAllByRole('button').filter(
-        btn => btn.style.backgroundColor !== ''
-      );
-
-      if (colorButtons.length > 0) {
-        fireEvent.click(colorButtons[1]); // Click second color
-        expect(colorButtons[1]).toHaveClass('border-gray-800');
-      }
+      const options = screen.getAllByRole('button', { name: /^Cor #/ });
+      fireEvent.click(options[1]);
+      expect(options[1]).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should allow using the color picker', async () => {
@@ -462,6 +454,7 @@ describe('CreateCategoryModal', () => {
 
       // Clear the default icon and color to trigger validation errors
       const iconInput = screen.getByPlaceholderText('Ou digite um emoji personalizado');
+      fireEvent.change(iconInput, { target: { value: 'X' } });
       userEvent.clear(iconInput);
 
       const submitButton = screen.getByRole('button', { name: /Criar Categoria/i });

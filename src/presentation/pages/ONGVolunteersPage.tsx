@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { FirebaseONGRepository } from '@modules/ong-management/settings/infrastructure/repositories/FirebaseONGRepository';
@@ -16,13 +18,14 @@ import { usePagination } from '../hooks/usePagination';
 import { Pagination } from '../components/common/Pagination';
 import PageShell from '../components/common/PageShell';
 
-const ONGVolunteersPage: React.FC = () => {
+const ONGVolunteersPage: React.FC<{ registrationOnly?: boolean }> = ({ registrationOnly = false }) => {
   const { currentUser } = useAuth();
   const { confirm } = useConfirmDialog();
   const [volunteers, setVolunteers] = useState<Voluntario[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingVolunteer, setEditingVolunteer] = useState<Voluntario | null>(null);
+  const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusVoluntario | 'all'>('all');
   const [selectedVolunteer, setSelectedVolunteer] = useState<Voluntario | null>(null);
@@ -65,9 +68,10 @@ const ONGVolunteersPage: React.FC = () => {
   const ongRepository = new FirebaseONGRepository();
 
   useEffect(() => {
-    loadVolunteers();
+    if (registrationOnly) setLoading(false);
+    else loadVolunteers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [registrationOnly]);
 
   const loadVolunteers = async () => {
     setLoading(true);
@@ -258,7 +262,8 @@ const ONGVolunteersPage: React.FC = () => {
   };
 
   const handleSave = async () => {
-    if (!validateForm()) return;
+    if (saving || !validateForm()) return;
+    setSaving(true);
     
     try {
       // Convert dates using local timezone
@@ -271,6 +276,7 @@ const ONGVolunteersPage: React.FC = () => {
         dataNascimento,
         dataInicio,
         dataFim,
+        status: registrationOnly ? StatusVoluntario.Pendente : formData.status,
         createdBy: currentUser?.email || 'admin'
       };
       
@@ -285,11 +291,13 @@ const ONGVolunteersPage: React.FC = () => {
       }
 
       handleCloseModal();
-      loadVolunteers();
+      if (!registrationOnly) loadVolunteers();
     } catch (error) {
       console.error('Error saving volunteer:', error);
       await loggingService.logDatabase('error', 'Failed to save ONG volunteer', `Error: ${error instanceof Error ? error.message : 'Unknown error'}`, currentUser);
       toast.error('Erro ao salvar voluntário');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -344,8 +352,7 @@ const ONGVolunteersPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando voluntários...</p>
+          <LoadingState label="Carregando voluntários..." />
         </div>
       </div>
     );
@@ -353,8 +360,8 @@ const ONGVolunteersPage: React.FC = () => {
 
   return (
     <PageShell
-      title="Gerenciamento de Voluntários"
-      subtitle={<>Total de {filteredVolunteers.length} voluntários</>}
+      title={registrationOnly ? "Cadastro de Voluntários" : "Gerenciamento de Voluntários"}
+      subtitle={registrationOnly ? undefined : <>Total de {filteredVolunteers.length} voluntários</>}
       actions={
         <>
           <button
@@ -366,7 +373,7 @@ const ONGVolunteersPage: React.FC = () => {
         </>
       }
     >
-        <div className="bg-white rounded-lg shadow p-6">
+        <div hidden={registrationOnly} className="bg-white rounded-lg shadow p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -403,52 +410,52 @@ const ONGVolunteersPage: React.FC = () => {
 
       {/* Volunteers List */}
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div hidden={registrationOnly} className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr role="row">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Nome
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Contato
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Horas/Semana
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {paginatedItems.map((volunteer) => (
-                  <tr key={volunteer.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                  <tr role="row" key={volunteer.id} className="hover:bg-gray-50">
+                    <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div className="text-sm font-medium text-gray-900">{volunteer.nome}</div>
                         <div className="text-sm text-gray-500">CPF: {ONGEntity.formatarCPF(volunteer.cpf)}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Contato" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div className="text-sm text-gray-900">{volunteer.email}</div>
                         <div className="text-sm text-gray-500">{ONGEntity.formatarTelefone(volunteer.telefone)}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Horas/Semana" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{volunteer.horasSemanaisDisponivel}h</div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(volunteer.status)}`}>
                         {volunteer.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
                         onClick={() => handleViewDetails(volunteer)}
                         className="text-indigo-600 hover:text-indigo-900 mr-4"
@@ -489,9 +496,9 @@ const ONGVolunteersPage: React.FC = () => {
       {showModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75" onClick={handleCloseModal}></div>
+            <div className="fixed inset-0 dialog-shade" onClick={handleCloseModal}></div>
             
-            <div className="relative bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="managed-dialog-surface relative bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
               <div className="px-6 py-4 border-b">
                 <h3 className="text-lg font-medium text-gray-900">
                   {editingVolunteer ? 'Editar Voluntário' : 'Novo Voluntário'}
@@ -572,6 +579,7 @@ const ONGVolunteersPage: React.FC = () => {
                         Status
                       </label>
                       <select
+                        disabled={registrationOnly}
                         value={formData.status}
                         onChange={(e) => handleInputChange('status', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md"
@@ -696,11 +704,11 @@ const ONGVolunteersPage: React.FC = () => {
                       {formData.habilidades.map((hab, index) => (
                         <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                           {hab}
-                          <button
+                          <button aria-label="Remover" type="button"
                             onClick={() => handleRemoveHabilidade(index)}
-                            className="ml-2 text-blue-600 hover:text-blue-800"
+                            className="ml-2 text-blue-600 hover:text-blue-800 item-remove"
                           >
-                            ×
+                            <InterfaceIcon name="x" />
                           </button>
                         </span>
                       ))}
@@ -732,11 +740,11 @@ const ONGVolunteersPage: React.FC = () => {
                       {formData.areasInteresse.map((area, index) => (
                         <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
                           {area}
-                          <button
+                          <button aria-label="Remover" type="button"
                             onClick={() => handleRemoveArea(index)}
-                            className="ml-2 text-green-600 hover:text-green-800"
+                            className="ml-2 text-green-600 hover:text-green-800 item-remove"
                           >
-                            ×
+                            <InterfaceIcon name="x" />
                           </button>
                         </span>
                       ))}
@@ -888,6 +896,7 @@ const ONGVolunteersPage: React.FC = () => {
                 </button>
                 <button
                   onClick={handleSave}
+                  disabled={saving}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                 >
                   {editingVolunteer ? 'Atualizar' : 'Cadastrar'}
@@ -902,9 +911,9 @@ const ONGVolunteersPage: React.FC = () => {
       {showDetailsModal && selectedVolunteer && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75" onClick={() => setShowDetailsModal(false)}></div>
+            <div className="fixed inset-0 dialog-shade" onClick={() => setShowDetailsModal(false)}></div>
             
-            <div className="relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="managed-dialog-surface relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <div className="px-6 py-4 border-b">
                 <h3 className="text-lg font-medium text-gray-900">
                   Detalhes do Voluntário

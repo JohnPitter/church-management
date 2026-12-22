@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
+import { PresetChoices } from '../../../../../presentation/components/common/PresetChoices';
 // Presentation Component - Create Forum Category Modal
 // Modal for creating new forum categories
 
@@ -180,21 +182,19 @@ export const CreateForumCategoryModal: React.FC<CreateForumCategoryModalProps> =
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-medium text-gray-900">
               Nova Categoria do Fórum
             </h3>
-            <button
+            <button aria-label="Fechar" type="button"
               onClick={handleClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
 
@@ -275,29 +275,16 @@ export const CreateForumCategoryModal: React.FC<CreateForumCategoryModalProps> =
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Ícone *
               </label>
-              <div className="grid grid-cols-8 gap-2 mb-3">
-                {iconOptions.map(icon => (
-                  <button
-                    key={icon}
-                    type="button"
-                    onClick={() => handleInputChange('icon', icon)}
-                    className={`p-2 text-xl rounded border-2 hover:bg-gray-50 ${
-                      formData.icon === icon
-                        ? 'border-indigo-500 bg-indigo-50'
-                        : 'border-gray-300'
-                    }`}
-                  >
-                    {icon}
-                  </button>
-                ))}
-              </div>
+              <PresetChoices kind="icon" options={iconOptions} value={formData.icon}
+                onChange={value => handleInputChange('icon', value)} />
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  value={formData.icon}
+                  aria-label="Ícone personalizado"
+                  value={iconOptions.includes(formData.icon) ? '' : formData.icon}
                   onChange={(e) => handleInputChange('icon', e.target.value)}
                   className="w-20 px-2 py-1 text-center text-xl border border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500"
-                  placeholder="🏷️"
+                  placeholder="Outro"
                 />
                 <span className="text-sm text-gray-600">ou digite um emoji personalizado</span>
               </div>
@@ -308,21 +295,8 @@ export const CreateForumCategoryModal: React.FC<CreateForumCategoryModalProps> =
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Cor *
               </label>
-              <div className="grid grid-cols-7 gap-2 mb-3">
-                {colorOptions.map(color => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => handleInputChange('color', color)}
-                    className={`w-8 h-8 rounded-full border-2 ${
-                      formData.color === color
-                        ? 'border-gray-800 ring-2 ring-gray-400'
-                        : 'border-gray-300'
-                    }`}
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
-              </div>
+              <PresetChoices kind="color" options={colorOptions} value={formData.color}
+                onChange={value => handleInputChange('color', value)} />
               <div className="flex items-center space-x-2">
                 <input
                   type="color"
@@ -334,7 +308,7 @@ export const CreateForumCategoryModal: React.FC<CreateForumCategoryModalProps> =
                   type="text"
                   value={formData.color}
                   onChange={(e) => handleInputChange('color', e.target.value)}
-                  className="flex-1 px-3 py-1 text-sm border border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500"
+                  className="min-w-0 flex-1 px-3 py-1 text-sm border border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500"
                   placeholder="#6366F1"
                 />
               </div>
@@ -397,7 +371,7 @@ export const CreateForumCategoryModal: React.FC<CreateForumCategoryModalProps> =
                   className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
                   style={{ backgroundColor: formData.color + '20', color: formData.color }}
                 >
-                  {formData.icon}
+                  <InterfaceIcon name={formData.icon} />
                 </div>
                 <div>
                   <div className="font-medium text-gray-900">

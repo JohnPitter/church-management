@@ -1,9 +1,13 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Painel (Dashboard)
 // Main dashboard for authenticated users
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, UserRound } from 'lucide-react';
+import { getRouteIcon } from '../components/common/routeIcons';
 import { FirebaseProjectRepository } from '@modules/content-management/projects/infrastructure/repositories/FirebaseProjectRepository';
 import { FirebaseBlogRepository } from '@modules/content-management/blog/infrastructure/repositories/FirebaseBlogRepository';
 import { FirebaseEventRepository } from '@modules/church-management/events/infrastructure/repositories/FirebaseEventRepository';
@@ -11,6 +15,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { VerseOfTheDay } from '../components/VerseOfTheDay';
 import { EventsCalendar } from '@modules/church-management/events/presentation/components/EventsCalendar';
+import { useScopedDashboardActions } from '../hooks/useScopedDashboardActions';
 import PageShell from '../components/common/PageShell';
 
 interface RecentActivity {
@@ -22,6 +27,7 @@ interface RecentActivity {
 
 export const PainelPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const scopedActions = Object.values(useScopedDashboardActions()).filter(action => action.show);
   const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,51 +40,37 @@ export const PainelPage: React.FC = () => {
     {
       title: 'Eventos',
       description: 'Próximos eventos e atividades',
-      icon: '📅',
-      href: '/events',
-      color: 'bg-blue-500'
+      href: '/events'
     },
     {
       title: 'Blog',
       description: 'Mensagens e reflexões',
-      icon: '📖',
-      href: '/blog',
-      color: 'bg-green-500'
+      href: '/blog'
     },
     {
       title: 'Projetos',
       description: 'Projetos da comunidade',
-      icon: '🤝',
-      href: '/projects',
-      color: 'bg-purple-500'
+      href: '/projects'
     },
     {
       title: 'Transmissões',
       description: 'Cultos ao vivo',
-      icon: '📺',
-      href: '/live',
-      color: 'bg-red-500'
+      href: '/live'
     },
     {
       title: 'Devocionais',
       description: 'Reflexões e estudos diários',
-      icon: '✝️',
-      href: '/devotionals',
-      color: 'bg-yellow-500'
+      href: '/devotionals'
     },
     {
       title: 'Fórum',
       description: 'Discussões da comunidade',
-      icon: '💬',
-      href: '/forum',
-      color: 'bg-indigo-500'
+      href: '/forum'
     },
     {
       title: 'Pedidos de Oração',
       description: 'Ore pelos pedidos dos últimos 7 dias',
-      icon: '🙏',
-      href: '/prayer-requests',
-      color: 'bg-rose-500'
+      href: '/prayer-requests'
     }
   ];
 
@@ -90,9 +82,7 @@ export const PainelPage: React.FC = () => {
         {
           title: 'Profissionais',
           description: 'Painel de atendimento especializado',
-          icon: '🩺',
-          href: '/professional',
-          color: 'bg-teal-500'
+          href: '/professional'
         }
       ];
     }
@@ -102,9 +92,7 @@ export const PainelPage: React.FC = () => {
         {
           title: 'Coordenação Pedagógica',
           description: 'Diretrizes, registros e orientações',
-          icon: '🎓',
-          href: '/educator',
-          color: 'bg-sky-500'
+          href: '/educator'
         }
       ];
     }
@@ -191,9 +179,9 @@ export const PainelPage: React.FC = () => {
       actions={
         <Link
           to="/profile"
-          className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+          className="record-button"
         >
-          Meu Perfil
+          <UserRound size={17} aria-hidden="true" /> Meu Perfil
         </Link>
       }
     >
@@ -205,41 +193,19 @@ export const PainelPage: React.FC = () => {
           Acesso Rápido
         </h2>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature) => (
-            <Link
-              key={feature.href}
-              to={feature.href}
-              className="relative rounded-lg p-6 bg-white hover:shadow-lg transition-shadow"
-            >
-              <div>
-                <span
-                  className={`inline-flex p-3 ${feature.color} rounded-lg text-white text-2xl`}
-                >
-                  {feature.icon}
-                </span>
-              </div>
-              <div className="mt-4">
-                <h3 className="text-lg font-medium text-gray-900">
-                  {feature.title}
-                </h3>
-                <p className="mt-1 text-sm text-gray-500">
-                  {feature.description}
-                </p>
-              </div>
-              <span
-                className="absolute top-6 right-6 text-gray-300"
-                aria-hidden="true"
-              >
-                <svg
-                  className="h-6 w-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                </svg>
-              </span>
-            </Link>
-          ))}
+          {[...scopedActions, ...features].map(feature => {
+            const Icon = getRouteIcon(feature.href);
+            return (
+              <Link key={feature.href} to={feature.href} className="dashboard-card">
+                <span className="modern-icon"><Icon size={23} aria-hidden="true" /></span>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm">{feature.title}</h3>
+                  <p className="mt-1 text-sm text-gray-600">{feature.description}</p>
+                </div>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            );
+          })}
         </div>
 
         {/* Events and Birthdays Calendar */}
@@ -255,8 +221,7 @@ export const PainelPage: React.FC = () => {
           <div className="bg-white shadow overflow-hidden sm:rounded-md">
             {loading ? (
               <div className="px-6 py-8 text-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600 mx-auto"></div>
-                <p className="mt-2 text-sm text-gray-500">Carregando atividades...</p>
+                <LoadingState label="Carregando atividades..." />
               </div>
             ) : recentActivities.length > 0 ? (
               <ul className="divide-y divide-gray-200">
@@ -266,17 +231,17 @@ export const PainelPage: React.FC = () => {
                       <div className="flex-shrink-0 mr-4">
                         {activity.type === 'event' && (
                           <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                            <span className="text-blue-600 text-sm">📅</span>
+                            <span className="text-blue-600 text-sm"><InterfaceIcon name="calendarDays" /></span>
                           </div>
                         )}
                         {activity.type === 'blog' && (
                           <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                            <span className="text-green-600 text-sm">📖</span>
+                            <span className="text-green-600 text-sm"><InterfaceIcon name="bookOpen" /></span>
                           </div>
                         )}
                         {activity.type === 'project' && (
                           <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                            <span className="text-purple-600 text-sm">🤝</span>
+                            <span className="text-purple-600 text-sm"><InterfaceIcon name="handshake" /></span>
                           </div>
                         )}
                       </div>

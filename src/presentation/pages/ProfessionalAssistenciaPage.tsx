@@ -1,3 +1,6 @@
+import { ProfessionalAccessNotice } from '../components/ProfessionalAccessNotice';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AgendamentoAssistenciaService, ProfissionalAssistenciaService } from '@modules/assistance/assistencia/application/services/AssistenciaService';
@@ -113,71 +116,71 @@ const ProfessionalAssistenciaPage: React.FC = () => {
       case TipoAssistencia.Fisioterapia:
         return (
           <div className="mt-4 border-t border-gray-200 pt-4">
-            <h5 className="text-sm font-semibold text-gray-700 mb-3">📋 Informações Fisioterapêuticas</h5>
+            <h5 className="text-sm font-semibold text-gray-700 mb-3"><InterfaceIcon name="clipboardList" /> Informações Fisioterapêuticas</h5>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-gray-600">
               {dados.fisio_habitosVida && (
                 <div className="col-span-2">
-                  <span className="font-medium">🏃‍♂️ Hábitos de Vida:</span>
+                  <span className="font-medium"><InterfaceIcon name="footprints" /> Hábitos de Vida:</span>
                   <p className="mt-1">{dados.fisio_habitosVida}</p>
                 </div>
               )}
               {dados.fisio_hma && (
                 <div className="col-span-2">
-                  <span className="font-medium">📋 História Médica Atual:</span>
+                  <span className="font-medium"><InterfaceIcon name="clipboardList" /> História Médica Atual:</span>
                   <p className="mt-1">{dados.fisio_hma}</p>
                 </div>
               )}
               {dados.fisio_hmp && (
                 <div className="col-span-2">
-                  <span className="font-medium">📜 História Médica Pregressa:</span>
+                  <span className="font-medium"><InterfaceIcon name="scrollText" /> História Médica Pregressa:</span>
                   <p className="mt-1">{dados.fisio_hmp}</p>
                 </div>
               )}
               {dados.fisio_antecedentesPessoais && (
                 <div>
-                  <span className="font-medium">👤 Antecedentes Pessoais:</span>
+                  <span className="font-medium"><InterfaceIcon name="userRound" /> Antecedentes Pessoais:</span>
                   <p className="mt-1">{dados.fisio_antecedentesPessoais}</p>
                 </div>
               )}
               {dados.fisio_antecedentesFamiliares && (
                 <div>
-                  <span className="font-medium">👨‍👩‍👧‍👦 Antecedentes Familiares:</span>
+                  <span className="font-medium"><InterfaceIcon name="usersRound" /> Antecedentes Familiares:</span>
                   <p className="mt-1">{dados.fisio_antecedentesFamiliares}</p>
                 </div>
               )}
               {dados.fisio_tratamentosRealizados && (
                 <div className="col-span-2">
-                  <span className="font-medium">🏥 Tratamentos Realizados:</span>
+                  <span className="font-medium"><InterfaceIcon name="hospital" /> Tratamentos Realizados:</span>
                   <p className="mt-1">{dados.fisio_tratamentosRealizados}</p>
                 </div>
               )}
               {dados.fisio_medicamentos && (
                 <div>
-                  <span className="font-medium">💊 Medicamentos:</span>
+                  <span className="font-medium"><InterfaceIcon name="pill" /> Medicamentos:</span>
                   <p className="mt-1">{dados.fisio_medicamentos}</p>
                 </div>
               )}
               {dados.fisio_cirurgias && (
                 <div>
-                  <span className="font-medium">⚕️ Cirurgias:</span>
+                  <span className="font-medium"><InterfaceIcon name="stethoscope" /> Cirurgias:</span>
                   <p className="mt-1">{dados.fisio_cirurgias}</p>
                 </div>
               )}
               {dados.fisio_escalaDor && (
                 <div>
-                  <span className="font-medium">📊 Escala de Dor:</span>
+                  <span className="font-medium"><InterfaceIcon name="chartNoAxesCombined" /> Escala de Dor:</span>
                   <p className="mt-1">{dados.fisio_escalaDor}/10</p>
                 </div>
               )}
               {dados.fisio_objetivosTratamento && (
                 <div className="col-span-2">
-                  <span className="font-medium">🎯 Objetivos do Tratamento:</span>
+                  <span className="font-medium"><InterfaceIcon name="target" /> Objetivos do Tratamento:</span>
                   <p className="mt-1">{dados.fisio_objetivosTratamento}</p>
                 </div>
               )}
               {dados.fisio_planoTratamento && (
                 <div className="col-span-2">
-                  <span className="font-medium">📋 Plano de Tratamento:</span>
+                  <span className="font-medium"><InterfaceIcon name="clipboardList" /> Plano de Tratamento:</span>
                   <p className="mt-1">{dados.fisio_planoTratamento}</p>
                 </div>
               )}
@@ -188,77 +191,77 @@ const ProfessionalAssistenciaPage: React.FC = () => {
       case TipoAssistencia.Nutricao:
         return (
           <div className="mt-4 border-t border-gray-200 pt-4">
-            <h5 className="text-sm font-semibold text-gray-700 mb-3">🥗 Informações Nutricionais</h5>
+            <h5 className="text-sm font-semibold text-gray-700 mb-3"><InterfaceIcon name="salad" /> Informações Nutricionais</h5>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm text-gray-600">
               {dados.nutri_peso && (
                 <div>
-                  <span className="font-medium">⚖️ Peso:</span>
+                  <span className="font-medium"><InterfaceIcon name="scale" /> Peso:</span>
                   <p className="mt-1">{dados.nutri_peso} kg</p>
                 </div>
               )}
               {dados.nutri_altura && (
                 <div>
-                  <span className="font-medium">📏 Altura:</span>
+                  <span className="font-medium"><InterfaceIcon name="ruler" /> Altura:</span>
                   <p className="mt-1">{dados.nutri_altura} cm</p>
                 </div>
               )}
               {dados.nutri_imc && (
                 <div>
-                  <span className="font-medium">📊 IMC:</span>
+                  <span className="font-medium"><InterfaceIcon name="chartNoAxesCombined" /> IMC:</span>
                   <p className="mt-1">{dados.nutri_imc}</p>
                 </div>
               )}
               {dados.nutri_circunferenciaAbdominal && (
                 <div>
-                  <span className="font-medium">📐 Circunferência Abdominal:</span>
+                  <span className="font-medium"><InterfaceIcon name="ruler" /> Circunferência Abdominal:</span>
                   <p className="mt-1">{dados.nutri_circunferenciaAbdominal} cm</p>
                 </div>
               )}
               {dados.nutri_objetivos && (
                 <div className="col-span-full">
-                  <span className="font-medium">🎯 Objetivos:</span>
+                  <span className="font-medium"><InterfaceIcon name="target" /> Objetivos:</span>
                   <p className="mt-1">{dados.nutri_objetivos}</p>
                 </div>
               )}
               {dados.nutri_restricoesAlimentares && (
                 <div className="col-span-full">
-                  <span className="font-medium">🚫 Restrições Alimentares:</span>
+                  <span className="font-medium"><InterfaceIcon name="ban" /> Restrições Alimentares:</span>
                   <p className="mt-1">{dados.nutri_restricoesAlimentares}</p>
                 </div>
               )}
               {dados.nutri_alergias && (
                 <div className="col-span-full">
-                  <span className="font-medium">⚠️ Alergias:</span>
+                  <span className="font-medium"><InterfaceIcon name="triangleAlert" /> Alergias:</span>
                   <p className="mt-1">{dados.nutri_alergias}</p>
                 </div>
               )}
               {dados.nutri_preferenciasAlimentares && (
                 <div className="col-span-full">
-                  <span className="font-medium">❤️ Preferências Alimentares:</span>
+                  <span className="font-medium"><InterfaceIcon name="heart" /> Preferências Alimentares:</span>
                   <p className="mt-1">{dados.nutri_preferenciasAlimentares}</p>
                 </div>
               )}
               {dados.nutri_atividadeFisica && (
                 <div className="col-span-full">
-                  <span className="font-medium">🏃‍♀️ Atividade Física:</span>
+                  <span className="font-medium"><InterfaceIcon name="footprints" /> Atividade Física:</span>
                   <p className="mt-1">{dados.nutri_atividadeFisica}</p>
                 </div>
               )}
               {dados.nutri_consumoAgua && (
                 <div>
-                  <span className="font-medium">💧 Consumo de Água:</span>
+                  <span className="font-medium"><InterfaceIcon name="droplet" /> Consumo de Água:</span>
                   <p className="mt-1">{dados.nutri_consumoAgua}</p>
                 </div>
               )}
               {dados.nutri_habitosAlimentares && (
                 <div className="col-span-full">
-                  <span className="font-medium">🍽️ Hábitos Alimentares:</span>
+                  <span className="font-medium"><InterfaceIcon name="utensils" /> Hábitos Alimentares:</span>
                   <p className="mt-1">{dados.nutri_habitosAlimentares}</p>
                 </div>
               )}
               {dados.nutri_suplementos && (
                 <div className="col-span-full">
-                  <span className="font-medium">💊 Suplementos:</span>
+                  <span className="font-medium"><InterfaceIcon name="pill" /> Suplementos:</span>
                   <p className="mt-1">{dados.nutri_suplementos}</p>
                 </div>
               )}
@@ -294,30 +297,14 @@ const ProfessionalAssistenciaPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando assistencias...</p>
+          <LoadingState label="Carregando assistencias..." />
         </div>
       </div>
     );
   }
 
   if (isProfessional === false) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto">
-          <div className="bg-yellow-100 rounded-full h-20 w-20 flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl">👩‍⚕️</span>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Restrito</h2>
-          <p className="text-gray-600 mb-4">
-            Esta área é exclusiva para profissionais cadastrados no sistema.
-          </p>
-          <p className="text-sm text-gray-500">
-            Se você é um profissional, entre em contato com o administrador para verificar seu cadastro.
-          </p>
-        </div>
-      </div>
-    );
+    return <ProfessionalAccessNotice title="Minhas Assistências" />;
   }
 
   return (
@@ -386,38 +373,38 @@ const ProfessionalAssistenciaPage: React.FC = () => {
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-gray-600">
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">📅 Data/Hora:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="calendarDays" /> Data/Hora:</span>
                             {formatDateTime(agendamento.dataHoraAgendamento)}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">📞 Telefone:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="phone" /> Telefone:</span>
                             {agendamento.pacienteTelefone || 'Não informado'}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">✉️ Email:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="mail" /> Email:</span>
                             {agendamento.pacienteEmail || 'Não informado'}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">🏥 Tipo:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="hospital" /> Tipo:</span>
                             {AssistenciaEntity.formatarTipoAssistencia(agendamento.tipoAssistencia)}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">📍 Modalidade:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="mapPin" /> Modalidade:</span>
                             {agendamento.modalidade}
                           </div>
                           
                           <div className="flex items-center">
-                            <span className="font-medium mr-2">🚨 Prioridade:</span>
+                            <span className="font-medium mr-2"><InterfaceIcon name="siren" /> Prioridade:</span>
                             {agendamento.prioridade}
                           </div>
                           
                           {agendamento.valor && (
                             <div className="flex items-center">
-                              <span className="font-medium mr-2">💰 Valor:</span>
+                              <span className="font-medium mr-2"><InterfaceIcon name="wallet" /> Valor:</span>
                               R$ {agendamento.valor.toFixed(2)}
                             </div>
                           )}
@@ -425,35 +412,35 @@ const ProfessionalAssistenciaPage: React.FC = () => {
                         
                         {agendamento.motivo && (
                           <div className="mt-3">
-                            <span className="font-medium text-gray-700">📝 Motivo: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="filePenLine" /> Motivo: </span>
                             <span className="text-gray-600">{agendamento.motivo}</span>
                           </div>
                         )}
                         
                         {agendamento.observacoesPaciente && (
                           <div className="mt-2">
-                            <span className="font-medium text-gray-700">📝 Obs. Paciente: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="filePenLine" /> Obs. Paciente: </span>
                             <span className="text-gray-600">{agendamento.observacoesPaciente}</span>
                           </div>
                         )}
                         
                         {agendamento.observacoesProfissional && (
                           <div className="mt-2">
-                            <span className="font-medium text-gray-700">📄 Obs. Profissional: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="fileText" /> Obs. Profissional: </span>
                             <span className="text-gray-600">{agendamento.observacoesProfissional}</span>
                           </div>
                         )}
                         
                         {agendamento.diagnosticoInicial && (
                           <div className="mt-2">
-                            <span className="font-medium text-gray-700">🩺 Diagnóstico: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="stethoscope" /> Diagnóstico: </span>
                             <span className="text-gray-600">{agendamento.diagnosticoInicial}</span>
                           </div>
                         )}
                         
                         {agendamento.proximoRetorno && (
                           <div className="mt-2">
-                            <span className="font-medium text-gray-700">📅 Próximo Retorno: </span>
+                            <span className="font-medium text-gray-700"><InterfaceIcon name="calendarDays" /> Próximo Retorno: </span>
                             <span className="text-gray-600">
                               {formatDateTime(agendamento.proximoRetorno)}
                             </span>

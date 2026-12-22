@@ -25,7 +25,7 @@ jest.mock('@modules/content-management/public-pages/application/services/PublicP
 }));
 
 jest.mock('../common/LoadingSpinner', () => ({
-  LoadingSpinner: () => <div>Loading Spinner</div>,
+  LoadingSpinner: () => <span aria-hidden="true" />,
 }));
 
 const renderRoute = (props: Partial<React.ComponentProps<typeof PublicRoute>> = {}) =>
@@ -59,7 +59,7 @@ describe('PublicRoute', () => {
     mockUseAuth.mockReturnValue({ user: null, loading: true });
     renderRoute();
 
-    expect(screen.getByText('Loading Spinner')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando...');
   });
 
   it('renderiza children quando a pagina e publica', async () => {

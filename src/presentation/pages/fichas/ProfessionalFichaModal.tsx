@@ -1,3 +1,5 @@
+import { Modal } from '../../components/common/Modal';
+import { SectionTabs } from '../../components/common/SectionTabs';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { FirebaseFichaAcompanhamentoRepository } from '@modules/assistance/fichas/infrastructure/repositories/FirebaseFichaAcompanhamentoRepository';
@@ -322,10 +324,10 @@ const ProfessionalFichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, fi
 
 
   const tabs = [
-    { id: 'detalhes', label: 'Detalhes' },
-    { id: 'dados-especializados', label: 'Dados Especializados' },
-    { id: 'sessoes', label: 'Sessões' },
-    { id: 'prontuario', label: 'Prontuário' }
+    { id: 0, label: 'Detalhes', icon: 'clipboardList' },
+    { id: 1, label: 'Dados Especializados', icon: 'fileText' },
+    { id: 2, label: 'Sessões', icon: 'calendarDays' },
+    { id: 3, label: 'Prontuário', icon: 'scrollText' }
   ];
 
 
@@ -358,65 +360,29 @@ const ProfessionalFichaModal: React.FC<FichaModalProps> = ({ isOpen, onClose, fi
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
-          <h2 className="text-xl font-bold text-gray-900">
-            📋 Ficha: {ficha.pacienteNome}
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <span className="text-2xl">×</span>
-          </button>
-        </div>
+    <Modal title={`Ficha: ${ficha.pacienteNome}`} size="xl" onClose={onClose}>
+      <SectionTabs label="Seções da ficha profissional" active={activeTab} onChange={setActiveTab} items={tabs} />
+      {/* FichaDetalhesTab */}
+      {activeTab === 0 && (
+        <FichaDetalhesTab {...fichaTabProps} />
+      )}
 
-        {/* Tabs */}
-        <div className="border-b border-gray-200">
-          <nav className="-mb-px flex">
-            {tabs.map((tab, index) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(index)}
-                className={`py-3 px-6 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === index
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+      {/* FichaDadosEspecializadosTab */}
+      {activeTab === 1 && (
+        <FichaDadosEspecializadosTab {...fichaTabProps} />
+      )}
 
-        {/* Content */}
-        <div className="p-6 max-h-[60vh] overflow-y-auto">
-          {/* FichaDetalhesTab */}
-          {activeTab === 0 && (
-            <FichaDetalhesTab {...fichaTabProps} />
-          )}
+      {/* FichaSessoesTab */}
+      {activeTab === 2 && (
+        <FichaSessoesTab {...fichaTabProps} />
+      )}
 
-          {/* FichaDadosEspecializadosTab */}
-          {activeTab === 1 && (
-            <FichaDadosEspecializadosTab {...fichaTabProps} />
-          )}
+      {/* FichaProntuarioTab */}
+      {activeTab === 3 && (
+        <FichaProntuarioTab {...fichaTabProps} />
+      )}
 
-          {/* FichaSessoesTab */}
-          {activeTab === 2 && (
-            <FichaSessoesTab {...fichaTabProps} />
-          )}
-
-          {/* FichaProntuarioTab */}
-          {activeTab === 3 && (
-            <FichaProntuarioTab {...fichaTabProps} />
-          )}
-
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

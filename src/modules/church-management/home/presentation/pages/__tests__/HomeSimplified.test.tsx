@@ -68,7 +68,7 @@ describe('HomeSimplified', () => {
 
     render(<HomeSimplified />);
 
-    expect(await screen.findByText(/Canva Layout/)).toBeInTheDocument();
+    expect(await screen.findByText(/Apple Layout/)).toBeInTheDocument();
   });
 
   it('renderiza layouts alternativos e redireciona profissionais', async () => {

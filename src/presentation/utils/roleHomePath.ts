@@ -1,4 +1,5 @@
 export function getRoleHomePath(role?: string): string {
+  if (role === 'parceiro_it') return '/indicadores';
   if (role === 'admin' || role === 'pedagogical_coordinator') {
     return '/admin';
   }

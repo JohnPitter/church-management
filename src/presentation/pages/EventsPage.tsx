@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { CalendarDays } from 'lucide-react';
+import { ContentCover } from '../components/common/ContentCover';
 // Presentation Page - EventsPage
 // Public page showing church events for both logged and non-logged users
 
@@ -313,20 +316,11 @@ export const EventsPage: React.FC = () => {
             {/* Events Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginatedEvents.map((event) => (
-                <article key={event.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-                  {event.imageURL && (
-                    <img
-                      src={event.imageURL}
-                      alt={event.title}
-                      className="w-full h-48 object-cover rounded-t-lg"
-                    />
-                  )}
-                  {!event.imageURL && (
-                    <div className="w-full h-48 rounded-t-lg theme-gradient"></div>
-                  )}
+                <article key={event.id} className="resource-card post-card">
+                  <ContentCover src={event.imageURL} title={event.title} icon={CalendarDays} />
 
               {/* Event Content */}
-              <div className="p-6">
+              <div className="resource-content">
                   <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                     <span className="text-indigo-600 font-medium">{event.category.name}</span>
                     <span>•</span>
@@ -336,7 +330,7 @@ export const EventsPage: React.FC = () => {
                     {currentUser && event.requiresConfirmation && getUserConfirmationStatus(event.id) === 'confirmed' && (
                       <>
                         <span>•</span>
-                        <span className="text-green-600 text-xs font-medium">✓ Confirmado</span>
+                        <span className="text-green-600 text-xs font-medium"><InterfaceIcon name="check" /> Confirmado</span>
                       </>
                     )}
                   </div>
@@ -347,27 +341,27 @@ export const EventsPage: React.FC = () => {
                   {/* Event Details */}
                   <div className="space-y-1 text-sm text-gray-500 mb-4">
                     <div className="flex items-center">
-                      <span className="mr-2">📅</span>
+                      <span className="mr-2"><InterfaceIcon name="calendarDays" /></span>
                       {format(event.date, "dd/MM/yyyy")}
                     </div>
                     <div className="flex items-center">
-                      <span className="mr-2">🕒</span>
+                      <span className="mr-2"><InterfaceIcon name="clock" /></span>
                       {format(event.date, 'HH:mm')}
                     </div>
                     <div className="flex items-center">
-                      <span className="mr-2">📍</span>
+                      <span className="mr-2"><InterfaceIcon name="mapPin" /></span>
                       {event.location}
                     </div>
                     {event.maxParticipants && (
                       <div className="flex items-center">
-                        <span className="mr-2">👥</span>
+                        <span className="mr-2"><InterfaceIcon name="usersRound" /></span>
                         {event.maxParticipants} vagas
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between mb-3">
-                    <button 
+                  <div className="resource-actions">
+                    <button
                       onClick={() => handleViewDetails(event)}
                       className="text-indigo-600 hover:text-indigo-800 font-medium"
                     >
@@ -390,7 +384,7 @@ export const EventsPage: React.FC = () => {
                     description={event.description}
                     hashtags={['igreja', 'evento', event.category.name.toLowerCase()]}
                     imageUrl={event.imageURL}
-                    className="border-t pt-4"
+                    className="resource-share"
                     showText={false}
                   />
                 </div>
@@ -416,7 +410,7 @@ export const EventsPage: React.FC = () => {
             {/* Empty State - No Events */}
             {!loading && filteredEvents.length === 0 && (
               <div className="text-center py-12">
-                <div className="text-6xl mb-4">📅</div>
+                <div className="text-6xl mb-4"><InterfaceIcon name="calendarDays" /></div>
                 <h3 className="text-xl font-medium text-gray-900 mb-2">Nenhum evento encontrado</h3>
                 <p className="text-gray-600">
                   {searchTerm || selectedCategory !== 'all' 
@@ -433,19 +427,19 @@ export const EventsPage: React.FC = () => {
 
       {/* Event Details Modal */}
       {showEventModal && selectedEvent && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white">
+        <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+          <div className="managed-dialog-surface relative top-20 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white">
             <div className="mt-3">
               {/* Modal Header */}
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-2xl font-bold text-gray-900">
                   {selectedEvent.title}
                 </h3>
-                <button
+                <button aria-label="Dispensar janela" type="button"
                   onClick={() => setShowEventModal(false)}
-                  className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
+                  className="text-gray-400 hover:text-gray-600 text-2xl font-bold dialog-close"
                 >
-                  ×
+                  <InterfaceIcon name="x" />
                 </button>
               </div>
 
@@ -466,7 +460,7 @@ export const EventsPage: React.FC = () => {
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-2">Data e Hora</h4>
                     <div className="flex items-center text-gray-600">
-                      <span className="mr-2">📅</span>
+                      <span className="mr-2"><InterfaceIcon name="calendarDays" /></span>
                       {format(selectedEvent.date, "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
                     </div>
                   </div>
@@ -474,7 +468,7 @@ export const EventsPage: React.FC = () => {
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-2">Local</h4>
                     <div className="flex items-center text-gray-600">
-                      <span className="mr-2">📍</span>
+                      <span className="mr-2"><InterfaceIcon name="mapPin" /></span>
                       {selectedEvent.location}
                     </div>
                   </div>
@@ -492,7 +486,7 @@ export const EventsPage: React.FC = () => {
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-2">Vagas</h4>
                       <div className="flex items-center text-gray-600">
-                        <span className="mr-2">👥</span>
+                        <span className="mr-2"><InterfaceIcon name="usersRound" /></span>
                         {selectedEvent.maxParticipants} participantes
                       </div>
                     </div>
@@ -501,7 +495,7 @@ export const EventsPage: React.FC = () => {
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-2">Responsável</h4>
                     <div className="flex items-center text-gray-600">
-                      <span className="mr-2">👤</span>
+                      <span className="mr-2"><InterfaceIcon name="userRound" /></span>
                       {selectedEvent.responsible}
                     </div>
                   </div>
@@ -533,7 +527,7 @@ export const EventsPage: React.FC = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                   >
-                    <span className="mr-2">📺</span>
+                    <span className="mr-2"><InterfaceIcon name="tv" /></span>
                     Assistir Transmissão
                   </a>
                 </div>

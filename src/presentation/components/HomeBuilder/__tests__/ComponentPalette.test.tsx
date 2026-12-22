@@ -29,7 +29,7 @@ describe('ComponentPalette', () => {
 
     fireEvent.click(screen.getByText('Hero'));
 
-    expect(screen.getByText('📦 Componentes')).toBeInTheDocument();
+    expect(screen.getByText('Componentes')).toBeInTheDocument();
     expect(screen.getByText('Premium')).toBeInTheDocument();
     expect(onAddComponent).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'hero' })

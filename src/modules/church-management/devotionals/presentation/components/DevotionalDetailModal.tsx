@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
 // Presentation Component - Devotional Detail Modal
 // Modal for viewing devotional details
 
@@ -20,8 +21,8 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           {/* Header */}
           <div className="flex justify-between items-start mb-6">
@@ -31,7 +32,7 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
               </h3>
               <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
                 <span className="flex items-center gap-1">
-                  <span>{devotional.category.icon}</span>
+                  <span><InterfaceIcon name={devotional.category.icon} /></span>
                   {devotional.category.name}
                 </span>
                 <span>Por {devotional.author}</span>
@@ -39,17 +40,15 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
                   {formatDate(devotional.publishDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
                 </span>
                 <span className="flex items-center gap-1">
-                  ⏱️ {devotional.readingTime} min
+                  <InterfaceIcon name="timer" /> {devotional.readingTime} min
                 </span>
               </div>
             </div>
-            <button
+            <button aria-label="Dispensar janela" type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dialog-close"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <InterfaceIcon name="x" />
             </button>
           </div>
 
@@ -58,7 +57,7 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
             {/* Bible Verse */}
             <div className="bg-indigo-50 p-6 rounded-lg border border-indigo-200">
               <h4 className="font-semibold text-indigo-900 mb-2">
-                📖 {devotional.bibleReference}
+                <InterfaceIcon name="bookOpen" /> {devotional.bibleReference}
               </h4>
               <p className="text-indigo-800 italic">
                 "{devotional.bibleVerse}"
@@ -91,7 +90,7 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
             {/* Reflection */}
             <div className="bg-yellow-50 p-6 rounded-lg border border-yellow-200">
               <h4 className="text-lg font-semibold text-yellow-900 mb-3">
-                💭 Reflexão
+                <InterfaceIcon name="messageCircle" /> Reflexão
               </h4>
               <p className="text-yellow-800 whitespace-pre-wrap">
                 {devotional.reflection}
@@ -101,7 +100,7 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
             {/* Prayer */}
             <div className="bg-purple-50 p-6 rounded-lg border border-purple-200">
               <h4 className="text-lg font-semibold text-purple-900 mb-3">
-                🙏 Oração
+                <InterfaceIcon name="handHeart" /> Oração
               </h4>
               <p className="text-purple-800 whitespace-pre-wrap">
                 {devotional.prayer}
@@ -128,7 +127,7 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
             {devotional.audioUrl && (
               <div className="bg-gray-50 p-4 rounded-lg">
                 <h4 className="text-sm font-semibold text-gray-700 mb-2">
-                  🎧 Ouvir Devocional
+                  <InterfaceIcon name="headphones" /> Ouvir Devocional
                 </h4>
                 <audio controls className="w-full">
                   <source src={devotional.audioUrl} type="audio/mpeg" />
@@ -141,20 +140,20 @@ export const DevotionalDetailModal: React.FC<DevotionalDetailModalProps> = ({
             <div className="flex items-center justify-between pt-4 border-t border-gray-200">
               <div className="flex items-center gap-4 text-sm text-gray-600">
                 <span className="flex items-center gap-1">
-                  👁️ {devotional.viewCount} visualizações
+                  <InterfaceIcon name="eye" /> {devotional.viewCount} visualizações
                 </span>
                 <span className="flex items-center gap-1">
-                  ❤️ {devotional.likes.length} curtidas
+                  <InterfaceIcon name="heart" /> {devotional.likes.length} curtidas
                 </span>
                 <span className="flex items-center gap-1">
-                  🔖 {devotional.bookmarks.length} favoritos
+                  <InterfaceIcon name="bookmark" /> {devotional.bookmarks.length} favoritos
                 </span>
               </div>
               <div className="text-sm text-gray-500">
                 {devotional.isPublished ? (
-                  <span className="text-green-600">✅ Publicado</span>
+                  <span className="text-green-600"><InterfaceIcon name="circleCheck" /> Publicado</span>
                 ) : (
-                  <span className="text-yellow-600">📝 Rascunho</span>
+                  <span className="text-yellow-600"><InterfaceIcon name="filePenLine" /> Rascunho</span>
                 )}
               </div>
             </div>

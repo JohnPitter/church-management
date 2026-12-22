@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 interface UsePaginationOptions {
   initialPage?: number;
   initialPageSize?: number;
+  resetOnLengthChange?: boolean;
 }
 
 interface UsePaginationResult<T> {
@@ -23,7 +24,7 @@ export function usePagination<T>(
   items: T[],
   options: UsePaginationOptions = {}
 ): UsePaginationResult<T> {
-  const { initialPage = 1, initialPageSize = 20 } = options;
+  const { initialPage = 1, initialPageSize = 20, resetOnLengthChange = true } = options;
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [pageSize, setPageSizeState] = useState(initialPageSize);
   const prevItemsLengthRef = useRef(items.length);
@@ -33,11 +34,11 @@ export function usePagination<T>(
 
   // Reset to page 1 when items change (filters applied)
   useEffect(() => {
-    if (prevItemsLengthRef.current !== items.length) {
+    if (resetOnLengthChange && prevItemsLengthRef.current !== items.length) {
       prevItemsLengthRef.current = items.length;
       setCurrentPage(1);
     }
-  }, [items.length]);
+  }, [items.length, resetOnLengthChange]);
 
   // Clamp current page if beyond total pages
   const safePage = Math.min(currentPage, totalPages);

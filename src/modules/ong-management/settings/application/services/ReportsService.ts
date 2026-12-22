@@ -29,7 +29,10 @@ export interface ReportData {
     totalProjects: number;
     activeProjects: number;
     completedProjects: number;
-    totalBudget: number;
+    /** Soma do campo antigo de orçamento, só como histórico */
+    historicalBudget: number;
+    /** Total de Valor de Execução em reais, quando o perfil pode consultá-lo */
+    executionTotal?: number;
     totalParticipants: number;
   };
   engagementStats: {
@@ -194,11 +197,11 @@ export class ReportsService {
     );
     const completedProjectsSnap = await getCountFromServer(completedProjectsQuery);
     
-    // Get all projects for budget and participants calculation
+    // Get all projects for historical budget and participants calculation
     const allProjectsSnap = await getDocs(collection(db, 'projects'));
     const projects = allProjectsSnap.docs.map(doc => doc.data());
     
-    const totalBudget = projects.reduce((sum, project) => {
+    const historicalBudget = projects.reduce((sum, project) => {
       return sum + (project.budget || 0);
     }, 0);
     
@@ -210,7 +213,7 @@ export class ReportsService {
       totalProjects: totalProjectsSnap.data().count,
       activeProjects: activeProjectsSnap.data().count,
       completedProjects: completedProjectsSnap.data().count,
-      totalBudget,
+      historicalBudget,
       totalParticipants
     };
   }

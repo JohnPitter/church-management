@@ -1,6 +1,6 @@
-import { firestore } from 'firebase-admin';
+import { loadAccess } from '../access';
 import { https, logger, region } from 'firebase-functions/v1';
-import { evaluationAccess, EvaluationUser, ModuleGrant } from './evaluationAccess';
+import { evaluationAccess } from './evaluationAccess';
 import { EvaluationValidationError, validateEvaluation, validateReportFilter } from './evaluationDomain';
 import { buildEvaluationReport } from './evaluationReport';
 import { EvaluationRepository } from './evaluationRepository';
@@ -8,21 +8,14 @@ import { evaluationInstrument } from './instrument';
 import { EvaluationWorkspace } from './contracts';
 
 async function authorize(context: https.CallableContext) {
-  if (!context.auth) throw new https.HttpsError('unauthenticated', 'Entre no sistema para continuar');
-  const uid = context.auth.uid;
-  const db = firestore();
-  const userDoc = await db.collection('users').doc(uid).get();
-  const user = userDoc.data() as EvaluationUser | undefined;
-  if (!user || user.status !== 'approved') {
-    logger.warn('Evaluation access denied', { uid });
-    throw new https.HttpsError('permission-denied', 'Acesso não autorizado');
-  }
-  const roleDoc = await db.collection('rolePermissions').doc(user.role).get();
-  const access = evaluationAccess(user, roleDoc.data()?.modules as ModuleGrant[] | undefined);
-  if (!access.view) {
-    logger.warn('Evaluation permission denied', { uid, role: user.role });
-    throw new https.HttpsError('permission-denied', 'Sem permissão para avaliações pedagógicas');
-  }
+  const { uid, account: user, db, allowed, requireAction } = await loadAccess(context);
+  const defaults = evaluationAccess({ role: user.role, status: user.status });
+  requireAction('pedagogy', 'view', defaults.view);
+  const access = {
+    view: true,
+    create: allowed('pedagogy', 'create', defaults.create),
+    collective: user.role !== 'educator' || allowed('pedagogy', 'manage')
+  };
   return { uid, user, access, repository: new EvaluationRepository(db) };
 }
 

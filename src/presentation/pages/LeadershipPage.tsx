@@ -1,121 +1,53 @@
-// Presentation Page - Leadership (Public View)
-// Displays church leaders and pastoral team
-
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Mail, Phone, UsersRound } from 'lucide-react';
 import { Leader, LEADER_ROLE_LABELS } from '@modules/content-management/leadership/domain/entities/Leader';
 import { LeadershipService } from '@modules/content-management/leadership/application/services/LeadershipService';
+import { EmptyState } from '../components/common/EmptyState';
+import { LoadingState } from '../components/common/LoadingState';
 import { PageShell } from '../components/common/PageShell';
+import { PersonAvatar } from '../components/common/PersonAvatar';
 
-export const LeadershipPage: React.FC = () => {
+function LeaderCard({ leader }: { leader: Leader }) {
+  return <article className="leader-card">
+    <header className="leader-card-heading">
+      <PersonAvatar name={leader.nome} src={leader.foto} />
+      <div>
+        <h2>{leader.nome}</h2>
+        <p className="post-category">{leader.cargoPersonalizado || LEADER_ROLE_LABELS[leader.cargo]}</p>
+      </div>
+    </header>
+    {leader.ministerio && <p><strong>Ministério:</strong> {leader.ministerio}</p>}
+    {leader.bio && <p className="whitespace-pre-wrap">{leader.bio}</p>}
+    {(leader.email || leader.telefone) && <footer className="leader-card-actions">
+      {leader.email && <a className="post-read" href={`mailto:${leader.email}`} title="Enviar email">
+        <Mail size={17} aria-hidden="true" /> Contato
+      </a>}
+      {leader.telefone && <a className="post-read" href={`tel:${leader.telefone}`} title="Ligar">
+        <Phone size={17} aria-hidden="true" /> Telefone
+      </a>}
+    </footer>}
+  </article>;
+}
+
+export function LeadershipPage() {
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const leadershipService = new LeadershipService();
+  const leadershipService = useMemo(() => new LeadershipService(), []);
 
   useEffect(() => {
-    loadLeaders();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let active = true;
+    leadershipService.getActiveLeaders()
+      .then(data => { if (active) setLeaders(data); })
+      .catch(error => console.error('Erro ao carregar a liderança:', error))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [leadershipService]);
 
-  const loadLeaders = async () => {
-    try {
-      setLoading(true);
-      const data = await leadershipService.getActiveLeaders();
-      setLeaders(data);
-    } catch (error) {
-      console.error('Error loading leaders:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <PageShell
-      title="Liderança"
-      subtitle="Conheça os líderes e pastores que servem nossa comunidade"
-    >
-      {loading ? (
-        <div className="bg-white rounded-lg shadow p-10 text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" />
-          <p className="mt-3 text-sm text-gray-500">Carregando liderança...</p>
-        </div>
-      ) : leaders.length === 0 ? (
-        <div className="bg-white rounded-lg shadow p-10 text-center">
-          <div className="text-4xl mb-3">👥</div>
-          <h3 className="text-lg font-medium text-gray-900 mb-1">Nenhum líder cadastrado</h3>
-          <p className="text-sm text-gray-500">Em breve você conhecerá nossa equipe pastoral.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {leaders.map((leader) => (
-            <div
-              key={leader.id}
-              className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
-            >
-              <div className="h-56 bg-gray-100 flex items-center justify-center overflow-hidden">
-                {leader.foto ? (
-                  <img
-                    src={leader.foto}
-                    alt={leader.nome}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl font-semibold">
-                    {(leader.nome || '?').charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-
-              <div className="p-5">
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                  {leader.nome}
-                </h3>
-                <p className="text-indigo-600 text-sm font-medium mb-3">
-                  {leader.cargoPersonalizado || LEADER_ROLE_LABELS[leader.cargo]}
-                </p>
-
-                {leader.ministerio && (
-                  <p className="text-gray-600 text-sm mb-2">
-                    <span className="font-medium text-gray-700">Ministério:</span>{' '}
-                    {leader.ministerio}
-                  </p>
-                )}
-
-                {leader.bio && (
-                  <p className="text-gray-600 text-sm line-clamp-3">
-                    {leader.bio}
-                  </p>
-                )}
-
-                {(leader.email || leader.telefone) && (
-                  <div className="mt-4 pt-4 border-t border-gray-100 flex gap-4">
-                    {leader.email && (
-                      <a
-                        href={`mailto:${leader.email}`}
-                        className="text-sm text-gray-500 hover:text-indigo-600 transition-colors"
-                        title="Enviar email"
-                      >
-                        📧 Contato
-                      </a>
-                    )}
-                    {leader.telefone && (
-                      <a
-                        href={`tel:${leader.telefone}`}
-                        className="text-sm text-gray-500 hover:text-indigo-600 transition-colors"
-                        title="Ligar"
-                      >
-                        📞 Telefone
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </PageShell>
-  );
-};
+  return <PageShell title="Liderança" subtitle="Conheça os líderes e pastores que servem nossa comunidade">
+    {loading ? <LoadingState label="Carregando liderança..." /> : leaders.length === 0
+      ? <EmptyState icon={UsersRound} title="Nenhum líder cadastrado" description="Em breve você conhecerá nossa equipe pastoral." />
+      : <div className="leader-grid">{leaders.map(leader => <LeaderCard leader={leader} key={leader.id} />)}</div>}
+  </PageShell>;
+}
 
 export default LeadershipPage;

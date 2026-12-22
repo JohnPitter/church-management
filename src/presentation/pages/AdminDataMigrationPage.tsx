@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
 import React, { useState } from 'react';
 import { DataMigrationService } from '@modules/shared-kernel/migration/application/services/DataMigrationService';
 import { useSettings } from '../contexts/SettingsContext';
@@ -100,13 +101,13 @@ const AdminDataMigrationPage: React.FC = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'pending':
-        return <span className="text-xl">⏳</span>;
+        return <span className="text-xl"><InterfaceIcon name="hourglass" /></span>;
       case 'processing':
-        return <span className="text-xl animate-spin">🔄</span>;
+        return <span className="text-xl animate-spin"><InterfaceIcon name="refreshCw" /></span>;
       case 'completed':
-        return <span className="text-xl">✅</span>;
+        return <span className="text-xl"><InterfaceIcon name="circleCheck" /></span>;
       case 'error':
-        return <span className="text-xl">❌</span>;
+        return <span className="text-xl"><InterfaceIcon name="circleX" /></span>;
       default:
         return null;
     }
@@ -137,14 +138,14 @@ const AdminDataMigrationPage: React.FC = () => {
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Selecionar Arquivo de Dados</h2>
 
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <span className="text-5xl text-gray-400 block mb-4">📄</span>
+            <span className="text-5xl text-gray-400 block mb-4"><InterfaceIcon name="fileText" /></span>
 
             <label htmlFor="file-upload" className="cursor-pointer">
               <span
                 className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-white font-medium hover:opacity-90 transition-opacity"
                 style={{ backgroundColor: settings?.primaryColor || '#3B82F6' }}
               >
-                ☁️ Selecionar Arquivo JSON
+                <InterfaceIcon name="cloudUpload" /> Selecionar Arquivo JSON
               </span>
               <input
                 id="file-upload"
@@ -165,7 +166,7 @@ const AdminDataMigrationPage: React.FC = () => {
 
           {isValidating && (
             <div className="mt-4 flex items-center justify-center text-blue-600">
-              <span className="text-xl mr-2 animate-spin">🔄</span>
+              <span className="text-xl mr-2 animate-spin"><InterfaceIcon name="refreshCw" /></span>
               Validando arquivo...
             </div>
           )}
@@ -175,9 +176,9 @@ const AdminDataMigrationPage: React.FC = () => {
             <div className={`mt-4 p-4 rounded-lg ${validationResult.valid ? 'bg-green-50' : 'bg-red-50'}`}>
               <div className="flex items-start">
                 {validationResult.valid ? (
-                  <span className="text-xl mr-2">✅</span>
+                  <span className="text-xl mr-2"><InterfaceIcon name="circleCheck" /></span>
                 ) : (
-                  <span className="text-xl mr-2">❌</span>
+                  <span className="text-xl mr-2"><InterfaceIcon name="circleX" /></span>
                 )}
                 <div className="flex-1">
                   <h3 className={`font-medium ${validationResult.valid ? 'text-green-800' : 'text-red-800'}`}>
@@ -200,7 +201,7 @@ const AdminDataMigrationPage: React.FC = () => {
           {previewData && (
             <div className="mt-6 bg-blue-50 rounded-lg p-4">
               <h3 className="font-medium text-blue-900 mb-3 flex items-center">
-                <span className="text-xl mr-2">⚠️</span>
+                <span className="text-xl mr-2"><InterfaceIcon name="triangleAlert" /></span>
                 Dados Encontrados no Arquivo
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -229,7 +230,7 @@ const AdminDataMigrationPage: React.FC = () => {
                 className="w-full py-3 px-4 border border-transparent rounded-md shadow-sm text-white font-medium hover:opacity-90 transition-opacity"
                 style={{ backgroundColor: settings?.primaryColor || '#3B82F6' }}
               >
-                ☁️ Iniciar Migração
+                <InterfaceIcon name="cloudUpload" /> Iniciar Migração
               </button>
             </div>
           )}
@@ -294,7 +295,7 @@ const AdminDataMigrationPage: React.FC = () => {
         {migrationResult && (
           <div className="bg-white rounded-lg shadow p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-              <span className="text-2xl mr-2">✅</span>
+              <span className="text-2xl mr-2"><InterfaceIcon name="circleCheck" /></span>
               Migração Concluída
             </h2>
 

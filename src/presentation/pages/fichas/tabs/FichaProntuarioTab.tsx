@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
 import React from 'react';
 import { generateProntuarioPDF, generateProntuarioWord } from '../../../utils/prontuarioExport';
 import { formatDateTimeBR } from '../../../../utils/dateUtils';
@@ -41,13 +42,13 @@ export const FichaProntuarioTab: React.FC<FichaTabProps> = (props) => {
                   onClick={() => generateProntuarioPDF(ficha)}
                   className="px-3 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm flex items-center gap-1"
                 >
-                  <span>📄</span> Baixar PDF
+                  <span><InterfaceIcon name="fileText" /></span> Baixar PDF
                 </button>
                 <button
                   onClick={() => generateProntuarioWord(ficha)}
                   className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm flex items-center gap-1"
                 >
-                  <span>📝</span> Baixar Word
+                  <span><InterfaceIcon name="filePenLine" /></span> Baixar Word
                 </button>
               </div>
 

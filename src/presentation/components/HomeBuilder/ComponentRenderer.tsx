@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Presentation Component - Component Renderer
 // Renders different types of home page components
 
@@ -292,7 +293,7 @@ const PrayerRequestForm: React.FC<{ settings: any; isEditMode: boolean }> = ({ s
             padding: '32px'
           }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '4rem', marginBottom: '16px' }}>✅</div>
+              <div style={{ fontSize: '4rem', marginBottom: '16px' }}><InterfaceIcon name="circleCheck" /></div>
               <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#059669', marginBottom: '16px' }}>Pedido Enviado!</h3>
               <p style={{ color: '#374151', marginBottom: '24px' }}>{message}</p>
               <button
@@ -331,7 +332,7 @@ const PrayerRequestForm: React.FC<{ settings: any; isEditMode: boolean }> = ({ s
           padding: '32px'
         }}>
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-            <div style={{ fontSize: '4rem', marginBottom: '16px' }}>🙏</div>
+            <div style={{ fontSize: '4rem', marginBottom: '16px' }}><InterfaceIcon name="handHeart" /></div>
             <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '16px' }}>Como podemos orar por você?</h3>
             <p style={{ color: '#6b7280' }}>Compartilhe seu pedido de oração conosco. Nossa equipe orará por você.</p>
           </div>
@@ -507,21 +508,21 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           className="p-2 text-blue-600 hover:bg-blue-50 rounded"
           title="Editar"
         >
-          ✏️
+          <InterfaceIcon name="pencil" />
         </button>
         <button
           onClick={() => onToggle?.(component.id)}
           className={`p-2 hover:bg-gray-50 rounded ${enabled ? 'text-green-600' : 'text-gray-400'}`}
           title={enabled ? 'Ocultar' : 'Mostrar'}
         >
-          {enabled ? '👁️' : '🙈'}
+          {enabled ? <><InterfaceIcon name="eye" /></> : <><InterfaceIcon name="eyeOff" /></>}
         </button>
         <button
           onClick={() => onDelete?.(component.id)}
           className="p-2 text-red-600 hover:bg-red-50 rounded"
           title="Excluir"
         >
-          🗑️
+          <InterfaceIcon name="trash2" />
         </button>
       </div>
     );
@@ -787,7 +788,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text'
-                }}>👋</div>
+                }}><InterfaceIcon name="hand" /></div>
                 <h2 style={{
                   fontSize: '2.5rem',
                   fontWeight: 'bold',
@@ -828,7 +829,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     transition: 'all 0.3s',
                     boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
                   }}>
-                    📖 Conheça Nossa História
+                    <InterfaceIcon name="bookOpen" /> Conheça Nossa História
                   </button>
                   <button style={{
                     backgroundColor: 'transparent',
@@ -841,7 +842,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     cursor: 'pointer',
                     transition: 'all 0.3s'
                   }}>
-                    🤝 Participe Conosco
+                    <InterfaceIcon name="handshake" /> Participe Conosco
                   </button>
                 </div>
               </div>
@@ -888,7 +889,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     border: isDarkMode ? '1px solid #4b5563' : '1px solid #e5e7eb',
                     transition: 'all 0.3s'
                   }}>
-                    <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>🕐</div>
+                    <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}><InterfaceIcon name="clock" /></div>
                     <h3 style={{ 
                       fontSize: '1.25rem', 
                       fontWeight: '600', 
@@ -1144,7 +1145,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: '1.5rem'
-                      }}>👤</div>
+                      }}><InterfaceIcon name="userRound" /></div>
                       <div>
                         <h4 style={{ 
                           fontWeight: '600',
@@ -1195,7 +1196,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   border: isDarkMode ? '1px solid #4b5563' : '1px solid #e5e7eb',
                   transition: 'all 0.3s'
                 }}>
-                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📍</div>
+                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}><InterfaceIcon name="mapPin" /></div>
                   <h3 style={{ 
                     fontWeight: '600', 
                     marginBottom: '12px',
@@ -1221,7 +1222,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   border: isDarkMode ? '1px solid #4b5563' : '1px solid #e5e7eb',
                   transition: 'all 0.3s'
                 }}>
-                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📞</div>
+                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}><InterfaceIcon name="phone" /></div>
                   <h3 style={{ 
                     fontWeight: '600', 
                     marginBottom: '12px',
@@ -1247,7 +1248,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   border: isDarkMode ? '1px solid #4b5563' : '1px solid #e5e7eb',
                   transition: 'all 0.3s'
                 }}>
-                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📧</div>
+                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}><InterfaceIcon name="mail" /></div>
                   <h3 style={{ 
                     fontWeight: '600', 
                     marginBottom: '12px',
@@ -1276,7 +1277,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                 border: isDarkMode ? '1px solid #4b5563' : '1px solid #e5e7eb',
                 transition: 'all 0.3s'
               }}>
-                <div style={{ fontSize: '3rem', marginBottom: '20px' }}>🕐</div>
+                <div style={{ fontSize: '3rem', marginBottom: '20px' }}><InterfaceIcon name="clock" /></div>
                 <h3 style={{ 
                   fontWeight: '600', 
                   marginBottom: '20px',
@@ -1423,7 +1424,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         marginBottom: '12px',
                         color: 'white',
                         textShadow: '0 2px 4px rgba(0,0,0,0.3)'
-                      }}>📸</div>
+                      }}><InterfaceIcon name="camera" /></div>
                       <h3 style={{ 
                         fontSize: '1.125rem', 
                         fontWeight: '600',
@@ -1491,7 +1492,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   transition: 'all 0.3s',
                   boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
                 }}>
-                  📱 Ver Todas as Fotos
+                  <InterfaceIcon name="smartphone" /> Ver Todas as Fotos
                 </button>
               </div>
             </div>
@@ -1533,7 +1534,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     fontSize: '2.5rem', 
                     marginBottom: '12px',
                     filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.1))'
-                  }}>📍</div>
+                  }}><InterfaceIcon name="mapPin" /></div>
                   <h3 style={{
                     fontSize: '1.4rem',
                     fontWeight: '700',
@@ -1611,7 +1612,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       e.currentTarget.style.boxShadow = '0 8px 25px rgba(25, 118, 210, 0.3)';
                     }}
                   >
-                    <span style={{ fontSize: '1.5rem' }}>🗺️</span>
+                    <span style={{ fontSize: '1.5rem' }}><InterfaceIcon name="map" /></span>
                     Ver no Google Maps
                   </a>
                   
@@ -1645,7 +1646,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       e.currentTarget.style.boxShadow = '0 8px 25px rgba(22, 163, 74, 0.3)';
                     }}
                   >
-                    <span style={{ fontSize: '1.5rem' }}>🧭</span>
+                    <span style={{ fontSize: '1.5rem' }}><InterfaceIcon name="compass" /></span>
                     Como Chegar
                   </a>
                 </div>
@@ -1664,7 +1665,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     textAlign: 'center',
                     color: isDarkMode ? '#f8fafc' : '#1e293b',
                     transition: 'color 0.3s'
-                  }}>📋 Informações Úteis</h4>
+                  }}><InterfaceIcon name="clipboardList" /> Informações Úteis</h4>
                   
                   <div style={{
                     display: 'grid',
@@ -1678,7 +1679,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       borderRadius: '12px',
                       border: isDarkMode ? '1px solid #4b5563' : '1px solid #e2e8f0'
                     }}>
-                      <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🚌</div>
+                      <div style={{ fontSize: '2rem', marginBottom: '8px' }}><InterfaceIcon name="bus" /></div>
                       <strong style={{ 
                         color: isDarkMode ? '#60a5fa' : '#1976d2',
                         display: 'block',
@@ -1698,7 +1699,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       borderRadius: '12px',
                       border: isDarkMode ? '1px solid #4b5563' : '1px solid #e2e8f0'
                     }}>
-                      <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🅿️</div>
+                      <div style={{ fontSize: '2rem', marginBottom: '8px' }}><InterfaceIcon name="squareParking" /></div>
                       <strong style={{ 
                         color: isDarkMode ? '#60a5fa' : '#1976d2',
                         display: 'block',
@@ -1777,7 +1778,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       marginBottom: '20px',
                       filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
                     }}>
-                      ▶️
+                      <InterfaceIcon name="play" />
                     </div>
                     <h3 style={{ 
                       fontSize: '1.5rem', 
@@ -1875,7 +1876,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         borderRadius: '12px',
                         transition: 'background-color 0.3s'
                       }}>
-                        {schedule.icon}
+                        <InterfaceIcon name={schedule.icon} />
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{
@@ -1939,7 +1940,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         color: isDarkMode ? '#9ca3af' : '#6b7280',
                         transition: 'color 0.3s'
                       }}>
-                        📍 Presencial e Online
+                        <InterfaceIcon name="mapPin" /> Presencial e Online
                       </span>
                       <span style={{ 
                         color: isDarkMode ? '#34d399' : '#059669',
@@ -1965,7 +1966,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                 border: isDarkMode ? '1px solid #4b5563' : '1px solid #e5e7eb',
                 transition: 'all 0.3s'
               }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>📋</div>
+                <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}><InterfaceIcon name="clipboardList" /></div>
                 <h3 style={{
                   fontSize: '1.5rem',
                   fontWeight: 'bold',
@@ -1994,7 +1995,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     <span style={{
                       color: isDarkMode ? '#60a5fa' : '#2563eb',
                       fontWeight: '600'
-                    }}>📺 Transmissão:</span>
+                    }}><InterfaceIcon name="tv" /> Transmissão:</span>
                     <p style={{
                       color: isDarkMode ? '#d1d5db' : '#6b7280',
                       fontSize: '0.875rem',
@@ -2005,7 +2006,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     <span style={{
                       color: isDarkMode ? '#60a5fa' : '#2563eb',
                       fontWeight: '600'
-                    }}>🎵 Louvor:</span>
+                    }}><InterfaceIcon name="music2" /> Louvor:</span>
                     <p style={{
                       color: isDarkMode ? '#d1d5db' : '#6b7280',
                       fontSize: '0.875rem',
@@ -2063,7 +2064,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       ? '0 4px 12px rgba(0, 0, 0, 0.3)' 
                       : '0 4px 12px rgba(0, 0, 0, 0.1)',
                     minWidth: 'fit-content'
-                  }}>📖</div>
+                  }}><InterfaceIcon name="bookOpen" /></div>
                   <div style={{ flex: 1, minWidth: '300px' }}>
                     <h3 style={{
                       fontSize: '2rem',
@@ -2092,7 +2093,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       fontWeight: '600',
                       marginBottom: '20px',
                       transition: 'color 0.3s'
-                    }}>📖 {settings.verseReference || 'Jeremias 29:11'}</p>
+                    }}><InterfaceIcon name="bookOpen" /> {settings.verseReference || 'Jeremias 29:11'}</p>
                     <p style={{
                       color: isDarkMode ? '#d1d5db' : '#4b5563',
                       lineHeight: '1.6',
@@ -2125,7 +2126,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         display: 'inline-block'
                       }}
                     >
-                      📚 Ver Mais Devocionais
+                      <InterfaceIcon name="libraryBig" /> Ver Mais Devocionais
                     </a>
                   ) : (
                     <span
@@ -2142,7 +2143,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         display: 'inline-block'
                       }}
                     >
-                      📚 Ver Mais Devocionais
+                      <InterfaceIcon name="libraryBig" /> Ver Mais Devocionais
                     </span>
                   )}
                 </div>
@@ -2195,7 +2196,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     fontSize: '5rem', 
                     marginBottom: '20px',
                     filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.1))'
-                  }}>💝</div>
+                  }}><InterfaceIcon name="heartHandshake" /></div>
                   <h3 style={{
                     fontSize: '2rem',
                     fontWeight: 'bold',
@@ -2237,7 +2238,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       border: isDarkMode ? '1px solid #374151' : '1px solid #e5e7eb',
                       transition: 'all 0.3s'
                     }}>
-                      <div style={{ fontSize: '3rem', marginBottom: '16px' }}>{method.icon}</div>
+                      <div style={{ fontSize: '3rem', marginBottom: '16px' }}><InterfaceIcon name={method.icon} /></div>
                       <h4 style={{
                         fontWeight: 'bold',
                         fontSize: '1.25rem',
@@ -2277,7 +2278,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     transition: 'all 0.3s',
                     boxShadow: '0 6px 16px rgba(5, 150, 105, 0.3)'
                   }}>
-                    💖 Contribuir Agora
+                    <InterfaceIcon name="heart" /> Contribuir Agora
                   </button>
                   <p style={{
                     fontSize: '0.875rem',
@@ -2285,7 +2286,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     marginTop: '16px',
                     transition: 'color 0.3s'
                   }}>
-                    🔒 Transação segura e protegida
+                    <InterfaceIcon name="lockKeyhole" /> Transação segura e protegida
                   </p>
                 </div>
               </div>
@@ -2394,7 +2395,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     margin: '0',
                     transition: 'color 0.3s'
                   }}>
-                    🔔 Ative as notificações para não perder nenhuma novidade!
+                    <InterfaceIcon name="bell" /> Ative as notificações para não perder nenhuma novidade!
                   </p>
                 </div>
               </div>
@@ -2447,7 +2448,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         WebkitTextFillColor: 'transparent',
                         backgroundClip: 'text',
                         filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))'
-                      }}>{stat.icon}</div>
+                      }}><InterfaceIcon name={stat.icon} /></div>
                       <div style={{
                         fontSize: '2.5rem',
                         fontWeight: 'bold',
@@ -2482,7 +2483,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     margin: '0',
                     transition: 'color 0.3s'
                   }}>
-                    ✨ "Cada número representa uma vida tocada pelo amor de Cristo"
+                    <InterfaceIcon name="sparkles" /> "Cada número representa uma vida tocada pelo amor de Cristo"
                   </p>
                 </div>
               </div>
@@ -2573,7 +2574,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                       ][i % 4]}`,
                       transition: 'all 0.3s'
                     }}>
-                      {member.icon}
+                      <InterfaceIcon name={member.icon} />
                     </div>
                     <h3 style={{
                       fontSize: '1.25rem',
@@ -2613,7 +2614,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                         fontWeight: '600',
                         transition: 'color 0.3s'
                       }}>
-                        🎯 {member.specialty}
+                        <InterfaceIcon name="target" /> {member.specialty}
                       </span>
                     </div>
                   </div>
@@ -2656,7 +2657,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   transition: 'all 0.3s',
                   boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
                 }}>
-                  🙏 Agendar Conversa
+                  <InterfaceIcon name="handHeart" /> Agendar Conversa
                 </button>
               </div>
             </div>
@@ -2701,7 +2702,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                   paddingBottom: '24px',
                   borderBottom: `1px solid ${isDarkMode ? '#4b5563' : '#e5e7eb'}`
                 }}>
-                  <div style={{ fontSize: '3rem', marginBottom: '16px' }}>❓</div>
+                  <div style={{ fontSize: '3rem', marginBottom: '16px' }}><InterfaceIcon name="circleHelp" /></div>
                   <p style={{
                     color: isDarkMode ? '#d1d5db' : '#6b7280',
                     fontSize: '1.125rem',
@@ -2771,7 +2772,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                             backgroundColor: isDarkMode ? '#1f2937' : '#f0f9ff',
                             padding: '8px',
                             borderRadius: '8px'
-                          }}>{faq.icon}</span>
+                          }}><InterfaceIcon name={faq.icon} /></span>
                           {faq.question}
                         </h3>
                       </div>
@@ -2812,7 +2813,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     transition: 'all 0.3s',
                     boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
                   }}>
-                    📞 Entre em Contato
+                    <InterfaceIcon name="phone" /> Entre em Contato
                   </button>
                 </div>
               </div>
@@ -2869,7 +2870,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
                     </button>
                   </div>
                   <p style={{ fontSize: '14px', marginTop: '12px', opacity: '0.75', color: 'inherit' }}>
-                    📧 Enviamos apenas conteúdo relevante. Sem spam.
+                    <InterfaceIcon name="mail" /> Enviamos apenas conteúdo relevante. Sem spam.
                   </p>
                 </div>
               </div>

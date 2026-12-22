@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Presentation Component - EventCard
 // Clean component for displaying event information
 
@@ -112,7 +113,7 @@ export const EventCard: React.FC<EventCardProps> = ({
             size="sm"
             variant={hasConfirmed ? 'secondary' : 'primary'}
           >
-            {hasConfirmed ? '✓ Confirmado' : 'Confirmar presença'}
+            {hasConfirmed ? <><InterfaceIcon name="check" /> Confirmado</> : 'Confirmar presença'}
           </LoadingButton>
         )}
       </div>

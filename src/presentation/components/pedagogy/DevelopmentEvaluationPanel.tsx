@@ -1,3 +1,4 @@
+import { LoadingState } from '../common/LoadingState';
 import React, { useEffect, useState } from 'react';
 import { ClassAttendanceRoll, PedagogyOrganization } from '@modules/pedagogy/domain/entities/Pedagogy';
 import { developmentEvaluationService, DevelopmentEvaluation, EvaluationInstrument } from '@modules/pedagogy/application/services/DevelopmentEvaluationService';
@@ -23,7 +24,7 @@ export default function DevelopmentEvaluationPanel(props: Props) {
     return () => { active = false; };
   }, [retry]);
   if (error) return <div role="alert"><p className="text-red-700">{error}</p><button className="underline" onClick={() => setRetry(value => value + 1)}>Tentar novamente</button></div>;
-  if (!instrument) return <p role="status">Carregando instrumento de avaliação...</p>;
+  if (!instrument) return <LoadingState label="Carregando instrumento de avaliação..." />;
   return <div className="space-y-8">
     {props.mode === 'evaluation' ? <>
       <EvaluationForm key={`${organization}-form`} organization={organization} rolls={props.rolls} educatorName={props.educatorName} instrument={instrument} onSaved={setSaved} />

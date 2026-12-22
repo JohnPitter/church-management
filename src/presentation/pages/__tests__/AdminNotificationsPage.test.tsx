@@ -467,7 +467,7 @@ describe('AdminNotificationsPage', () => {
         expect(screen.getByText('Criar Nova Notificação')).toBeInTheDocument();
       });
 
-      const overlay = document.querySelector('.fixed.inset-0.bg-gray-500');
+      const overlay = document.querySelector('.fixed.inset-0.dialog-shade');
       if (overlay) {
         fireEvent.click(overlay);
       }

@@ -16,39 +16,69 @@ service firebase.storage {
     }
 
     function hasRole(role) {
-      return isAuthenticated() && userDoc().role == role;
+      return isApproved() && userDoc().role == role;
     }
 
     function isStaff() {
       return hasRole('admin') || hasRole('secretary');
     }
 
+    function matchesPermission(entries, index, moduleId, actions) {
+      return entries.size() > index && entries[index].module == moduleId
+        && entries[index].actions.hasAny(actions);
+    }
+
+    function includesPermission(entries, moduleId, actions) {
+      return entries.size() > 0 && (
+        (entries.size() > 0 && (matchesPermission(entries, 0, moduleId, actions) ||
+              matchesPermission(entries, 1, moduleId, actions) ||
+              matchesPermission(entries, 2, moduleId, actions) ||
+              matchesPermission(entries, 3, moduleId, actions)))
+        || (entries.size() > 4 && (matchesPermission(entries, 4, moduleId, actions) ||
+              matchesPermission(entries, 5, moduleId, actions) ||
+              matchesPermission(entries, 6, moduleId, actions) ||
+              matchesPermission(entries, 7, moduleId, actions)))
+        || (entries.size() > 8 && (matchesPermission(entries, 8, moduleId, actions) ||
+              matchesPermission(entries, 9, moduleId, actions) ||
+              matchesPermission(entries, 10, moduleId, actions) ||
+              matchesPermission(entries, 11, moduleId, actions)))
+        || (entries.size() > 12 && (matchesPermission(entries, 12, moduleId, actions) ||
+              matchesPermission(entries, 13, moduleId, actions) ||
+              matchesPermission(entries, 14, moduleId, actions) ||
+              matchesPermission(entries, 15, moduleId, actions)))
+        || (entries.size() > 16 && (matchesPermission(entries, 16, moduleId, actions) ||
+              matchesPermission(entries, 17, moduleId, actions) ||
+              matchesPermission(entries, 18, moduleId, actions) ||
+              matchesPermission(entries, 19, moduleId, actions)))
+        || (entries.size() > 20 && (matchesPermission(entries, 20, moduleId, actions) ||
+              matchesPermission(entries, 21, moduleId, actions) ||
+              matchesPermission(entries, 22, moduleId, actions) ||
+              matchesPermission(entries, 23, moduleId, actions)))
+        || (entries.size() > 24 && (matchesPermission(entries, 24, moduleId, actions) ||
+              matchesPermission(entries, 25, moduleId, actions) ||
+              matchesPermission(entries, 26, moduleId, actions) ||
+              matchesPermission(entries, 27, moduleId, actions)))
+        || (entries.size() > 28 && (matchesPermission(entries, 28, moduleId, actions) ||
+              matchesPermission(entries, 29, moduleId, actions) ||
+              matchesPermission(entries, 30, moduleId, actions) ||
+              matchesPermission(entries, 31, moduleId, actions)))
+        || (entries.size() > 32 && (matchesPermission(entries, 32, moduleId, actions) ||
+              matchesPermission(entries, 33, moduleId, actions) ||
+              matchesPermission(entries, 34, moduleId, actions) ||
+              matchesPermission(entries, 35, moduleId, actions)))
+        || (entries.size() > 36 && (matchesPermission(entries, 36, moduleId, actions) ||
+              matchesPermission(entries, 37, moduleId, actions) ||
+              matchesPermission(entries, 38, moduleId, actions) ||
+              matchesPermission(entries, 39, moduleId, actions)))
+      );
+    }
+
     function hasGrantedModule(moduleId) {
+      let overrides = userDoc().get('customPermissions', {});
+      let actions = request.method in ['get', 'list'] ? ['view'] : [request.method];
       return isApproved()
-        && 'customPermissions' in userDoc()
-        && 'granted' in userDoc().customPermissions
-        && (
-          (userDoc().customPermissions.granted.size() > 0
-            && userDoc().customPermissions.granted[0].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 1
-            && userDoc().customPermissions.granted[1].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 2
-            && userDoc().customPermissions.granted[2].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 3
-            && userDoc().customPermissions.granted[3].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 4
-            && userDoc().customPermissions.granted[4].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 5
-            && userDoc().customPermissions.granted[5].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 6
-            && userDoc().customPermissions.granted[6].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 7
-            && userDoc().customPermissions.granted[7].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 8
-            && userDoc().customPermissions.granted[8].module == moduleId)
-          || (userDoc().customPermissions.granted.size() > 9
-            && userDoc().customPermissions.granted[9].module == moduleId)
-        );
+        && includesPermission(overrides.get('granted', []), moduleId, actions)
+        && !includesPermission(overrides.get('revoked', []), moduleId, actions);
     }
 
     function isImageOrPdf() {
@@ -117,6 +147,16 @@ service firebase.storage {
     match /devotional-media/{allPaths=**} {
       allow read: if true;
       allow write: if isApproved() && (isStaff() || hasGrantedModule('devotionals')) && isMedia();
+    }
+
+    match /church/{fileName} {
+      allow read: if true;
+      allow create, update: if hasRole('admin') && isImage();
+    }
+
+    match /ong/{fileName} {
+      allow read: if true;
+      allow create, update: if (hasRole('admin') || hasGrantedModule('ong')) && isImage();
     }
 
     match /{allPaths=**} {

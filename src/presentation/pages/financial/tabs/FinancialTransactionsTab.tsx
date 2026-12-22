@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
+import { Plus } from 'lucide-react';
+import { LoadingState } from '../../../components/common/LoadingState';
 import React from 'react';
 import {
   TransactionType,
@@ -116,38 +119,38 @@ export const FinancialTransactionsTab: React.FC<FinancialTabProps> = (props) => 
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table role="table" className="managed-table managed-table-stacked w-full">
                 <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <tr role="row">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Data
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Tipo
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Descrição
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Categoria
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Valor
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Ações
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                 {transactions.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center">
+                  <tr role="row">
+                    <td role="cell" colSpan={7} className="px-6 py-12 text-center">
                       <div className="text-gray-500">
-                        <div className="text-4xl mb-4">💳</div>
+                        <div className="text-4xl mb-4"><InterfaceIcon name="creditCard" /></div>
                         <h4 className="text-lg font-medium text-gray-900 mb-2">Nenhuma Transação Encontrada</h4>
                         <p className="text-sm text-gray-500 mb-4">
                           Comece registrando receitas e despesas da igreja.
@@ -156,7 +159,7 @@ export const FinancialTransactionsTab: React.FC<FinancialTabProps> = (props) => 
                           onClick={() => setShowCreateModal(true)}
                           className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                         >
-                          <span className="mr-2">➕</span>
+                          <span className="mr-2"><Plus size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                           Criar Primeira Transação
                         </button>
                       </div>
@@ -164,20 +167,20 @@ export const FinancialTransactionsTab: React.FC<FinancialTabProps> = (props) => 
                   </tr>
                 ) : (
                   transactions.map((transaction) => (
-                    <tr key={transaction.id}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <tr role="row" key={transaction.id}>
+                      <td data-label="Data" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatDate(transaction.date, 'dd/MM/yyyy')}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <span className="mr-2">{getTypeIcon(transaction.type)}</span>
+                          <span className="mr-2"><InterfaceIcon name={getTypeIcon(transaction.type)} /></span>
                           <span className={`text-sm font-medium ${getTypeColor(transaction.type)}`}>
                             {transaction.type === TransactionType.INCOME ? 'Receita' : 
                              transaction.type === TransactionType.EXPENSE ? 'Despesa' : 'Transferência'}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
+                      <td data-label="Descrição" role="cell" className="px-6 py-4 text-sm text-gray-900">
                         <div>
                           <div className="font-medium">{transaction.description}</div>
                           {transaction.notes && (
@@ -185,7 +188,7 @@ export const FinancialTransactionsTab: React.FC<FinancialTabProps> = (props) => 
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Categoria" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div 
                             className="w-3 h-3 rounded-full mr-2"
@@ -194,18 +197,18 @@ export const FinancialTransactionsTab: React.FC<FinancialTabProps> = (props) => 
                           <span className="text-sm text-gray-900">{transaction.category.name}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <td data-label="Valor" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <span className={getTypeColor(transaction.type)}>
                           {transaction.type === TransactionType.EXPENSE ? '-' : '+'}
                           {FinancialEntity.formatCurrency(transaction.amount)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(transaction.status)}`}>
                           {getStatusText(transaction.status)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         {(canUpdate || canManage) && (
                           <button
                             onClick={() => handleEditTransaction(transaction)}
@@ -247,7 +250,7 @@ export const FinancialTransactionsTab: React.FC<FinancialTabProps> = (props) => 
             {/* Loading overlay for page changes */}
             {loadingTransactions && !loading && (
               <div className="px-6 py-3 text-center text-sm text-gray-500">
-                Carregando transações...
+                <LoadingState label="Carregando transações..." variant="inline" />
               </div>
             )}
           </div>

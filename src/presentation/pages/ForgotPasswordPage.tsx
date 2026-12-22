@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { AuthPageShell, useBranding } from '../components/AuthPageShell';
+import { AuthPageShell } from '../components/AuthPageShell';
 
 export const ForgotPasswordPage: React.FC = () => {
   const location = useLocation();
@@ -14,7 +14,6 @@ export const ForgotPasswordPage: React.FC = () => {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const { sendPasswordReset } = useAuth();
-  const { primaryColor } = useBranding();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,8 +66,7 @@ export const ForgotPasswordPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            style={{ backgroundColor: primaryColor }}
-            className="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="screen-primary w-full"
           >
             {loading ? 'Enviando...' : 'Enviar link de redefinição'}
           </button>
@@ -76,7 +74,7 @@ export const ForgotPasswordPage: React.FC = () => {
       )}
 
       <div className="mt-6 text-center text-sm">
-        <Link to="/login" className="font-medium hover:underline" style={{ color: primaryColor }}>
+        <Link to="/login" className="font-medium text-teal-800 hover:underline">
           Voltar para o login
         </Link>
       </div>

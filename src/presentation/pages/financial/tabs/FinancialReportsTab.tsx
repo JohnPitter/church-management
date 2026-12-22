@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
 import React from 'react';
 import {
   FinancialEntity
@@ -7,6 +8,12 @@ import { CategoryPieChart } from '../../../components/charts/CategoryPieChart';
 import { MonthlyComparisonChart } from '../../../components/charts/MonthlyComparisonChart';
 import { DonationDonutChart } from '../../../components/charts/DonationDonutChart';
 import type { FinancialTabProps } from './types';
+const reportIcons = {
+  positive: <span className="text-emerald-700"><InterfaceIcon name="circleCheck" /></span>,
+  warning: <span className="text-amber-700"><InterfaceIcon name="triangleAlert" /></span>,
+  negative: <span className="text-red-700"><InterfaceIcon name="circleX" /></span>
+};
+
 export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
   const {
     summary,
@@ -103,19 +110,19 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
                     onClick={() => handleExportData('xlsx')}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    📊 Excel
+                    <InterfaceIcon name="chartNoAxesCombined" /> Excel
                   </button>
                   <button
                     onClick={() => handleExportData('json')}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    📋 JSON
+                    <InterfaceIcon name="clipboardList" /> JSON
                   </button>
                   <button
                     onClick={() => window.print()}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    🖨️ Imprimir
+                    <InterfaceIcon name="printer" /> Imprimir
                   </button>
                 </div>
               </div>
@@ -160,7 +167,7 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
                   <div className={`text-xs mt-1 ${
                     summary && summary.netIncome >= 0 ? 'text-blue-600' : 'text-orange-600'
                   }`}>
-                    {summary && summary.netIncome >= 0 ? '✓ Positivo' : '⚠ Negativo'}
+                    {summary && summary.netIncome >= 0 ? <><InterfaceIcon name="circleCheck" /> Positivo</> : <><InterfaceIcon name="triangleAlert" /> Negativo</>}
                   </div>
                 </div>
                 
@@ -182,7 +189,7 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
             <div className="space-y-8">
               {/* Trend Analysis */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">📈 Análise de Tendências</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="trendingUp" /> Análise de Tendências</h3>
                 <IncomeExpenseChart
                   data={chartData.incomeExpenseTrend}
                   period={chartData.trendPeriod}
@@ -191,13 +198,13 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
 
               {/* Monthly Performance */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">📊 Performance Mensal Comparativa</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="chartNoAxesCombined" /> Performance Mensal Comparativa</h3>
                 <MonthlyComparisonChart data={chartData.monthlyComparison} />
               </div>
 
               {/* Category Deep Dive */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">🏷️ Análise Detalhada por Categoria</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="tags" /> Análise Detalhada por Categoria</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <CategoryPieChart 
                     data={chartData.incomeCategories}
@@ -215,14 +222,14 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
               {/* Donations Analysis */}
               {chartData.donationData.length > 0 && (
                 <div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-4">🎁 Análise de Doações e Contribuições</h3>
+                  <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="gift" /> Análise de Doações e Contribuições</h3>
                   <DonationDonutChart data={chartData.donationData} />
                 </div>
               )}
 
               {/* Detailed Category Breakdown */}
               <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">📋 Breakdown Detalhado por Categoria</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="clipboardList" /> Breakdown Detalhado por Categoria</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Income Categories Table */}
                   <div className="bg-white shadow rounded-lg">
@@ -294,11 +301,11 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
 
               {/* Financial Health Score */}
               <div className="bg-white shadow rounded-lg p-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">💡 Indicadores de Saúde Financeira</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4"><InterfaceIcon name="lightbulb" /> Indicadores de Saúde Financeira</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="text-center">
                     <div className="text-3xl mb-2">
-                      {summary && summary.netIncome >= 0 ? '🟢' : '🔴'}
+                      {summary && summary.netIncome >= 0 ? reportIcons.positive : reportIcons.negative}
                     </div>
                     <h4 className="font-medium text-gray-900">Situação Geral</h4>
                     <p className="text-sm text-gray-600">
@@ -311,8 +318,8 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
 
                   <div className="text-center">
                     <div className="text-3xl mb-2">
-                      {summary && (summary.totalExpenses / (summary.totalIncome || 1)) < 0.8 ? '🟢' : 
-                       summary && (summary.totalExpenses / (summary.totalIncome || 1)) < 1 ? '🟡' : '🔴'}
+                      {summary && (summary.totalExpenses / (summary.totalIncome || 1)) < 0.8 ? reportIcons.positive :
+                       summary && (summary.totalExpenses / (summary.totalIncome || 1)) < 1 ? reportIcons.warning : reportIcons.negative}
                     </div>
                     <h4 className="font-medium text-gray-900">Controle de Gastos</h4>
                     <p className="text-sm text-gray-600">
@@ -325,8 +332,8 @@ export const FinancialReportsTab: React.FC<FinancialTabProps> = (props) => {
 
                   <div className="text-center">
                     <div className="text-3xl mb-2">
-                      {chartData.memberFidelity.percentage >= 50 ? '🟢' :
-                       chartData.memberFidelity.percentage >= 25 ? '🟡' : '🔴'}
+                      {chartData.memberFidelity.percentage >= 50 ? reportIcons.positive :
+                       chartData.memberFidelity.percentage >= 25 ? reportIcons.warning : reportIcons.negative}
                     </div>
                     <h4 className="font-medium text-gray-900">Fidelidade dos Membros</h4>
                     <p className="text-sm text-gray-600">

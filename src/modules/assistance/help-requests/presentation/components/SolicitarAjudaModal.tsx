@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../../../../../presentation/components/common/InterfaceIcon';
+import { LoadingState } from '../../../../../presentation/components/common/LoadingState';
 // Presentation Component - Solicitar Ajuda Modal
 // Modal for professionals to request help from other professionals
 
@@ -183,8 +185,8 @@ export const SolicitarAjudaModal: React.FC<SolicitarAjudaModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white mb-10">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white mb-10">
         {/* Header */}
         <div className="flex justify-between items-center pb-3 border-b">
           <div>
@@ -198,14 +200,12 @@ export const SolicitarAjudaModal: React.FC<SolicitarAjudaModalProps> = ({
               Peça auxílio de um colega especializado para este caso
             </p>
           </div>
-          <button
+          <button aria-label="Fechar" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-500"
+            className="text-gray-400 hover:text-gray-500 dialog-close"
             disabled={loading}
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
@@ -253,7 +253,7 @@ export const SolicitarAjudaModal: React.FC<SolicitarAjudaModalProps> = ({
               </label>
               {loadingProfissionais ? (
                 <div className="text-center py-4 text-gray-500">
-                  Carregando profissionais...
+                  <LoadingState label="Carregando profissionais..." variant="inline" />
                 </div>
               ) : profissionaisDisponiveis.length === 0 && especialidade ? (
                 <div className="text-center py-4 text-gray-500 bg-gray-50 rounded-md">

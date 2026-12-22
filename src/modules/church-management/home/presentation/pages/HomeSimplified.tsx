@@ -1,3 +1,4 @@
+import { LoadingState } from '../../../../../presentation/components/common/LoadingState';
 // Presentation Page - Home (Simplified with 3 Ready Layouts)
 // Loads settings and renders appropriate layout
 
@@ -19,19 +20,10 @@ import { BibleVerse, getVerseOfTheDay } from 'data/verses';
 const HomeSimplified: React.FC = () => {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
-  const [currentTime, setCurrentTime] = useState(new Date());
   const [verseOfDay, setVerseOfDay] = useState<BibleVerse>(getVerseOfTheDay());
   const [homeSettings, setHomeSettings] = useState<HomeSettings | null>(null);
 
   const homeSettingsService = new HomeSettingsService();
-
-  // Update time every second
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Update verse at midnight
   useEffect(() => {
@@ -74,18 +66,11 @@ const HomeSimplified: React.FC = () => {
     }
   }, [currentUser, navigate]);
 
-  if (!homeSettings) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-600">
-        Carregando...
-      </div>
-    );
-  }
+  if (!homeSettings) return <LoadingState variant="page" label="Carregando a página inicial…" />;
 
   // Render appropriate layout based on settings
   const layoutProps = {
     sections: homeSettings.sections,
-    currentTime,
     verseOfDay
   };
 

@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { AuthPageShell, useBranding } from '../components/AuthPageShell';
+import { AuthPageShell } from '../components/AuthPageShell';
 
 type Status = 'verifying' | 'ready' | 'invalid' | 'success';
 
@@ -13,7 +13,6 @@ export const ResetPasswordPage: React.FC = () => {
   const mode = searchParams.get('mode');
   const oobCode = searchParams.get('oobCode');
   const { verifyResetCode, confirmPasswordReset } = useAuth();
-  const { primaryColor } = useBranding();
 
   const hasValidParams = mode === 'resetPassword' && !!oobCode;
   const [status, setStatus] = useState<Status>(hasValidParams ? 'verifying' : 'invalid');
@@ -71,7 +70,7 @@ export const ResetPasswordPage: React.FC = () => {
     }
   };
 
-  const primaryButton = 'w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const primaryButton = 'screen-primary w-full';
   const inputClass = 'mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 sm:text-sm';
 
   if (status === 'verifying') {
@@ -89,12 +88,12 @@ export const ResetPasswordPage: React.FC = () => {
           <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
             {error || 'Este link de redefinição é inválido ou expirou. Solicite um novo link.'}
           </div>
-          <Link to="/esqueci-senha" className={primaryButton} style={{ backgroundColor: primaryColor }}>
+          <Link to="/esqueci-senha" className={primaryButton}>
             Solicitar novo link
           </Link>
         </div>
         <div className="mt-6 text-center text-sm">
-          <Link to="/login" className="font-medium hover:underline" style={{ color: primaryColor }}>
+          <Link to="/login" className="font-medium text-teal-800 hover:underline">
             Voltar para o login
           </Link>
         </div>
@@ -109,7 +108,7 @@ export const ResetPasswordPage: React.FC = () => {
           <div role="status" className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded">
             Sua senha foi alterada com sucesso. Agora você já pode entrar com a nova senha.
           </div>
-          <Link to="/login" className={primaryButton} style={{ backgroundColor: primaryColor }}>
+          <Link to="/login" className={primaryButton}>
             Ir para o login
           </Link>
         </div>
@@ -151,7 +150,7 @@ export const ResetPasswordPage: React.FC = () => {
             placeholder="Repita a nova senha"
           />
         </div>
-        <button type="submit" disabled={submitting} className={primaryButton} style={{ backgroundColor: primaryColor }}>
+        <button type="submit" disabled={submitting} className={primaryButton}>
           {submitting ? 'Salvando...' : 'Redefinir senha'}
         </button>
       </form>

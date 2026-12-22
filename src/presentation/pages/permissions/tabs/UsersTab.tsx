@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../../../components/common/InterfaceIcon';
 import React from 'react';
 import { permissionService } from '@modules/user-management/permissions/application/services/PermissionService';
 import {
@@ -134,15 +135,15 @@ export const UsersTab: React.FC<UsersTabProps> = ({
               </svg>
               <div className="ml-3">
                 <p className="text-sm text-yellow-700">
-                  <strong>Legenda:</strong> ✅ Concedido (override) | ❌ Revogado (override) | ⬜
+                  <strong>Legenda:</strong> <InterfaceIcon name="circleCheck" /> Concedido (override) | <InterfaceIcon name="circleX" /> Revogado (override) | <InterfaceIcon name="square" />
                   Padrão da função
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
+          <div className="overflow-x-auto data-table-region" role="region" tabIndex={0} aria-label="Permissões do usuário por módulo">
+            <table className="managed-table min-w-full">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -163,7 +164,7 @@ export const UsersTab: React.FC<UsersTabProps> = ({
                   <tr key={module} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                       <div className="flex items-center">
-                        <span className="mr-2 text-base">{getModuleIcon(module)}</span>
+                        <span className="mr-2 text-base"><InterfaceIcon name={getModuleIcon(module)} /></span>
                         {PermissionManager.getModuleLabel(module)}
                       </div>
                     </td>
@@ -182,7 +183,7 @@ export const UsersTab: React.FC<UsersTabProps> = ({
                               }`}
                               title="Conceder"
                             >
-                              ✅
+                              <InterfaceIcon name="circleCheck" />
                             </button>
                             <button
                               onClick={() => onToggle(selectedUserId, module, action, 'revoke')}
@@ -193,7 +194,7 @@ export const UsersTab: React.FC<UsersTabProps> = ({
                               }`}
                               title="Revogar"
                             >
-                              ❌
+                              <InterfaceIcon name="circleX" />
                             </button>
                             <span
                               className={`p-1 rounded ${
@@ -202,7 +203,7 @@ export const UsersTab: React.FC<UsersTabProps> = ({
                                   : 'bg-gray-100 text-gray-400'
                               }`}
                             >
-                              ⬜
+                              <InterfaceIcon name="square" />
                             </span>
                           </div>
                         </td>

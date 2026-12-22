@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AssistanceReports from '../AssistanceReports';
 
@@ -47,7 +47,7 @@ const card = (label: string) => screen.getByText(label).parentElement as HTMLEle
 describe('AssistanceReports', () => {
   it('lista todos os status de agendamento, inclusive os zerados', async () => {
     render(<AssistanceReports />);
-    await waitFor(() => expect(screen.getByText('Status dos Agendamentos')).toBeInTheDocument());
+    await screen.findByText('Status dos Agendamentos');
 
     for (const label of ['Agendado', 'Confirmado', 'Em Andamento', 'Concluído', 'Cancelado', 'Remarcado', 'Paciente Faltou']) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
@@ -57,7 +57,7 @@ describe('AssistanceReports', () => {
 
   it('mostra fichas e sessões (realizadas / paciente faltou) e filtra por tipo de assistência', async () => {
     render(<AssistanceReports />);
-    await waitFor(() => expect(screen.getByText('Acompanhamento (fichas e sessões)')).toBeInTheDocument());
+    await screen.findByText('Acompanhamento (fichas e sessões)');
 
     expect(within(card('Sessões realizadas')).getByText('3')).toBeInTheDocument();
     expect(within(card('Paciente faltou')).getByText('1')).toBeInTheDocument();

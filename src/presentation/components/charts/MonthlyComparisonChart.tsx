@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../common/InterfaceIcon';
 // Financial Chart Component - Monthly Comparison Bar Chart
 // Displays bar chart comparing income, expenses, and net income by month
 
@@ -135,8 +136,8 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
               : 0;
             
             if (dataIndex > 0) {
-              const trend = percentageChange >= 0 ? '↗️' : '↘️';
-              return `${trend} ${Math.abs(percentageChange).toFixed(1)}% vs mês anterior`;
+              const trend = percentageChange >= 0 ? '+' : '−';
+              return `${trend}${Math.abs(percentageChange).toFixed(1)}% vs mês anterior`;
             }
             
             return '';
@@ -195,7 +196,7 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
     return (
       <div className={`bg-white rounded-lg shadow p-6 ${className}`}>
         <div className="flex flex-col items-center justify-center h-80">
-          <div className="text-4xl mb-4">📊</div>
+          <div className="text-4xl mb-4"><InterfaceIcon name="chartNoAxesCombined" /></div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">Comparação Mensal</h3>
           <p className="text-sm text-gray-500 text-center">
             Dados insuficientes para gerar o gráfico de comparação mensal.

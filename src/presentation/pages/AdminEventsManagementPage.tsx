@@ -1,3 +1,6 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Trash2, Plus, Pencil } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Events Management
 // Administrative interface for managing events and confirmations
 
@@ -533,7 +536,7 @@ export const AdminEventsManagementPage: React.FC = () => {
                         onClick={handleCreateEvent}
                         className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700"
                       >
-                        ➕ Novo Evento
+                        <Plus size={17} className="inline-block align-middle" aria-hidden="true" /> Novo Evento
                       </button>
         </>
       }
@@ -586,7 +589,7 @@ export const AdminEventsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0 p-3 bg-blue-100 rounded-lg">
-                <span className="text-2xl">📅</span>
+                <span className="text-2xl"><InterfaceIcon name="calendarDays" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Agendados</p>
@@ -600,7 +603,7 @@ export const AdminEventsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0 p-3 bg-green-100 rounded-lg">
-                <span className="text-2xl">⏰</span>
+                <span className="text-2xl"><InterfaceIcon name="alarmClock" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Hoje</p>
@@ -614,7 +617,7 @@ export const AdminEventsManagementPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0 p-3 bg-purple-100 rounded-lg">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl"><InterfaceIcon name="circleCheck" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Finalizados</p>
@@ -636,30 +639,30 @@ export const AdminEventsManagementPage: React.FC = () => {
           </div>
           
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-1/4">
+                <tr role="row">
+                  <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-1/4">
                     Evento
                   </th>
-                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-64">
+                  <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-64">
                     Status
                   </th>
-                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-28">
+                  <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-28">
                     Data
                   </th>
-                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-40">
+                  <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase w-40">
                     Local
                   </th>
-                  <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase w-32">
+                  <th scope="col" className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase w-32">
                     Ações
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {paginatedItems.map((event) => (
-                  <tr key={event.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-3">
+                  <tr role="row" key={event.id} className="hover:bg-gray-50">
+                    <td data-label="Evento" role="cell" className="px-3 py-3">
                       <div className="flex items-center gap-2">
                         <div
                           className="h-8 w-1 rounded flex-shrink-0"
@@ -669,11 +672,11 @@ export const AdminEventsManagementPage: React.FC = () => {
                           <div className="text-sm font-medium text-gray-900 truncate">{event.title}</div>
                           <div className="text-xs text-gray-500">{event.category.name}</div>
                         </div>
-                        {!event.isPublic && <span className="text-xs">🔒</span>}
-                        {isEventToday(event.date) && <span className="text-xs">📅</span>}
+                        {!event.isPublic && <span className="text-xs"><InterfaceIcon name="lockKeyhole" /></span>}
+                        {isEventToday(event.date) && <span className="text-xs"><InterfaceIcon name="calendarDays" /></span>}
                       </div>
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-label="Status" role="cell" className="px-3 py-3">
                       <select
                         value={event.status}
                         onChange={(e) => handleStatusChange(event.id, e.target.value)}
@@ -687,21 +690,21 @@ export const AdminEventsManagementPage: React.FC = () => {
                         ))}
                       </select>
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-900">
+                    <td data-label="Data" role="cell" className="px-3 py-3 text-xs text-gray-900">
                       <div>{format(event.date, "dd/MM/yy")}</div>
                       <div className="text-gray-500">{event.time}</div>
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500 truncate max-w-[160px]" title={event.location}>
+                    <td data-label="Local" role="cell" className="px-3 py-3 text-xs text-gray-500 truncate max-w-[160px]" title={event.location}>
                       {event.location}
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-label="Ações" role="cell" className="px-3 py-3">
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           onClick={() => handleEditEvent(event)}
                           className="p-2 text-white bg-indigo-500 hover:bg-indigo-600 rounded-md shadow-sm transition-all hover:scale-105"
                           title="Editar evento"
                         >
-                          <span className="text-base">✏️</span>
+                          <span className="text-base"><Pencil size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                         </button>
                         {event.requiresConfirmation && (
                           <button
@@ -710,7 +713,7 @@ export const AdminEventsManagementPage: React.FC = () => {
                             className="p-2 text-white bg-blue-500 hover:bg-blue-600 rounded-md shadow-sm transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
                             title="Ver confirmações"
                           >
-                            <span className="text-base">👥</span>
+                            <span className="text-base"><InterfaceIcon name="usersRound" /></span>
                           </button>
                         )}
                         <button
@@ -719,7 +722,7 @@ export const AdminEventsManagementPage: React.FC = () => {
                           className="p-2 text-white bg-green-500 hover:bg-green-600 rounded-md shadow-sm transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
                           title="Duplicar evento"
                         >
-                          <span className="text-base">📋</span>
+                          <span className="text-base"><InterfaceIcon name="clipboardList" /></span>
                         </button>
                         <button
                           onClick={() => handleDeleteEvent(event.id)}
@@ -727,7 +730,7 @@ export const AdminEventsManagementPage: React.FC = () => {
                           className="p-2 text-white bg-red-500 hover:bg-red-600 rounded-md shadow-sm transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
                           title="Excluir evento"
                         >
-                          <span className="text-base">🗑️</span>
+                          <span className="text-base"><Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /></span>
                         </button>
                       </div>
                     </td>
@@ -749,8 +752,7 @@ export const AdminEventsManagementPage: React.FC = () => {
 
           {loading && events.length === 0 && (
             <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mb-4"></div>
-              <h3 className="text-sm font-medium text-gray-900">Carregando eventos...</h3>
+              <LoadingState label="Carregando eventos..." />
               <p className="mt-1 text-sm text-gray-500">
                 Buscando eventos do Firebase
               </p>
@@ -759,7 +761,7 @@ export const AdminEventsManagementPage: React.FC = () => {
 
           {!loading && filteredEvents.length === 0 && (
             <div className="text-center py-12">
-              <span className="text-5xl text-gray-400 block">📅</span>
+              <span className="text-5xl text-gray-400 block"><InterfaceIcon name="calendarDays" /></span>
               <h3 className="mt-2 text-sm font-medium text-gray-900">Nenhum evento encontrado</h3>
               <p className="mt-1 text-sm text-gray-500">
                 Tente ajustar os filtros ou fazer uma nova busca.
@@ -772,19 +774,19 @@ export const AdminEventsManagementPage: React.FC = () => {
 
       {/* Confirmations Modal */}
       {showConfirmationsModal && selectedEventForConfirmations && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-0 sm:top-20 mx-auto p-4 sm:p-5 border w-full sm:max-w-4xl sm:shadow-lg sm:rounded-md bg-white min-h-screen sm:min-h-0 max-h-screen overflow-y-auto">
+        <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+          <div className="managed-dialog-surface relative top-0 sm:top-20 mx-auto p-4 sm:p-5 border w-full sm:max-w-4xl sm:shadow-lg sm:rounded-md bg-white min-h-screen sm:min-h-0 max-h-screen overflow-y-auto">
             <div className="mt-3">
               {/* Modal Header */}
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-2xl font-bold text-gray-900">
                   Confirmações - {selectedEventForConfirmations.title}
                 </h3>
-                <button
+                <button aria-label="Dispensar janela" type="button"
                   onClick={() => setShowConfirmationsModal(false)}
-                  className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
+                  className="text-gray-400 hover:text-gray-600 text-2xl font-bold dialog-close"
                 >
-                  ×
+                  <InterfaceIcon name="x" />
                 </button>
               </div>
 
@@ -821,7 +823,7 @@ export const AdminEventsManagementPage: React.FC = () => {
                     <span className="text-blue-800">Inscrição Anônima (destaque azul)</span>
                   </div>
                   <div className="flex items-center">
-                    <span className="text-blue-600 mr-2">👤</span>
+                    <span className="text-blue-600 mr-2"><InterfaceIcon name="userRound" /></span>
                     <span className="text-blue-800">Usuário não cadastrado</span>
                   </div>
                 </div>
@@ -831,50 +833,49 @@ export const AdminEventsManagementPage: React.FC = () => {
               <div className="mb-6">
                 {loadingConfirmations ? (
                   <div className="text-center py-8">
-                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-                    <p className="mt-2 text-gray-600">Carregando confirmações...</p>
+                    <LoadingState label="Carregando confirmações..." />
                   </div>
                 ) : confirmations.length > 0 ? (
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
+                    <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <tr role="row">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Nome
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Email
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Telefone
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Tipo
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Status
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Data da Confirmação
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Observações
                           </th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {confirmations.map((confirmation) => (
-                          <tr key={confirmation.id} className={confirmation.isAnonymous ? 'bg-blue-50' : ''}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <tr role="row" key={confirmation.id} className={confirmation.isAnonymous ? 'bg-blue-50' : ''}>
+                            <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                               {confirmation.userName}
                               {confirmation.isAnonymous && (
-                                <span className="ml-2 text-xs text-blue-600">👤</span>
+                                <span className="ml-2 text-xs text-blue-600"><InterfaceIcon name="userRound" /></span>
                               )}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Email" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {confirmation.userEmail || '-'}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Telefone" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {confirmation.userPhone ? (
                                 <a
                                   href={buildWhatsAppLink(confirmation.userPhone)}
@@ -883,24 +884,24 @@ export const AdminEventsManagementPage: React.FC = () => {
                                   className="inline-flex items-center gap-1 text-green-600 hover:text-green-800"
                                   title="Abrir conversa no WhatsApp"
                                 >
-                                  💬 {confirmation.userPhone}
+                                  <InterfaceIcon name="messageCircle" /> {confirmation.userPhone}
                                 </a>
                               ) : '-'}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Tipo" role="cell" className="px-6 py-4 whitespace-nowrap">
                               <span className={`px-2 py-1 text-xs font-medium rounded-full ${confirmation.isAnonymous ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}>
                                 {confirmation.isAnonymous ? 'Anônimo' : 'Usuário'}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                               <span className={`px-2 py-1 text-xs font-medium rounded-full ${getConfirmationStatusColor(confirmation.status)}`}>
                                 {getConfirmationStatusText(confirmation.status)}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Data da Confirmação" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {format(confirmation.confirmedAt, 'dd/MM/yyyy HH:mm')}
                             </td>
-                            <td className="px-6 py-4 text-sm text-gray-500">
+                            <td data-label="Observações" role="cell" className="px-6 py-4 text-sm text-gray-500">
                               {confirmation.notes || '-'}
                             </td>
                           </tr>
@@ -910,7 +911,7 @@ export const AdminEventsManagementPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <div className="text-6xl mb-4">👥</div>
+                    <div className="text-6xl mb-4"><InterfaceIcon name="usersRound" /></div>
                     <h3 className="text-lg font-medium text-gray-900 mb-2">Nenhuma confirmação</h3>
                     <p className="text-gray-600">
                       Ainda não há confirmações para este evento.
@@ -1057,8 +1058,8 @@ const EditEventModal: React.FC<EditEventModalProps> = ({ event, onSave, onCancel
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <h3 className="text-lg font-medium text-gray-900 text-center mb-6">
             Editar Evento
@@ -1331,8 +1332,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({ onSave, onCancel, l
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-10 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 dialog-shade overflow-y-auto h-full w-full z-50">
+      <div className="managed-dialog-surface relative top-10 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <h3 className="text-lg font-medium text-gray-900 text-center mb-6">
             Novo Evento

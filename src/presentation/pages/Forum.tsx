@@ -1,14 +1,13 @@
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Public Forum
 // Public forum page for community discussions
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useSettings } from '../contexts/SettingsContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { SystemModule, PermissionAction } from '../../domain/entities/Permission';
-import { useNavigate, useParams } from 'react-router-dom';
-import { format as formatDate } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, LockKeyhole, MessageSquarePlus, MessagesSquare } from 'lucide-react';
 import { 
   ForumTopic,
   ForumCategory,
@@ -21,7 +20,9 @@ import {
   TopicFilters
 } from '@modules/content-management/forum/infrastructure/services/ForumService';
 import { CreateTopicModal } from '../components/CreateTopicModal';
-import SocialShareButtons from '../components/SocialShareButtons';
+import PageShell from '../components/common/PageShell';
+import { ForumCategories, ForumCategoryIcon } from '../components/forum/ForumCategories';
+import { ForumReplyCard, ForumTopicCard } from '../components/forum/ForumDiscussion';
 import toast from 'react-hot-toast';
 import { usePagination } from '../hooks/usePagination';
 import { Pagination } from '../components/common/Pagination';
@@ -29,7 +30,6 @@ import { loggingService } from '@modules/shared-kernel/logging/infrastructure/se
 
 export const Forum: React.FC = () => {
   const { currentUser } = useAuth();
-  const { settings: _settings } = useSettings();
   const { hasPermission } = usePermissions();
   const navigate = useNavigate();
   const canCreate = hasPermission(SystemModule.Forum, PermissionAction.Create);
@@ -44,9 +44,7 @@ export const Forum: React.FC = () => {
   const [showCreateTopicModal, setShowCreateTopicModal] = useState(false);
   const [newReply, setNewReply] = useState('');
   const [filters, _setFilters] = useState<TopicFilters>({ status: TopicStatus.PUBLISHED });
-  const [viewMode, setViewMode] = useState<'categories' | 'topics' | 'topic'>('categories');
-  const [_hasMoreTopics, setHasMoreTopics] = useState(false);
-  const [_hasMoreReplies, setHasMoreReplies] = useState(false);
+  const viewMode = topicId ? 'topic' : categorySlug ? 'topics' : 'categories';
 
   const {
     currentPage, pageSize, totalItems, totalPages, paginatedItems: paginatedTopics,
@@ -54,23 +52,18 @@ export const Forum: React.FC = () => {
   } = usePagination(topics, { initialPageSize: 12 });
 
   useEffect(() => {
-    loadInitialData();
-  }, []);
-
-  useEffect(() => {
     if (topicId) {
       loadTopicAndReplies(topicId);
-      setViewMode('topic');
     } else if (categorySlug) {
       loadCategoryTopics(categorySlug);
-      setViewMode('topics');
     } else {
-      setViewMode('categories');
+      loadInitialData();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categorySlug, topicId]);
 
   const loadInitialData = async () => {
+    setLoading(true);
     try {
       const categoriesData = await forumService.getCategories(true);
       setCategories(categoriesData);
@@ -93,16 +86,20 @@ export const Forum: React.FC = () => {
   const loadCategoryTopics = async (slug: string) => {
     setLoading(true);
     try {
-      const category = categories.find(cat => cat.slug === slug);
-      if (!category) return;
+      const available = categories.length ? categories : await forumService.getCategories(true);
+      setCategories(available);
+      const category = available.find(item => item.slug === slug);
+      if (!category) {
+        setTopics([]);
+        return;
+      }
 
-      const { topics: topicsData, hasMore } = await forumService.getTopics({
+      const { topics: topicsData } = await forumService.getTopics({
         ...filters,
         categoryId: category.id
       });
       
       setTopics(topicsData);
-      setHasMoreTopics(hasMore);
     } catch (error) {
       console.error('Error loading category topics:', error);
       const errorMessage = error instanceof Error ? error.message : String(error);
@@ -130,12 +127,11 @@ export const Forum: React.FC = () => {
       setSelectedTopic(topic);
       
       // Increment view count
-      await forumService.incrementViewCount(id);
+      void forumService.incrementViewCount(id).catch(error => console.error('Error updating topic views:', error));
       
       // Load replies
-      const { replies: repliesData, hasMore } = await forumService.getReplies(id);
+      const { replies: repliesData } = await forumService.getReplies(id);
       setReplies(repliesData);
-      setHasMoreReplies(hasMore);
     } catch (error) {
       console.error('Error loading topic:', error);
       const errorMessage = error instanceof Error ? error.message : String(error);
@@ -145,14 +141,6 @@ export const Forum: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleTopicClick = (topic: ForumTopic) => {
-    navigate(`/forum/${topic.category.slug}/${topic.id}`);
-  };
-
-  const handleCategoryClick = (category: ForumCategory) => {
-    navigate(`/forum/${category.slug}`);
   };
 
   const handleLikeTopic = async (topicId: string) => {
@@ -240,591 +228,56 @@ export const Forum: React.FC = () => {
     }
   };
 
-  const renderCategories = () => {
-    if (loading) {
-      return (
-        <div className="space-y-8">
-          {/* Grid Skeleton */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="animate-pulse">
-                <div className="bg-white rounded-lg shadow overflow-hidden">
-                  <div className="h-48 bg-gray-200"></div>
-                  <div className="p-6">
-                    <div className="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
-                    <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded w-full mb-4"></div>
-                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
+  const currentCategory = categories.find(category => category.slug === categorySlug);
+  const canStartTopic = canCreate && viewMode !== 'topic';
+  const showComposer = currentUser && selectedTopic && !selectedTopic.isLocked;
 
-    return (
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-lg font-medium text-gray-900">Categorias</h2>
-            <p className="text-gray-600">Escolha uma categoria para participar das discussões</p>
-          </div>
-          {canCreate && (
-            <button
-              onClick={() => setShowCreateTopicModal(true)}
-              className="px-4 py-2 text-white rounded-lg flex items-center gap-2 transition-colors theme-primary hover:opacity-90"
-            >
-              <span>💬</span>
-              Novo Tópico
-            </button>
-          )}
-        </div>
-
-        {/* Categories Grid */}
-        {categories.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">💬</div>
-            <h3 className="text-xl font-medium text-gray-900 mb-2">Nenhuma categoria encontrada</h3>
-            <p className="text-gray-600">
-              As categorias do fórum serão carregadas em breve.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categories.map(category => (
-              <article 
-                key={category.id} 
-                onClick={() => handleCategoryClick(category)}
-                className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer"
-              >
-              <div className="p-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <div 
-                    className="w-16 h-16 rounded-lg flex items-center justify-center text-3xl"
-                    style={{ backgroundColor: category.color + '20', color: category.color }}
-                  >
-                    {category.icon}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-gray-900">{category.name}</h3>
-                    <p className="text-gray-600 line-clamp-2">{category.description}</p>
-                  </div>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4 text-sm mb-4">
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-blue-600">{category.topicCount}</div>
-                    <div className="text-gray-600">Tópicos</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-green-600">{category.replyCount}</div>
-                    <div className="text-gray-600">Respostas</div>
-                  </div>
-                </div>
-
-                {category.lastTopicAt && (
-                  <div className="text-sm text-gray-500 border-t pt-3">
-                    Última atividade: {formatDate(category.lastTopicAt, "dd/MM")}
-                    {category.lastTopicBy && ` por ${category.lastTopicBy}`}
-                  </div>
-                )}
-              </div>
-            </article>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  const renderTopics = () => {
-    const currentCategory = categories.find(cat => cat.slug === categorySlug);
-    
-    if (loading) {
-      return (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => navigate('/forum')}
-            className="text-gray-600 hover:text-gray-900"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          
-          {currentCategory && (
-            <div className="flex items-center gap-3">
-              <div 
-                className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
-                style={{ backgroundColor: currentCategory.color + '20', color: currentCategory.color }}
-              >
-                {currentCategory.icon}
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">{currentCategory.name}</h2>
-                <p className="text-gray-600">{currentCategory.description}</p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Create Topic Button */}
-        {canCreate && (
-          <div className="flex justify-end">
-            <button
-              onClick={() => setShowCreateTopicModal(true)}
-              className="px-4 py-2 text-white rounded-lg flex items-center gap-2 transition-colors theme-primary hover:opacity-90"
-            >
-              <span>💬</span>
-              Novo Tópico
-            </button>
-          </div>
-        )}
-
-        {/* Topics List */}
-        <div className="space-y-4">
-          {topics.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-              <div className="text-5xl mb-4">💬</div>
-              <p className="text-gray-600 mb-4">Nenhum tópico nesta categoria ainda</p>
-              {canCreate && (
-                <button
-                  onClick={() => setShowCreateTopicModal(true)}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-                >
-                  Criar Primeiro Tópico
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-            {paginatedTopics.map(topic => {
-              const isLiked = currentUser && topic.likes.includes(currentUser.id);
-              
-              return (
-                <div key={topic.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                  <div className="flex items-start gap-4">
-                    {/* Author Avatar */}
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      {topic.authorAvatar ? (
-                        <img src={topic.authorAvatar} alt={topic.authorName} className="w-12 h-12 rounded-full" />
-                      ) : (
-                        <span className="text-xl">👤</span>
-                      )}
-                    </div>
-                    
-                    {/* Topic Content */}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        {topic.isPinned && <span className="text-yellow-500">📌</span>}
-                        {topic.isLocked && <span className="text-red-500">🔒</span>}
-                        <h3 
-                          onClick={() => handleTopicClick(topic)}
-                          className="text-lg font-semibold text-gray-900 hover:text-indigo-600 cursor-pointer"
-                        >
-                          {topic.title}
-                        </h3>
-                      </div>
-                      
-                      <p className="text-gray-700 mb-3 line-clamp-2">
-                        {topic.content}
-                      </p>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <span>Por {topic.authorName}</span>
-                          <span>{formatDate(topic.createdAt, "d 'de' MMM", { locale: ptBR })}</span>
-                          <span className="flex items-center gap-1">
-                            👁️ {topic.viewCount}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            💭 {topic.replyCount}
-                          </span>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => handleLikeTopic(topic.id)}
-                            className={`flex items-center gap-1 px-2 py-1 rounded ${
-                              isLiked ? 'text-red-600' : 'text-gray-500 hover:text-red-600'
-                            }`}
-                          >
-                            <span>{isLiked ? '❤️' : '🤍'}</span>
-                            <span>{topic.likes.length}</span>
-                          </button>
-                          
-                          <button
-                            onClick={() => handleTopicClick(topic)}
-                            className="px-3 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-sm"
-                          >
-                            Ver Tópico
-                          </button>
-                        </div>
-                      </div>
-                      
-                      {topic.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-3">
-                          {topic.tags.map(tag => (
-                            <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">
-                              #{tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      
-                      {/* Social Share Buttons */}
-                      <div className="mt-4 pt-3 border-t border-gray-100">
-                        <SocialShareButtons
-                          url={`${window.location.origin}/forum/${topic.category.slug}/${topic.id}`}
-                          title={topic.title}
-                          description={topic.content.slice(0, 200)}
-                          hashtags={['forum', 'discussão', 'igreja', ...topic.tags]}
-                          showText={false}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Pagination */}
-            {topics.length > 0 && (
-              <div className="mt-8">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  totalItems={totalItems}
-                  pageSize={pageSize}
-                  onPageChange={setCurrentPage}
-                  onPageSizeChange={setPageSize}
-                  itemLabel="tópicos"
-                />
-              </div>
-            )}
-            </>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const renderTopic = () => {
-    if (loading || !selectedTopic) {
-      return (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-        </div>
-      );
-    }
-
-    const isLiked = currentUser && selectedTopic.likes.includes(currentUser.id);
-
-    return (
-      <div className="space-y-6">
-        {/* Navigation */}
-        <div className="flex items-center gap-2 text-sm">
-          <button onClick={() => navigate('/forum')} className="text-indigo-600 hover:text-indigo-700">
-            Fórum
-          </button>
-          <span className="text-gray-400">›</span>
-          <button 
-            onClick={() => navigate(`/forum/${selectedTopic.category.slug}`)}
-            className="text-indigo-600 hover:text-indigo-700"
-          >
-            {selectedTopic.category.name}
-          </button>
-          <span className="text-gray-400">›</span>
-          <span className="text-gray-600">{selectedTopic.title}</span>
-        </div>
-
-        {/* Topic */}
-        <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-200">
-          <div className="flex items-start gap-4">
-            {/* Author */}
-            <div className="flex-shrink-0 text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-2">
-                {selectedTopic.authorAvatar ? (
-                  <img src={selectedTopic.authorAvatar} alt={selectedTopic.authorName} className="w-16 h-16 rounded-full" />
-                ) : (
-                  <span className="text-2xl">👤</span>
-                )}
-              </div>
-              <div className="text-sm font-medium text-gray-900">{selectedTopic.authorName}</div>
-              <div className="text-xs text-gray-500">
-                {formatDate(selectedTopic.createdAt, "d 'de' MMM", { locale: ptBR })}
-              </div>
-            </div>
-            
-            {/* Content */}
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-4">
-                {selectedTopic.isPinned && <span className="text-yellow-500">📌</span>}
-                {selectedTopic.isLocked && <span className="text-red-500">🔒</span>}
-                <h1 className="text-2xl font-bold text-gray-900">{selectedTopic.title}</h1>
-              </div>
-              
-              <div className="prose max-w-none mb-6">
-                <p className="whitespace-pre-wrap text-gray-700">{selectedTopic.content}</p>
-              </div>
-              
-              {selectedTopic.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {selectedTopic.tags.map(tag => (
-                    <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-sm">
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-              
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4 text-sm text-gray-500">
-                    <span className="flex items-center gap-1">
-                      👁️ {selectedTopic.viewCount} visualizações
-                    </span>
-                    <span className="flex items-center gap-1">
-                      💭 {selectedTopic.replyCount} respostas
-                    </span>
-                  </div>
-                  
-                  <button
-                    onClick={() => handleLikeTopic(selectedTopic.id)}
-                    className={`flex items-center gap-1 px-3 py-1 rounded ${
-                      isLiked ? 'text-red-600 bg-red-50' : 'text-gray-500 hover:text-red-600'
-                    }`}
-                  >
-                    <span>{isLiked ? '❤️' : '🤍'}</span>
-                    <span>{selectedTopic.likes.length}</span>
-                  </button>
-                </div>
-                
-                {/* Social Share Buttons */}
-                <div className="border-t pt-4">
-                  <SocialShareButtons
-                    url={`${window.location.origin}/forum/${selectedTopic.category.slug}/${selectedTopic.id}`}
-                    title={selectedTopic.title}
-                    description={selectedTopic.content.slice(0, 200)}
-                    hashtags={['forum', 'discussão', 'igreja', ...selectedTopic.tags]}
-                    showText={true}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Replies */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">
-            Respostas ({selectedTopic.replyCount})
-          </h3>
-          
-          {replies.map(reply => {
-            const isReplyLiked = currentUser && reply.likes.includes(currentUser.id);
-            
-            return (
-              <div key={reply.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 text-center">
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-1">
-                      {reply.authorAvatar ? (
-                        <img src={reply.authorAvatar} alt={reply.authorName} className="w-12 h-12 rounded-full" />
-                      ) : (
-                        <span className="text-lg">👤</span>
-                      )}
-                    </div>
-                    <div className="text-xs font-medium text-gray-900">{reply.authorName}</div>
-                  </div>
-                  
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="text-sm text-gray-500">
-                        {formatDate(reply.createdAt, "d 'de' MMM 'às' HH:mm", { locale: ptBR })}
-                        {reply.editedAt && <span className="ml-2">(editado)</span>}
-                      </div>
-                      
-                      <button
-                        onClick={() => handleLikeReply(reply.id)}
-                        className={`flex items-center gap-1 px-2 py-1 rounded text-sm ${
-                          isReplyLiked ? 'text-red-600' : 'text-gray-500 hover:text-red-600'
-                        }`}
-                      >
-                        <span>{isReplyLiked ? '❤️' : '🤍'}</span>
-                        <span>{reply.likes.length}</span>
-                      </button>
-                    </div>
-                    
-                    <div className="prose max-w-none">
-                      <p className="whitespace-pre-wrap text-gray-700">{reply.content}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Reply Form */}
-        {currentUser && !selectedTopic.isLocked && (
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <h4 className="text-lg font-semibold text-gray-900 mb-4">Sua Resposta</h4>
-            <textarea
-              value={newReply}
-              onChange={(e) => setNewReply(e.target.value)}
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 mb-4"
-              placeholder="Escreva sua resposta..."
-            />
-            <div className="flex justify-end">
-              <button
-                onClick={handleCreateReply}
-                disabled={!newReply.trim()}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Enviar Resposta
-              </button>
-            </div>
-          </div>
-        )}
-
-        {selectedTopic.isLocked && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-            <span className="text-2xl">🔒</span>
-            <p className="text-yellow-800 font-medium">Este tópico está bloqueado para novas respostas</p>
-          </div>
-        )}
-
-        {!currentUser && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-            <p className="text-blue-800">
-              <span className="font-medium">Faça login</span> para participar da discussão
-            </p>
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  if (loading && !indexBuilding) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        {/* Header */}
-        <div className="bg-white shadow">
-          <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Fórum</h1>
-                <p className="mt-1 text-sm text-gray-600">
-                  Participe das discussões da nossa comunidade
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center py-16">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Carregando fórum...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (indexBuilding) {
-    return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <div className="text-center">
-              <div className="mb-4">
-                <div className="animate-pulse">
-                  <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Preparando o Fórum
-              </h3>
-              <p className="text-gray-600 mb-4">
-                O sistema de fórum está sendo configurado. Isso pode levar alguns minutos.
-              </p>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-blue-800 text-sm">
-                  Os índices do banco de dados estão sendo construídos. Recarregue a página em alguns minutos.
-                </p>
-              </div>
-              <button 
-                onClick={() => window.location.reload()} 
-                className="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors"
-              >
-                Recarregar Página
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Fórum</h1>
-              <p className="mt-1 text-sm text-gray-600">
-                Participe das discussões da nossa comunidade
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        {viewMode === 'categories' && renderCategories()}
-        {viewMode === 'topics' && renderTopics()}
-        {viewMode === 'topic' && renderTopic()}
-        
-        {/* Create Topic Modal */}
-        {showCreateTopicModal && (
-          <CreateTopicModal
-            isOpen={showCreateTopicModal}
-            onClose={() => setShowCreateTopicModal(false)}
-            onTopicCreated={() => {
-              // Reload current view
-              if (viewMode === 'topics' && categorySlug) {
-                loadCategoryTopics(categorySlug);
-              }
-              loadInitialData(); // Refresh categories stats
-            }}
-            currentUser={currentUser}
-            categories={categories}
-          />
-        )}
-      </div>
-    </div>
-  );
+  return <PageShell title="Fórum" subtitle="Participe das discussões da nossa comunidade"
+    contentClassName="forum-screen"
+    actions={canStartTopic && <button className="screen-primary" type="button" onClick={() => setShowCreateTopicModal(true)}>
+      <MessageSquarePlus size={18} aria-hidden="true" /> Novo Tópico
+    </button>}>
+    {indexBuilding ? <div className="screen-empty" role="status">
+      <MessagesSquare size={26} aria-hidden="true" /><h2>Preparando o Fórum</h2>
+      <p>O fórum está sendo configurado. Recarregue a página em alguns minutos.</p>
+      <button type="button" className="post-read" onClick={() => window.location.reload()}>Recarregar página</button>
+    </div> : loading ? <LoadingState label="Carregando fórum..." /> : <>
+      {viewMode !== 'categories' && <nav className="forum-breadcrumb" aria-label="Caminho da discussão">
+        <Link to="/forum"><ArrowLeft size={17} aria-hidden="true" /> Categorias</Link>
+        {viewMode === 'topic' && selectedTopic && <Link to={`/forum/${selectedTopic.category.slug}`}>{selectedTopic.category.name}</Link>}
+      </nav>}
+      {viewMode === 'categories' && <ForumCategories categories={categories} />}
+      {viewMode === 'topics' && <>
+        {currentCategory && <div className="forum-category-banner">
+          <ForumCategoryIcon slug={currentCategory.slug} />
+          <div><h2>{currentCategory.name}</h2><p>{currentCategory.description}</p></div>
+        </div>}
+        {!topics.length ? <div className="screen-empty">
+          <MessagesSquare size={26} aria-hidden="true" /><h2>Nenhum tópico nesta categoria ainda</h2>
+          {canCreate && <button type="button" className="post-read" onClick={() => setShowCreateTopicModal(true)}>Criar Primeiro Tópico</button>}
+        </div> : <>
+          <div className="forum-discussion">{paginatedTopics.map(topic => <ForumTopicCard key={topic.id} topic={topic}
+            userId={currentUser?.id} onLike={() => handleLikeTopic(topic.id)} preview />)}</div>
+          <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={pageSize}
+            onPageChange={setCurrentPage} onPageSizeChange={setPageSize} itemLabel="tópicos" />
+        </>}
+      </>}
+      {viewMode === 'topic' && (selectedTopic ? <div className="forum-discussion">
+        <ForumTopicCard topic={selectedTopic} userId={currentUser?.id} onLike={() => handleLikeTopic(selectedTopic.id)} />
+        <h3 className="forum-section-title">Respostas ({selectedTopic.replyCount})</h3>
+        {replies.map(reply => <ForumReplyCard key={reply.id} reply={reply} userId={currentUser?.id} onLike={() => handleLikeReply(reply.id)} />)}
+        {showComposer && <form className="forum-post" onSubmit={event => { event.preventDefault(); void handleCreateReply(); }}>
+          <label htmlFor="forum-reply">Sua Resposta</label>
+          <textarea id="forum-reply" rows={4} value={newReply} placeholder="Escreva sua resposta..."
+            onChange={event => setNewReply(event.target.value)} />
+          <button className="screen-primary" type="submit" disabled={!newReply.trim()}>Enviar Resposta</button>
+        </form>}
+        {selectedTopic.isLocked && <p className="forum-notice"><LockKeyhole size={18} aria-hidden="true" /> Este tópico está bloqueado para novas respostas</p>}
+        {!currentUser && !selectedTopic.isLocked && <p className="forum-notice"><Link to="/login">Faça login</Link> para participar da discussão</p>}
+      </div> : <div role="alert" className="screen-empty">Não foi possível abrir a discussão.</div>)}
+    </>}
+    {showCreateTopicModal && <CreateTopicModal isOpen onClose={() => setShowCreateTopicModal(false)}
+      onTopicCreated={() => viewMode === 'topics' && categorySlug ? loadCategoryTopics(categorySlug) : loadInitialData()}
+      currentUser={currentUser} categories={categories} />}
+  </PageShell>;
 };

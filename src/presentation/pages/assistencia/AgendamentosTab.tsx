@@ -202,33 +202,33 @@ const AgendamentosTab: React.FC<AgendamentosTabProps> = ({ onChanged }) => {
       {/* Agendamentos List */}
       <div className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+          <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr role="row">
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Paciente
                 </th>
-                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Profissional
                 </th>
-                <th className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="hidden lg:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Tipo
                 </th>
-                <th className="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Data/Hora
                 </th>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Ações
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {paginatedAgendamentos.map((agendamento) => (
-                <tr key={agendamento.id} className="hover:bg-gray-50">
-                  <td className="px-4 sm:px-6 py-4">
+                <tr role="row" key={agendamento.id} className="hover:bg-gray-50">
+                  <td data-label="Paciente" role="cell" className="px-4 sm:px-6 py-4">
                     <div>
                       <div className="text-sm font-medium text-gray-900">
                         {agendamento.pacienteNome}
@@ -249,23 +249,23 @@ const AgendamentosTab: React.FC<AgendamentosTabProps> = ({ onChanged }) => {
                       </div>
                     </div>
                   </td>
-                  <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Profissional" role="cell" className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {agendamento.profissionalNome}
                   </td>
-                  <td className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
+                  <td data-label="Tipo" role="cell" className="hidden lg:table-cell px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTipoAssistenciaColor(agendamento.tipoAssistencia)}`}>
                       {AssistenciaEntity.formatarTipoAssistencia(agendamento.tipoAssistencia)}
                     </span>
                   </td>
-                  <td className="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td data-label="Data/Hora" role="cell" className="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {new Date(agendamento.dataHoraAgendamento).toLocaleString('pt-BR')}
                   </td>
-                  <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                  <td data-label="Status" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getAgendamentoStatusColor(agendamento.status)}`}>
                       {AssistenciaEntity.formatarStatusAgendamento(agendamento.status)}
                     </span>
                   </td>
-                  <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <td data-label="Ações" role="cell" className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div className="flex flex-col sm:flex-row gap-1 sm:gap-2">
                       <button
                         onClick={() => openModal(agendamento, 'view')}

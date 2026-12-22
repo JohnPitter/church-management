@@ -11,6 +11,16 @@ import {
   Voluntario,
   StatusVoluntario
 } from '@modules/ong-management/settings/domain/entities/ONG';
+jest.mock('../../hooks/useActivityLinks', () => ({
+  useActivityLinks: () => ({
+    programs: [{ id: 'programa1', name: 'Programa social' }],
+    projects: [{ id: 'projeto1', name: 'Oficina', programId: 'programa1' }],
+    error: false
+  })
+}));
+jest.mock('../../hooks/useOngClassGroups', () => ({
+  useOngClassGroups: () => ({ groups: ['Música'], error: false })
+}));
 
 const mockConfirm = jest.fn();
 const mockToastSuccess = jest.fn();
@@ -259,6 +269,20 @@ describe('ONGActivitiesPage', () => {
   });
 
   describe('Filtering', () => {
+    it('includes activities linked directly and through a project in the selected program', async () => {
+      mockGetAllAtividades.mockResolvedValue([
+        createMockActivity({ id: '1', nome: 'Direta', programId: 'programa1' }),
+        createMockActivity({ id: '2', nome: 'Do projeto', projectId: 'projeto1' }),
+        createMockActivity({ id: '3', nome: 'Sem vínculo' })
+      ]);
+      mockGetAllVoluntarios.mockResolvedValue([]);
+      render(<ONGActivitiesPage />);
+      await screen.findByText('Direta');
+      fireEvent.change(screen.getByLabelText('Filtrar por programa ou projeto'), { target: { value: 'program:programa1' } });
+      expect(screen.getByText('Direta')).toBeInTheDocument();
+      expect(screen.getByText('Do projeto')).toBeInTheDocument();
+      expect(screen.queryByText('Sem vínculo')).not.toBeInTheDocument();
+    });
     it('should filter activities by search term', async () => {
       const activities = [
         createMockActivity({ id: '1', nome: 'Food Program', descricao: 'Distribute food' }),
@@ -415,10 +439,14 @@ describe('ONGActivitiesPage', () => {
         fireEvent.change(dateInputs[1], { target: { value: '2024-06-30' } });
       });
 
+      fireEvent.change(screen.getByLabelText('Programa ou projeto vinculado'), { target: { value: 'project:projeto1' } });
+
+      fireEvent.click(screen.getByLabelText('Música'));
+
       fireEvent.click(screen.getByText('Cadastrar'));
 
       await waitFor(() => {
-        expect(mockCreateAtividade).toHaveBeenCalled();
+        expect(mockCreateAtividade).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'projeto1', programId: '', turmas: ['Música'] }));
         expect(mockToastSuccess).toHaveBeenCalledWith('Atividade cadastrada com sucesso!');
       });
     });
@@ -827,6 +855,7 @@ describe('ONGActivitiesPage', () => {
         fireEvent.change(dateInputs[1], { target: { value: '2024-06-30' } });
       });
 
+      fireEvent.change(screen.getByLabelText('Programa ou projeto vinculado'), { target: { value: 'program:programa1' } });
       fireEvent.click(screen.getByText('Cadastrar'));
 
       await waitFor(() => {

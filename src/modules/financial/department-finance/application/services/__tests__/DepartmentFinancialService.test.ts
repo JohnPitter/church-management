@@ -45,7 +45,8 @@ jest.mock('firebase/firestore', () => ({
   where: (...args: any[]) => mockWhere(...args),
   orderBy: (...args: any[]) => mockOrderBy(...args),
   limit: (...args: any[]) => mockLimit(...args),
-  runTransaction: (...args: any[]) => mockRunTransaction(...args),
+  runTransaction: (database: unknown, callback: (transaction: object) => unknown) =>
+    mockRunTransaction(database, (transaction: object) => callback({ get: mockGetDoc, ...transaction })),
   Timestamp: {
     fromDate: (date: Date) => ({
       toDate: () => date,
@@ -139,6 +140,7 @@ describe('DepartmentFinancialService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRunTransaction.mockImplementation(async (_database, callback) => callback({ set: jest.fn(), update: jest.fn() }));
     service = new DepartmentFinancialService();
 
     // Default mock implementations

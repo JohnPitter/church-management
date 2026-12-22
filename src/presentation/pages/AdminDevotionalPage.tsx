@@ -1,3 +1,6 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Trash2, Eye, Pencil, Plus } from 'lucide-react';
 // Presentation Page - Admin Devotional
 // Main devotional management dashboard for church administrators
 
@@ -172,7 +175,7 @@ export const AdminDevotionalPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-500">Total de Devocionais</p>
               <p className="text-2xl font-semibold text-gray-900">{stats.totalDevotionals}</p>
             </div>
-            <div className="text-3xl">📖</div>
+            <div className="text-3xl"><InterfaceIcon name="bookOpen" /></div>
           </div>
         </div>
 
@@ -182,7 +185,7 @@ export const AdminDevotionalPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-500">Publicados</p>
               <p className="text-2xl font-semibold text-green-600">{stats.publishedDevotionals}</p>
             </div>
-            <div className="text-3xl">✅</div>
+            <div className="text-3xl"><InterfaceIcon name="circleCheck" /></div>
           </div>
         </div>
         <div className="bg-white rounded-lg shadow p-6">
@@ -196,7 +199,7 @@ export const AdminDevotionalPage: React.FC = () => {
                 {stats.completedDevotionals}
               </p>
             </div>
-            <div className="text-3xl">✔️</div>
+            <div className="text-3xl"><InterfaceIcon name="check" /></div>
           </div>
         </div>
 
@@ -206,7 +209,7 @@ export const AdminDevotionalPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-500">Total de Visualizações</p>
               <p className="text-2xl font-semibold text-blue-600">{stats.totalViews}</p>
             </div>
-            <div className="text-3xl">👁️</div>
+            <div className="text-3xl"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></div>
           </div>
         </div>
 
@@ -216,7 +219,7 @@ export const AdminDevotionalPage: React.FC = () => {
               <p className="text-sm font-medium text-gray-500">Total de Curtidas</p>
               <p className="text-2xl font-semibold text-red-600">{stats.totalLikes}</p>
             </div>
-            <div className="text-3xl">❤️</div>
+            <div className="text-3xl"><InterfaceIcon name="heart" /></div>
           </div>
         </div>
       </div>
@@ -235,7 +238,7 @@ export const AdminDevotionalPage: React.FC = () => {
     if (devotionals.length === 0) {
       return (
         <div className="text-center py-12">
-          <div className="text-5xl mb-4">📖</div>
+          <div className="text-5xl mb-4"><InterfaceIcon name="bookOpen" /></div>
           <p className="text-gray-600 mb-4">Nenhum devocional encontrado</p>
           {canCreate && (
             <button
@@ -250,12 +253,12 @@ export const AdminDevotionalPage: React.FC = () => {
     }
 
     return (
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {devotionals.map(devotional => (
-          <div key={devotional.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="flex justify-between items-start">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
+          <div key={devotional.id} className="min-w-0 bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200">
+            <div className="flex flex-col lg:flex-row justify-between items-start gap-4">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h3 className="text-lg font-semibold text-gray-900">{devotional.title}</h3>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                     devotional.isPublished 
@@ -270,9 +273,9 @@ export const AdminDevotionalPage: React.FC = () => {
                   <span className="font-medium">Versículo:</span> {devotional.bibleReference}
                 </p>
                 
-                <div className="flex items-center gap-4 text-sm text-gray-500">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">
                   <span className="flex items-center gap-1">
-                    <span>{devotional.category.icon}</span>
+                    <span><InterfaceIcon name={devotional.category.icon} /></span>
                     {devotional.category.name}
                   </span>
                   <span>Por {devotional.author}</span>
@@ -280,10 +283,10 @@ export const AdminDevotionalPage: React.FC = () => {
                     {formatDate(devotional.publishDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
                   </span>
                   <span className="flex items-center gap-1">
-                    👁️ {devotional.viewCount}
+                    <Eye size={17} className="inline-block align-middle" aria-hidden="true" /> {devotional.viewCount}
                   </span>
                   <span className="flex items-center gap-1">
-                    ❤️ {devotional.likes.length}
+                    <InterfaceIcon name="heart" /> {devotional.likes.length}
                   </span>
                 </div>
 
@@ -298,13 +301,13 @@ export const AdminDevotionalPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 border-t pt-2 w-full lg:border-0 lg:pt-0 lg:w-auto">
                 <button
                   onClick={() => handleViewDevotional(devotional)}
                   className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
                   title="Visualizar"
                 >
-                  <span className="text-xl">👁️</span>
+                  <span className="text-xl"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                 </button>
                 {canUpdate && (
                   <button
@@ -312,21 +315,21 @@ export const AdminDevotionalPage: React.FC = () => {
                     className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                     title="Editar"
                   >
-                    <span className="text-xl">✏️</span>
+                    <span className="text-xl"><Pencil size={17} className="inline-block align-middle" aria-hidden="true" /></span>
                   </button>
                 )}
                 {canUpdate && (
                   <button
                     onClick={() => handleTogglePublish(devotional)}
                     className={`p-2 ${
-                      devotional.isPublished ? 'text-yellow-600 hover:bg-yellow-50' : 'text-green-600 hover:bg-green-50'
+                      devotional.isPublished ? 'text-amber-800 hover:bg-yellow-50' : 'text-green-800 hover:bg-green-50'
                     } rounded-lg`}
                     title={devotional.isPublished ? 'Despublicar' : 'Publicar'}
                   >
                     {devotional.isPublished ? (
-                      <span className="text-xl">🔒</span>
+                      <span className="text-xl"><InterfaceIcon name="lockKeyhole" /></span>
                     ) : (
-                      <span className="text-xl">✅</span>
+                      <span className="text-xl"><InterfaceIcon name="circleCheck" /></span>
                     )}
                   </button>
                 )}
@@ -336,7 +339,7 @@ export const AdminDevotionalPage: React.FC = () => {
                     className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
                     title="Excluir"
                   >
-                    <span className="text-xl">🗑️</span>
+                    <span className="text-xl"><Trash2 size={17} aria-hidden="true" className="inline-block align-middle" /></span>
                   </button>
                 )}
               </div>
@@ -361,11 +364,8 @@ export const AdminDevotionalPage: React.FC = () => {
         {categories.map(category => (
           <div key={category.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <div className="flex items-center gap-3 mb-3">
-              <div 
-                className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
-                style={{ backgroundColor: category.color + '20', color: category.color }}
-              >
-                {category.icon}
+              <div className="modern-icon shrink-0 text-2xl">
+                <InterfaceIcon name={category.icon} />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">{category.name}</h3>
@@ -388,7 +388,7 @@ export const AdminDevotionalPage: React.FC = () => {
           <h3 className="text-lg font-semibold mb-4">Devocionais Recentes</h3>
           <div className="space-y-3">
             {stats.recentDevotionals.map(devotional => (
-              <div key={devotional.id} className="flex items-center justify-between py-2 border-b last:border-0">
+              <div key={devotional.id} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b last:border-0">
                 <div>
                   <p className="font-medium text-gray-900">{devotional.title}</p>
                   <p className="text-sm text-gray-600">
@@ -396,8 +396,8 @@ export const AdminDevotionalPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-500">
-                  <span>👁️ {devotional.viewCount}</span>
-                  <span>❤️ {devotional.likes.length}</span>
+                  <span><Eye size={17} className="inline-block align-middle" aria-hidden="true" /> {devotional.viewCount}</span>
+                  <span><InterfaceIcon name="heart" /> {devotional.likes.length}</span>
                 </div>
               </div>
             ))}
@@ -411,7 +411,7 @@ export const AdminDevotionalPage: React.FC = () => {
             {stats.topCategories.map(({ category, count }) => (
               <div key={category.id} className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">{category.icon}</span>
+                  <span className="text-xl"><InterfaceIcon name={category.icon} /></span>
                   <span className="font-medium">{category.name}</span>
                 </div>
                 <span className="text-gray-600">{count} devocionais</span>
@@ -440,7 +440,7 @@ export const AdminDevotionalPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para visualizar devocionais.</p>
         </div>
@@ -459,7 +459,7 @@ export const AdminDevotionalPage: React.FC = () => {
                           onClick={handleCreateDevotional}
                           className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
                         >
-                          ➕ Novo Devocional
+                          <Plus size={17} className="inline-block align-middle" aria-hidden="true" /> Novo Devocional
                         </button>
                       )}
         </>
@@ -469,24 +469,7 @@ export const AdminDevotionalPage: React.FC = () => {
         {renderStatsCards()}
 
         {/* Navigation Tabs */}
-        <div className="border-b border-gray-200 mb-8">
-          <nav className="-mb-px flex space-x-8">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedTab(tab.id)}
-                className={`flex items-center py-2 px-1 border-b-2 font-medium text-sm ${
-                  selectedTab === tab.id
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                <span className="mr-2 text-lg">{tab.icon}</span>
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <SectionTabs label="Seções de devocionais" active={selectedTab} onChange={setSelectedTab} items={tabs} />
 
         {/* Tab Content */}
         {selectedTab === 'devotionals' && renderDevotionals()}
@@ -494,7 +477,7 @@ export const AdminDevotionalPage: React.FC = () => {
         {selectedTab === 'plans' && (
           <div className="bg-white shadow rounded-lg p-6">
             <div className="text-center py-12 text-gray-600">
-              <div className="text-5xl mb-4">📅</div>
+              <div className="text-5xl mb-4"><InterfaceIcon name="calendarDays" /></div>
               <p>Sistema de planos em desenvolvimento</p>
             </div>
           </div>
@@ -502,7 +485,7 @@ export const AdminDevotionalPage: React.FC = () => {
         {selectedTab === 'comments' && (
           <div className="bg-white shadow rounded-lg p-6">
             <div className="text-center py-12 text-gray-600">
-              <div className="text-5xl mb-4">💬</div>
+              <div className="text-5xl mb-4"><InterfaceIcon name="messageCircle" /></div>
               <p>Sistema de comentários em desenvolvimento</p>
             </div>
           </div>

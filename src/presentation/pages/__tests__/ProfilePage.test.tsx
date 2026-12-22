@@ -319,7 +319,7 @@ describe('ProfilePage', () => {
       renderComponent();
       await waitFor(() => {
         const personalTab = screen.getByText('Informações Pessoais').closest('button');
-        expect(personalTab).toHaveClass('border-indigo-500');
+        expect(personalTab).toHaveAttribute('aria-pressed', 'true');
       });
     });
 
@@ -330,7 +330,7 @@ describe('ProfilePage', () => {
       });
       const contactTab = screen.getByText('Contato').closest('button');
       fireEvent.click(contactTab!);
-      expect(contactTab).toHaveClass('border-indigo-500');
+      expect(contactTab).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should switch to ministry tab when clicked', async () => {
@@ -340,7 +340,7 @@ describe('ProfilePage', () => {
       });
       const ministryTab = screen.getByText('Ministério').closest('button');
       fireEvent.click(ministryTab!);
-      expect(ministryTab).toHaveClass('border-indigo-500');
+      expect(ministryTab).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should switch to security tab when clicked', async () => {
@@ -350,7 +350,7 @@ describe('ProfilePage', () => {
       });
       const securityTab = screen.getByText('Segurança').closest('button');
       fireEvent.click(securityTab!);
-      expect(securityTab).toHaveClass('border-indigo-500');
+      expect(securityTab).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('should switch to preferences tab when clicked', async () => {
@@ -360,7 +360,7 @@ describe('ProfilePage', () => {
       });
       const preferencesTab = screen.getByText('Preferências').closest('button');
       fireEvent.click(preferencesTab!);
-      expect(preferencesTab).toHaveClass('border-indigo-500');
+      expect(preferencesTab).toHaveAttribute('aria-pressed', 'true');
     });
   });
 

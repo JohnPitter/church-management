@@ -1,3 +1,5 @@
+import { InterfaceIcon } from './common/InterfaceIcon';
+import { LoadingState } from './common/LoadingState';
 // Presentation Component - Protected Route
 // Guards routes that require authentication and permissions
 
@@ -16,6 +18,7 @@ interface ProtectedRouteProps {
   requireAction?: PermissionAction;
   // Alternative: multiple permissions (user needs ALL of them)
   requirePermissions?: Array<{ module: SystemModule; action: PermissionAction }>;
+  requireAnyPermissions?: Array<{ module: SystemModule; action: PermissionAction }>;
   // Special case: admin always has access regardless of permissions
   allowAdminAccess?: boolean;
   // Require at least one manage permission in any module
@@ -29,6 +32,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requireModule,
   requireAction,
   requirePermissions,
+  requireAnyPermissions,
   allowAdminAccess = false,
   requireAnyManagePermission = false,
   requireRoles
@@ -44,14 +48,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   };
 
   if (loading || permissionsLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState variant="page" />;
   }
 
   if (!currentUser) {
@@ -65,7 +62,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         <div className="max-w-md w-full mx-4">
           <div className="text-center p-8 bg-white rounded-lg shadow-lg">
             <div className="mx-auto mb-4 w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
-              <span className="text-3xl">🔧</span>
+              <span className="text-3xl"><InterfaceIcon name="wrench" /></span>
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Sistema em Manutenção</h1>
             <p className="text-gray-600 mb-4">
@@ -97,7 +94,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     }
   }
 
-  // All routes now use permission-based checks only
+  if (requireAnyPermissions?.length && !requireAnyPermissions.some(({ module, action }) => hasPermission(module, action))) {
+    return <div className="mx-auto max-w-md rounded bg-white p-6 shadow" role="alert">
+      <h1 className="text-xl font-semibold">Acesso Negado</h1>
+      <p>Seu perfil não tem permissão para acessar esta página.</p>
+    </div>;
+  }
 
   // Check if user needs at least one manage permission
   if (requireAnyManagePermission) {

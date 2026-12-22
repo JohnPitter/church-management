@@ -1,3 +1,7 @@
+import { SectionTabs } from '../components/common/SectionTabs';
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { Eye } from 'lucide-react';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Professional Help Requests
 // Page for professionals to view and respond to help requests from other professionals
 
@@ -32,6 +36,10 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<HelpRequestStatus | 'all'>('all');
   const [typeFilter, setTypeFilter] = useState<HelpRequestType | 'all'>('all');
   const [priorityFilter, setPriorityFilter] = useState<HelpRequestPriority | 'all'>('all');
+  const requestTabs = [
+    { id: 'recebidos', label: 'Pedidos Recebidos', icon: 'inbox' },
+    { id: 'enviados', label: 'Meus Pedidos', icon: 'send' }
+  ] as const;
   const [viewMode, setViewMode] = useState<'recebidos' | 'enviados'>('recebidos');
 
   const profissionalService = new ProfissionalAssistenciaService();
@@ -145,8 +153,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando pedidos de ajuda...</p>
+          <LoadingState label="Carregando pedidos de ajuda..." />
         </div>
       </div>
     );
@@ -172,7 +179,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="w-12 h-12 bg-blue-500 rounded-md flex items-center justify-center">
-                <span className="text-white text-xl">📋</span>
+                <span className="text-white text-xl"><InterfaceIcon name="clipboardList" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Total</p>
@@ -184,7 +191,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="w-12 h-12 bg-yellow-500 rounded-md flex items-center justify-center">
-                <span className="text-white text-xl">⏳</span>
+                <span className="text-white text-xl"><InterfaceIcon name="hourglass" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Pendentes</p>
@@ -196,7 +203,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="w-12 h-12 bg-purple-500 rounded-md flex items-center justify-center">
-                <span className="text-white text-xl">👁️</span>
+                <span className="text-white text-xl"><Eye size={17} className="inline-block align-middle" aria-hidden="true" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Em Análise</p>
@@ -208,7 +215,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="w-12 h-12 bg-green-500 rounded-md flex items-center justify-center">
-                <span className="text-white text-xl">✅</span>
+                <span className="text-white text-xl"><InterfaceIcon name="circleCheck" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Respondidos</p>
@@ -220,30 +227,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
 
         {/* View Mode Toggle */}
         <div className="bg-white rounded-lg shadow mb-6">
-          <div className="border-b border-gray-200">
-            <nav className="flex -mb-px">
-              <button
-                onClick={() => setViewMode('recebidos')}
-                className={`px-6 py-4 text-sm font-medium border-b-2 ${
-                  viewMode === 'recebidos'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                📥 Pedidos Recebidos
-              </button>
-              <button
-                onClick={() => setViewMode('enviados')}
-                className={`px-6 py-4 text-sm font-medium border-b-2 ${
-                  viewMode === 'enviados'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                📤 Meus Pedidos
-              </button>
-            </nav>
-          </div>
+          <SectionTabs label="Seções de pedidos de ajuda" active={viewMode} onChange={setViewMode} items={requestTabs} />
         </div>
 
         {/* Filters */}
@@ -316,7 +300,7 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
             {filteredRequests.length === 0 ? (
               <div className="px-6 py-12 text-center">
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-3xl">📭</span>
+                  <span className="text-3xl"><InterfaceIcon name="inbox" /></span>
                 </div>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
                   Nenhum pedido encontrado
@@ -354,15 +338,15 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
 
                       <div className="flex items-center space-x-4 text-xs text-gray-500">
                         <span className="flex items-center">
-                          <span className="mr-1">📋</span>
+                          <span className="mr-1"><InterfaceIcon name="clipboardList" /></span>
                           {ProfessionalHelpRequestEntity.getTypeLabel(request.tipo)}
                         </span>
                         <span className="flex items-center">
-                          <span className="mr-1">👨‍⚕️</span>
+                          <span className="mr-1"><InterfaceIcon name="stethoscope" /></span>
                           {viewMode === 'recebidos' ? request.solicitanteNome : request.destinatarioNome || 'Aberto para todos'}
                         </span>
                         <span className="flex items-center">
-                          <span className="mr-1">🕐</span>
+                          <span className="mr-1"><InterfaceIcon name="clock" /></span>
                           {getTimeSinceCreated(request.createdAt)}
                         </span>
                       </div>
@@ -389,17 +373,15 @@ export const ProfessionalHelpRequestsPage: React.FC = () => {
 
       {/* Request Details Modal */}
       {showModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+          <div className="managed-dialog-surface bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white">
               <h3 className="text-xl font-bold text-gray-900">Detalhes do Pedido</h3>
-              <button
+              <button aria-label="Dispensar janela" type="button"
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 dialog-close"
               >
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <InterfaceIcon name="x" />
               </button>
             </div>
 
@@ -689,17 +671,15 @@ const CreateHelpRequestModal: React.FC<CreateHelpRequestModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white">
           <h3 className="text-xl font-bold text-gray-900">Novo Pedido de Ajuda</h3>
-          <button
+          <button aria-label="Dispensar janela" type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
+            className="text-gray-400 hover:text-gray-600 dialog-close"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <InterfaceIcon name="x" />
           </button>
         </div>
 

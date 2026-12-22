@@ -1,3 +1,4 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
 // Presentation Page - Admin Notifications Management
 // Administrative interface for managing and creating custom notifications
 
@@ -226,7 +227,7 @@ export const AdminNotificationsPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"><InterfaceIcon name="ban" /></div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Acesso Negado</h2>
           <p className="text-gray-600">Você não tem permissão para gerenciar notificações.</p>
         </div>
@@ -301,39 +302,39 @@ export const AdminNotificationsPage: React.FC = () => {
           </div>
 
           {/* Users list */}
-          <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="border border-gray-200 rounded-lg data-table-region overflow-x-auto" role="region" tabIndex={0} aria-label="Lista de notificações">
             <div className="max-h-96 overflow-y-auto">
-              <table className="min-w-full divide-y divide-gray-200">
+              <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50 sticky top-0">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <tr role="row">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Nome
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Email
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Função
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {paginatedItems.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="px-6 py-8 text-center text-sm text-gray-500">
+                    <tr role="row">
+                      <td role="cell" colSpan={3} className="px-6 py-8 text-center text-sm text-gray-500">
                         Nenhum usuário encontrado
                       </td>
                     </tr>
                   ) : (
                     paginatedItems.map(user => (
-                      <tr key={user.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 whitespace-nowrap">
+                      <tr role="row" key={user.id} className="hover:bg-gray-50">
+                        <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm font-medium text-gray-900">{user.name}</div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Email" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-500">{user.email}</div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Função" role="cell" className="px-6 py-4 whitespace-nowrap">
                           <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                             user.role === 'admin' ? 'bg-red-100 text-red-800' :
                             user.role === 'secretary' ? 'bg-blue-100 text-blue-800' :
@@ -367,9 +368,9 @@ export const AdminNotificationsPage: React.FC = () => {
       {showCreateForm && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={() => setShowCreateForm(false)}></div>
+            <div className="fixed inset-0 dialog-shade transition-opacity" onClick={() => setShowCreateForm(false)}></div>
 
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+            <div className="managed-dialog-surface inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
               <form onSubmit={handleSubmit}>
                 <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   <div className="sm:flex sm:items-start">
@@ -593,7 +594,7 @@ export const AdminNotificationsPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className="p-2 bg-blue-100 rounded-lg">
-                <span className="text-2xl">👥</span>
+                <span className="text-2xl"><InterfaceIcon name="usersRound" /></span>
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-500">Total de Usuários</p>
@@ -606,7 +607,7 @@ export const AdminNotificationsPage: React.FC = () => {
             <div key={role.key} className="bg-white rounded-lg shadow p-6">
               <div className="flex items-center">
                 <div className="p-2 bg-green-100 rounded-lg">
-                  <span className="text-2xl">👤</span>
+                  <span className="text-2xl"><InterfaceIcon name="userRound" /></span>
                 </div>
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-500">{role.label}</p>

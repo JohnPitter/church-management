@@ -1,7 +1,7 @@
 // Unit Tests - Reset Password Page
 
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { ResetPasswordPage } from '../ResetPasswordPage';
@@ -37,7 +37,7 @@ describe('ResetPasswordPage', () => {
     await userEvent.type(screen.getByLabelText('Confirmar nova senha'), 'segredo123');
     await userEvent.click(screen.getByRole('button', { name: /redefinir senha/i }));
 
-    await waitFor(() => expect(screen.getByText(/alterada com sucesso/)).toBeInTheDocument());
+    await screen.findByText(/alterada com sucesso/);
     expect(mockConfirm).toHaveBeenCalledWith('abc', 'segredo123');
     expect(screen.getByRole('link', { name: /ir para o login/i })).toHaveAttribute('href', '/login');
   });

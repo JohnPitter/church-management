@@ -28,6 +28,12 @@ export enum SystemModule {
   Notifications = 'notifications',
   Communication = 'communication',
   ONG = 'ong',
+  OngVolunteerRegistration = 'ong_volunteer_registration',
+  OngFinance = 'ong_finance',
+  OngReports = 'ong_reports',
+  AssistidosReports = 'assistidos_reports',
+  PedagogyOngReports = 'pedagogy_ong_reports',
+  PedagogyChurchReports = 'pedagogy_church_reports',
 
   // Financial
   Finance = 'finance',
@@ -103,6 +109,12 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, { module: SystemModule; ac
     { module: SystemModule.Pedagogy, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Notifications, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Communication, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
+    { module: SystemModule.OngVolunteerRegistration, actions: [PermissionAction.Create] },
+    { module: SystemModule.OngFinance, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
+    { module: SystemModule.OngReports, actions: [PermissionAction.View] },
+    { module: SystemModule.AssistidosReports, actions: [PermissionAction.View] },
+    { module: SystemModule.PedagogyOngReports, actions: [PermissionAction.View] },
+    { module: SystemModule.PedagogyChurchReports, actions: [PermissionAction.View] },
     { module: SystemModule.ONG, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Finance, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Donations, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
@@ -117,8 +129,9 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, { module: SystemModule; ac
   ],
   
   secretary: [
+    { module: SystemModule.OngVolunteerRegistration, actions: [PermissionAction.Create] },
     { module: SystemModule.Dashboard, actions: [PermissionAction.View] },
-    { module: SystemModule.Users, actions: [PermissionAction.View, PermissionAction.Update, PermissionAction.Manage] },
+    { module: SystemModule.Users, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Members, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Blog, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
     { module: SystemModule.Events, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Manage] },
@@ -161,6 +174,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, { module: SystemModule; ac
   ],
 
   finance: [
+    { module: SystemModule.OngFinance, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Dashboard, actions: [PermissionAction.View] },
     { module: SystemModule.Finance, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete, PermissionAction.Manage] },
     { module: SystemModule.Donations, actions: [PermissionAction.View, PermissionAction.Create, PermissionAction.Update, PermissionAction.Delete] },
@@ -283,6 +297,12 @@ export class PermissionManager {
       [SystemModule.Notifications]: 'Notificações',
       [SystemModule.Communication]: 'Comunicação',
       [SystemModule.ONG]: 'Gerenciamento ONG',
+      [SystemModule.OngVolunteerRegistration]: 'ONG · Cadastro de voluntários',
+      [SystemModule.OngFinance]: 'ONG · Financeiro',
+      [SystemModule.OngReports]: 'ONG · Indicadores',
+      [SystemModule.AssistidosReports]: 'Assistidos · Indicadores',
+      [SystemModule.PedagogyOngReports]: 'Pedagogia ONG · Indicadores',
+      [SystemModule.PedagogyChurchReports]: 'Pedagogia Igreja · Indicadores',
       [SystemModule.Finance]: 'Finanças',
       [SystemModule.Donations]: 'Doações',
       [SystemModule.Reports]: 'Relatórios',

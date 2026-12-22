@@ -1,3 +1,5 @@
+import { InterfaceIcon } from '../components/common/InterfaceIcon';
+import { LoadingState } from '../components/common/LoadingState';
 // Presentation Page - Admin Leadership Management
 // Manage church leaders and pastoral team
 
@@ -111,14 +113,14 @@ const LeaderModal: React.FC<LeaderModalProps> = ({ isOpen, onClose, onSave, lead
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 dialog-shade flex items-center justify-center z-50 p-4">
+      <div className="managed-dialog-surface bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
         <div className="flex justify-between items-center p-6 border-b">
           <h2 className="text-xl font-bold text-gray-900">
-            {mode === 'create' ? '👤 Novo Líder' : '✏️ Editar Líder'}
+            {mode === 'create' ? <><InterfaceIcon name="userRound" /> Novo Líder</> : <><InterfaceIcon name="pencil" /> Editar Líder</>}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <span className="text-2xl">×</span>
+          <button aria-label="Fechar" type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 dialog-close">
+            <InterfaceIcon name="x" />
           </button>
         </div>
 
@@ -341,8 +343,7 @@ export const AdminLeadershipPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando liderança...</p>
+          <LoadingState label="Carregando liderança..." />
         </div>
       </div>
     );
@@ -393,36 +394,36 @@ export const AdminLeadershipPage: React.FC = () => {
         <div className="bg-white rounded-lg shadow">
           {leaders.length === 0 ? (
             <div className="text-center py-16">
-              <div className="text-6xl mb-4">👥</div>
+              <div className="text-6xl mb-4"><InterfaceIcon name="usersRound" /></div>
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Nenhum líder cadastrado</h3>
               <p className="text-gray-500 mb-4">Clique em "Novo Líder" para adicionar o primeiro.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
+              <table role="table" className="managed-table managed-table-stacked min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ordem</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cargo</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ministério</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                  <tr role="row">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ordem</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cargo</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ministério</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {leaders.map((leader) => (
-                    <tr key={leader.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <tr role="row" key={leader.id} className="hover:bg-gray-50">
+                      <td data-label="Ordem" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {leader.ordem}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Nome" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="h-10 w-10 flex-shrink-0 rounded-full bg-indigo-100 flex items-center justify-center">
                             {leader.foto ? (
                               <img src={leader.foto} alt={leader.nome} className="h-10 w-10 rounded-full object-cover" />
                             ) : (
-                              <span className="text-lg">👤</span>
+                              <span className="text-lg"><InterfaceIcon name="userRound" /></span>
                             )}
                           </div>
                           <div className="ml-4">
@@ -433,18 +434,18 @@ export const AdminLeadershipPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <td data-label="Cargo" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {leader.cargoPersonalizado || LEADER_ROLE_LABELS[leader.cargo]}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td data-label="Ministério" role="cell" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {leader.ministerio || '-'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-label="Status" role="cell" className="px-6 py-4 whitespace-nowrap">
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(leader.status)}`}>
                           {LEADER_STATUS_LABELS[leader.status]}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <td data-label="Ações" role="cell" className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleEdit(leader)}
