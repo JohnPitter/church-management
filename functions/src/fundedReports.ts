@@ -73,7 +73,7 @@ async function report(db: Db, scope: Scope) {
   const links = projects.map(id => ({ field: 'projectId', id }));
   if (scope.type === 'program') links.push({ field: 'programId', id: scope.id });
   const activities = await Promise.all(links.map(link => db.collection('atividadesONG').where(link.field, '==', link.id)
-    .select('status', 'programId', 'projectId', 'relatorio', 'dataInicio', 'dataFim', 'nome', 'descricao', 'tipo', 'turmas').get()));
+    .select('status', 'programId', 'projectId', 'relatorio', 'dataInicio', 'dataFim', 'tipo', 'turmas').get()));
   const completed = activities.flatMap(s => s.docs.filter(doc => doc.get('status') === 'concluida'));
   const inside = (doc: firestore.DocumentSnapshot) => links.some(link => doc.get(link.field) === link.id);
   const { articles, pedagogy, absences } = await publishedReports(db, completed, records, inside);

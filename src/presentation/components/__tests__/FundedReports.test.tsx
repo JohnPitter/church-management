@@ -9,7 +9,7 @@ jest.mock('../../../config/firebase', () => ({ functions: {} }));
 jest.mock('../ReportDownloads', () => ({ ReportDownloads: (props: object) => { mockDownloads(props); return null; } }));
 
 const omitted = 'Grupo pequeno, omitido por privacidade';
-const article = { title: 'Oficina', type: 'Cultura', description: 'Planejamento', reviewed: false, results: '', challenges: '', nextSteps: '',
+const article = { title: 'Atividade · 01/03/2027', type: 'Cultura', description: '', reviewed: false, results: '', challenges: '', nextSteps: '',
   assessment: '', participants: 8, source: 'Total informado', hours: 4, start: '2027-03-01', end: '2027-03-31' };
 const report = {
   retention: null, comparison: { planned: 0, remaining: 0, plans: 0, projects: 1 }, registrations: { total: 0, approved: 0, pending: 0 },
@@ -22,7 +22,7 @@ const report = {
     { label: 'Viúva', families: null, items: [] }
   ],
   pedagogy: [{ label: 'Frequência nas chamadas (%)', value: 82.5 }], absences: { total: 12, value: null },
-  articles: [article, { ...article, title: 'Mostra', reviewed: true, results: 'Resultado', challenges: 'Desafio', nextSteps: 'Passo' }]
+  articles: [article, { ...article, title: 'Mostra', description: 'Objetivo revisado', reviewed: true, results: 'Resultado', challenges: 'Desafio', nextSteps: 'Passo' }]
 };
 
 it('mostra e exporta recortes, comparação de perfis e atividades', async () => {
@@ -35,11 +35,12 @@ it('mostra e exporta recortes, comparação de perfis e atividades', async () =>
   expect(screen.getByText('Participantes com três faltas consecutivas · ' + omitted)).toBeInTheDocument();
   expect(screen.getAllByText('O detalhamento desta atividade aguarda revisão da equipe.')).toHaveLength(1);
   expect(screen.getAllByText('Cultura · 01/03/2027 a 31/03/2027 · 4 h')).toHaveLength(2);
+  expect(screen.getAllByText('Objetivos e descrição')).toHaveLength(1);
   expect(screen.getByText('Desafio')).toBeInTheDocument();
   const { rows } = mockDownloads.mock.calls[0][0];
   for (const row of [['Moradia · Alugada', 30], ['Moradia · Própria', 0], ['Atendimentos por mês', omitted], ['Renda média declarada (R$)', omitted],
     ['Famílias por perfil · Viúva', omitted], ['Moradia · Alugada · Casada', '5 famílias (25%)'], ['Frequência nas chamadas (%)', 82.5],
-    ['Participantes com três faltas consecutivas', omitted], ['Descrição planejada', 'Planejamento'], ['Desafios', 'Desafio'], ['Próximos passos', 'Passo']]) {
+    ['Participantes com três faltas consecutivas', omitted], ['Atividade', 'Atividade · 01/03/2027'], ['Objetivos e descrição', 'Objetivo revisado'], ['Desafios', 'Desafio'], ['Próximos passos', 'Passo']]) {
     expect(rows).toContainEqual(row);
   }
 });

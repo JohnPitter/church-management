@@ -10,7 +10,7 @@ import { Indicator, minimumGroup } from './smallGroups';
 type Db = firestore.Firestore;
 interface Request { followGroup?: unknown;
   action?: unknown; activityId?: unknown; rollIds?: unknown; title?: unknown; results?: unknown; assessment?: unknown;
-  challenges?: unknown; nextSteps?: unknown;
+  description?: unknown; challenges?: unknown; nextSteps?: unknown;
 }
 
 function reviewed(value: unknown, limit: number, required = true) {
@@ -53,7 +53,7 @@ async function choices(db: Db) {
       if (!data.programId && !data.projectId) return [];
       const saved = published.get(doc.id);
       return [{ id: doc.id, name: data.nome || '', classGroups: data.turmas || [], followGroup: !!saved?.groups?.length,
-        title: saved?.title || data.nome || '', results: saved?.results || data.relatorio?.resultados || '',
+        title: saved?.title || data.nome || '', description: saved?.description ?? data.descricao ?? '', results: saved?.results || data.relatorio?.resultados || '',
         challenges: saved?.challenges ?? data.relatorio?.desafios ?? '', nextSteps: saved?.nextSteps ?? data.relatorio?.proximosPassos ?? '',
         assessment: saved?.assessment || '', rollIds: saved?.rollIds || (suggestions.get(doc.id) || []).slice(0, 100) }];
     }),
@@ -93,6 +93,7 @@ export const activityPublication = region('southamerica-east1').https.onCall(asy
   const title = reviewed(input.title, 160);
   const results = reviewed(input.results, 4000);
   const assessment = reviewed(input.assessment, 2000, false);
+  const description = reviewed(input.description, 4000, false);
   const challenges = reviewed(input.challenges, 4000, false);
   const nextSteps = reviewed(input.nextSteps, 4000, false);
   await db.runTransaction(async tx => {
@@ -104,7 +105,7 @@ export const activityPublication = region('southamerica-east1').https.onCall(asy
     }
     const count = relatorio?.beneficiariosAtendidos;
     const groups = input.followGroup === true ? [...new Set(rolls.map(r => r.get('classGroup')).filter(Boolean))] : [];
-    tx.set(publication, { groups, title, results, challenges, nextSteps, assessment, rollIds, projectId, programId, uid, updatedAt: Timestamp.now(),
+    tx.set(publication, { groups, title, description, results, challenges, nextSteps, assessment, rollIds, projectId, programId, uid, updatedAt: Timestamp.now(),
       participants: Number.isSafeInteger(count) && count >= 0 ? count : null });
   });
   logger.info('Activity report published to funding partners', { uid, id });
@@ -146,10 +147,12 @@ function activityDetails(activity: firestore.QueryDocumentSnapshot, publication:
   const distinct = new Set(linked.map(row => JSON.stringify([row.familyId, row.personId]))).size;
   const count = data.beneficiariosAtendidos;
   const safe = (value: unknown, size: number) => typeof value === 'string' ? value.trim().slice(0, size) : '';
+  const start = isoDay(activity.get('dataInicio'));
   return {
-    title: publication.get('title') || safe(activity.get('nome'), 160) || 'Atividade',
+    // Nome e descrição internos podem citar pessoas: só a cópia revisada chega ao parceiro.
+    title: publication.get('title') || 'Atividade' + (start && ' · ' + start.split('-').reverse().join('/')),
     type: activityTypes[activity.get('tipo')] || '',
-    description: safe(activity.get('descricao'), 4000),
+    description: publication.get('description') || '',
     reviewed: publication.exists,
     results: publication.get('results') || safe(data.resumoParceiros, 4000),
     challenges: publication.get('challenges') || '',
@@ -158,7 +161,7 @@ function activityDetails(activity: firestore.QueryDocumentSnapshot, publication:
     participants: distinct || (Number.isSafeInteger(count) && count >= 0 ? count : null),
     source: distinct ? 'Presenças individuais' : 'Total informado',
     hours: Number.isFinite(data.horasRealizadas) ? data.horasRealizadas : null,
-    start: isoDay(activity.get('dataInicio')), end: isoDay(activity.get('dataFim'))
+    start, end: isoDay(activity.get('dataFim'))
   };
 }
 

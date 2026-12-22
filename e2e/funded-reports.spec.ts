@@ -5,7 +5,7 @@ test('Admin concede e revoga acesso individual a um programa do Instituto Transf
   const partner = await users.member();
   await setDoc('institutionalPrograms/p1', { name: 'Programa financiado' });
   await setDoc('institutionalPrograms/p2', { name: 'Outro financiamento' });
-  await setDoc('atividadesONG/a', { nome: 'Oficina', dataInicio: new Date('2020-01-01'), dataFim: new Date('2030-01-01'), programId: 'p1', status: 'concluida',
+  await setDoc('atividadesONG/a', { nome: 'Oficina', descricao: 'Objetivo interno', dataInicio: new Date('2020-01-01'), dataFim: new Date('2030-01-01'), programId: 'p1', status: 'concluida',
     relatorio: { resultados: 'Interno privado', desafios: 'Desafio interno', proximosPassos: 'Passo interno', beneficiariosAtendidos: 5 } });
   await setDoc('classAttendanceRolls/r', { organization: 'ong', classGroup: 'Oficina', sessionDate: new Date(),
     students: Array.from({ length: 5 }, (_, i) => ({ name: 'Estudante ' + i, present: i > 1 })) });
@@ -34,6 +34,8 @@ test('Admin concede e revoga acesso individual a um programa do Instituto Transf
   await page.getByText('Carregar atividades concluídas').click();
   await page.getByRole('combobox', { name: 'Atividade vinculada' }).selectOption('a');
   await page.getByLabel('Resultados para parceiros').fill('Realizamos uma exposição');
+  await expect(page.getByLabel('Objetivos e descrição para parceiros')).toHaveValue('Objetivo interno');
+  await page.getByLabel('Objetivos e descrição para parceiros').fill('Aproximar a comunidade');
   await expect(page.getByLabel('Desafios para parceiros')).toHaveValue('Desafio interno');
   await page.getByLabel('Desafios para parceiros').fill('Ampliar o espaço');
   await expect(page.getByLabel('Próximos passos para parceiros')).toHaveValue('Passo interno');
@@ -68,12 +70,13 @@ test('Admin concede e revoga acesso individual a um programa do Instituto Transf
     await expect(second.getByText(/Presenças individuais · 10/)).toBeVisible();
     await expect(second.getByText(/^Bolsa Família · 5/)).toBeVisible();
     await expect(second.getByText(/^Famílias beneficiárias · 5/)).toBeVisible();
-    await expect(second.getByRole('heading', { name: 'Mostra cultural' })).toBeVisible();
-    await expect(second.getByText('Apresentação das turmas')).toBeVisible();
+    await expect(second.getByRole('heading', { name: 'Atividade', exact: true })).toBeVisible();
+    await expect(second.getByText('Aproximar a comunidade')).toBeVisible();
+    await expect(second.getByText(/Mostra cultural|Apresentação das turmas/)).toHaveCount(0);
     await expect(second.getByText('O detalhamento desta atividade aguarda revisão da equipe.')).toBeVisible();
     await expect(second.getByText('Ampliar o espaço')).toBeVisible();
     await expect(second.getByText('Abrir nova turma')).toBeVisible();
-    await expect(second.getByText(/Desafio interno|Passo interno/)).toHaveCount(0);
+    await expect(second.getByText(/Objetivo interno|Desafio interno|Passo interno/)).toHaveCount(0);
     await expect(second.getByText('Participantes com três faltas consecutivas · 0 de 5')).toBeVisible();
     await expect(second.getByText(/Interesse da turma .*80/)).toBeVisible();
     await expect(second.getByText(/Permanência 100%/)).toBeVisible();
